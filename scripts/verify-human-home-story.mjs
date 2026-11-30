@@ -81,8 +81,15 @@ async function detail(frame, item) {
     return { spread: Number(getComputedStyle(document.querySelector('#prototype-root')).getPropertyValue('--spread')), supporting, focus: focus.length, blurredFocus: nodes.filter(node => blur(node) > 0).length, broken: [...document.images].filter(image => !image.naturalWidth).length, names: ['Emily Prentiss', 'Debra Ortiz', 'J. Green', 'Z. Castillo', 'Jennifer Lippiatt', 'Guidelines.com', 'Orphic', 'Nike'].filter(name => document.body.innerText.includes(name)) }
   }, item)
 }
+// The opening eases after the scroll (a spring), so wait until the stage has stopped moving.
+async function settled(page) {
+  await page.waitForFunction(() => new Promise(resolve => {
+    const read = () => { const box = document.querySelector('[data-inspection-zone]')?.getBoundingClientRect(); return [document.querySelector('#work')?.offsetWidth, box?.top, box?.height, getComputedStyle(document.querySelector('[data-story-insight]') || document.body).opacity, getComputedStyle(document.querySelector('[data-opening-copy]') || document.body).opacity].join() }
+    const before = read(); setTimeout(() => resolve(read() === before), 250)
+  }), { timeout: 8000, polling: 100 })
+}
 async function choose(page, width, id) {
-  await page.evaluate(() => scrollTo(0, 0)); await pause(100)
+  await page.evaluate(() => scrollTo(0, 0)); await pause(100); await settled(page)
   if (width >= 768) await page.click(`label[for="challenge-${id}"]`)
   else await page.select('#challenge-select', id)
 }
@@ -94,6 +101,7 @@ async function scrub(page, value, wide) {
     scrollTo(0, target)
   }, { value, wide })
   await pause(220)
+  await settled(page)
 }
 const browser = await puppeteer.launch({ headless: true })
 try {

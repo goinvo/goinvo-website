@@ -8,7 +8,7 @@ import { usePageTransition } from '@/context/PageTransitionContext'
 import { prototypeHeaderById } from '@/lib/prototypeHeaders'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Image from 'next/image'
-import { animate, AnimatePresence, motion, MotionConfig, useScroll, useTransform, useMotionValue, useMotionValueEvent, type MotionValue } from 'framer-motion'
+import { animate, AnimatePresence, motion, MotionConfig, useScroll, useTransform, useMotionValue, useMotionValueEvent, useSpring, type MotionValue } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { humanEvidence, humanEvidenceSummary, humanOfferings, humanProof } from './storyContent'
 import { HumanPageControls } from './HumanPageControls'
@@ -180,7 +180,18 @@ function Work({ low, ready, selected, choose, view, chooseView, headline, sublin
   // hydration expands it into the motion scene, before the first scroll.
   const { scrollYProgress: storyProgress } = useScroll({ target: section, offset: ['start start', 'end end'], trackContentSize: true })
   const { scrollYProgress: panelProgress } = useScroll({ target: panel, offset: ['start 0.55', 'end 0.3'], trackContentSize: true })
-  const progress = useTransform(() => live ? storyProgress.get() : panelProgress.get())
+  // A wheel notch moves the scroll in one step (about a sixth of this scene on a short
+  // window), and everything below follows the scroll, so the screen used to snap from
+  // the full preview to the opened layers. The spring carries it between steps.
+  const scrollProgress = useTransform(() => live ? storyProgress.get() : panelProgress.get())
+  const eased = useSpring(scrollProgress, { stiffness: 90, damping: 22, mass: 0.8, restDelta: 0.0005 })
+  // A page that loads already scrolled (Back, a reload, an anchor) starts where it is.
+  useEffect(() => {
+    const started = performance.now()
+    eased.jump(scrollProgress.get())
+    return scrollProgress.on('change', value => { if (performance.now() - started < 900) eased.jump(value) })
+  }, [eased, scrollProgress, live])
+  const progress = useTransform(() => live ? eased.get() : scrollProgress.get())
   // Two ways in, one state: hovering the hero opens the layers, and scrolling
   // on opens them and holds them beside our reasoning. Each takes the larger
   // of the two, so a hover that turns into a scroll never closes and reopens.
@@ -248,8 +259,8 @@ function Work({ low, ready, selected, choose, view, chooseView, headline, sublin
   }
   const titleOpacity = useTransform(progress, value => 1 - clamp01((value - 0.08) / 0.2))
   const insightOpacity = useTransform(progress, value => clamp01((value - 0.35) / 0.2))
-  const marginLeft = useTransform(storyProgress, [0, 0.55], [`${openingShare}%`, '0%'])
-  const width = useTransform(storyProgress, [0, 0.55], [`${100 - openingShare}%`, '100%'])
+  const marginLeft = useTransform(progress, [0, 0.55], [`${openingShare}%`, '0%'])
+  const width = useTransform(progress, [0, 0.55], [`${100 - openingShare}%`, '100%'])
   const [showExplore, setShowExplore] = useState(true)
   const [insightShown, setInsightShown] = useState(false)
   useMotionValueEvent(progress, 'change', value => {
@@ -281,13 +292,20 @@ function Work({ low, ready, selected, choose, view, chooseView, headline, sublin
   const headingRoom = useTransform(() => insightRoom.get() * clamp01((progress.get() - 0.08) / 0.27))
   useEffect(() => {
     const node = insight.current
-    if (!live || !node) return
+    if (!live || !node) { insightRoom.set(0); return }
     const set = () => insightRoom.set(node.offsetHeight + 12)
     set()
     const observer = new ResizeObserver(set)
     observer.observe(node)
     return () => observer.disconnect()
   }, [live, insightRoom])
+  // Written to the element directly: as a style motion value the room was computed but
+  // never reached the DOM, and the insight sat half above the window.
+  useEffect(() => {
+    const apply = (value: number) => { if (heading.current) heading.current.style.minHeight = `${value}px` }
+    apply(headingRoom.get())
+    return headingRoom.on('change', apply)
+  }, [headingRoom])
   const panelTop = useSettle(restTop, 96, progress)
   const panelBottom = useSettle(restBottom, 96, progress)
   const previewGap = useSettle(rightGap, 0, progress)
@@ -306,7 +324,7 @@ function Work({ low, ready, selected, choose, view, chooseView, headline, sublin
     if (!live) { setAligned(false); return }
     let first = true
     const measure = () => {
-      if (progress.get() > 0.02) return
+      if (scrollProgress.get() > 0.02 || progress.get() > 0.02) return
       const copy = opening.current, title = heading.current, preview = zone.current
       if (!copy || !title || !preview) return
       const style = getComputedStyle(copy)
@@ -335,15 +353,18 @@ function Work({ low, ready, selected, choose, view, chooseView, headline, sublin
     for (const node of [opening.current, heading.current, zone.current]) if (node) observer.observe(node)
     addEventListener('resize', measure)
     measure()
-    return () => { observer.disconnect(); removeEventListener('resize', measure) }
-  }, [live, item.id, progress, restTop, restBottom, leftGap, rightGap, zoneRest])
+    // A measure skipped while the stage was still easing back to the top runs once it is there.
+    let away = progress.get() > 0.02
+    const settle = progress.on('change', value => { const now = value > 0.02; if (away && !now) measure(); away = now })
+    return () => { observer.disconnect(); removeEventListener('resize', measure); settle() }
+  }, [live, item.id, progress, scrollProgress, restTop, restBottom, leftGap, rightGap, zoneRest])
   const panelStyle = !viewport.measured ? undefined : live ? { marginLeft, width } : { marginLeft: viewport.wide ? `${openingShare}%` : '0%', width: viewport.wide ? `${100 - openingShare}%` : '100%' }
   return <section ref={section} id="human" data-scene="component-assembly" data-story-live={live} aria-labelledby="human-title" className={cn('scene relative bg-white', live ? 'is-live h-[185svh]' : 'is-rest min-[1100px]:min-h-svh')}>
     {live && <span id="work-result" aria-hidden="true" className="absolute left-0 top-[80svh]" />}
     <Opening headline={headline} subline={subline} review={review} low={low} ready={ready} selected={selected} choose={select} view={view} chooseView={selectView} progress={progress} live={live} openingRef={opening} top={aligned ? restTop : undefined} spacerRef={leftSpacer} gap={aligned ? leftGap : undefined} />
     <motion.div ref={panel} id="work" role="region" aria-labelledby="work-title" style={{ ...panelStyle, ...(aligned ? { paddingTop: panelTop, paddingBottom: panelBottom } : {}) }} className={cn('relative ml-0 flex w-full flex-col px-5 pb-24 pt-8 md:px-[4vw] min-[1100px]:ml-[31%] min-[1100px]:w-[69%] min-[1100px]:pt-24', low || !viewport.wide ? 'min-h-svh' : 'h-svh min-h-[680px]', live && 'sticky top-0')}>
       {!live && <span id="work-result" aria-hidden="true" className={cn('absolute left-0', low ? 'top-0' : 'top-[80%]')} />}
-      <motion.div ref={heading} style={live ? { minHeight: headingRoom } : undefined} className="relative z-20">
+      <motion.div ref={heading} className="relative z-20">
         {/* Named for screen readers (the region's label, announced when the choice
             changes); not shown, so the opening screen is the headline, the choices
             and the preview. */}
