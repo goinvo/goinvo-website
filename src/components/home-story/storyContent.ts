@@ -72,7 +72,7 @@ export const peopleScenes: PeopleScene[] = [
     id: 'ipsos',
     client: 'Ipsos',
     context: 'Global market research',
-    observation: "A global research firm’s analyst workflows took weeks.",
+    observation: "Ipsos analysts spent weeks coding and stitching reports by hand.",
     shortObservation: 'Weeks of work before the insight.',
     detail: 'Insight generation was bottlenecked behind manual coding and report-stitching.',
     from: 0,
@@ -194,13 +194,13 @@ export const chapters = [
 /** Review-only Human homepage copy, paired with published capabilities. */
 export const humanOfferings = [
   { concern: 'Are we solving the right problem?', title: 'Find the product direction.', description: 'Research with your users, map the system, and test the choices before committing to a build.', href: '/services', link: 'Product strategy & research' },
-  { concern: 'Will people trust and use it?', title: 'Make complexity usable.', description: 'Shape AI interactions and connected workflows around clear evidence, human context, and the decisions people make.', href: '/ai', link: 'Interaction & experience design' },
-  { concern: 'Can this ship with our team?', title: 'Design through delivery.', description: 'Turn tested prototypes into working software, with your team involved from early decisions through implementation.', href: '/services', link: 'Prototyping & development' },
+  { concern: 'Will people trust and use it?', title: 'Make complexity usable.', description: 'Design AI tools and dense workflows around the decisions people make, with the evidence in view.', href: '/ai', link: 'Interaction & experience design' },
+  { concern: 'Can this ship with our team?', title: 'Design through delivery.', description: 'Turn tested prototypes into working software, alongside your engineers.', href: '/services', link: 'Prototyping & development' },
 ]
 
 export const humanProof = {
   experience: '20+',
-  experienceLabel: 'years designing complex software',
+  experienceLabel: 'years designing healthcare, government and enterprise software',
   source: 'https://www.goinvo.com/services/',
   clients: [
     { name: '3M', file: 'logo-3m.svg' },

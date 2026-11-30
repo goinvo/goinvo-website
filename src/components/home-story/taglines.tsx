@@ -80,7 +80,7 @@ export const SUBLINES: Subline[] = [
   { key: 'clinics', label: 'Clinics to agencies', node: <>A design studio for complex systems, from clinics to state agencies, for over 20 years.</> },
   { key: 'ai', label: 'AI and people', node: <>AI knows how <em>software</em> works.<br />We know how <em>people</em> do.</> },
   // Proof lines: published figures only.
-  { key: 'impact', label: 'Proof: results', node: <>Design measured by what it changes: SNAP applications online from 7% to 70%, over 90% adoption at Ipsos.</> },
+  { key: 'impact', label: 'Proof: results', node: <>Software design for healthcare, government and enterprise. We took SNAP applications online from 7% to 70%.</> },
   { key: 'adoption', label: 'Proof: Ipsos adoption', node: <>Over 90% of Ipsos analysts adopted the AI research platform we designed, because it fit how they already worked.</> },
   { key: 'snap', label: 'Proof: SNAP 7% → 70%', node: <>Massachusetts SNAP applications went from 7% to 70% online, once the form fit the people filling it out.</> },
   { key: 'shipped', label: 'Proof: 60+ shipped', node: <>A design studio with 60+ shipped products for hospitals, payers, federal agencies and enterprises.</> },

@@ -10,8 +10,8 @@ import { HumanHome } from './HumanHome'
  * per screen, scroll as the narrator, detail on demand, and a visible sense of
  * where you are. Copy lives in storyContent.ts; motion primitives in storyMotion.tsx.
  */
-export function HomeStory({ teamMembers, variant = 'story', work }: { teamMembers: { name: string; image: string }[]; variant?: 'story' | 'human'; work?: string }) {
-  if (variant === 'human') return <HumanHome work={work} />
+export function HomeStory({ teamMembers, variant = 'story', work, search = true }: { teamMembers: { name: string; image: string }[]; variant?: 'story' | 'human'; work?: string; search?: boolean }) {
+  if (variant === 'human') return <HumanHome work={work} search={search} />
 
   return (
     <div className="hs">

@@ -146,7 +146,7 @@ export function HomeSearch({ onAsked }: { onAsked?: (query: string) => void } = 
           <p className={cn('mb-6 mt-0', type.label)}>Ask about our work</p>
           <SectionHeading id="ask-title" sweep reduced={reduced} text="Not on the list? Describe yours." className="max-w-[12ch]" />
         </div>
-        <p className={cn('m-0 max-w-[40ch]', type.lead)}>Tell us what you’re up against, in your own words. We’ll find the work of ours that comes closest.</p>
+        <p className={cn('m-0 max-w-[40ch]', type.lead)}>Tell us what you’re up against, in your own words. We’ll show you the closest work we’ve done.</p>
       </div>
 
       <form ref={form} role="search" className="relative z-10 mt-12 scroll-mt-24 md:mt-16" onSubmit={event => { event.preventDefault(); run(input, input.trim() === LINE_SUGGESTION.query ? 'line-suggestion' : 'typed') }}>

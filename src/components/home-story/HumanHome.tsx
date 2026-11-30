@@ -379,7 +379,7 @@ const nextSteps = [
   { after: 'work-result', target: 'ask', text: 'Not on the list? Describe yours' },
   { after: 'ask', target: 'services', text: 'What we could do for you' },
   { after: 'services', target: 'proof', text: 'Who we’ve done it for' },
-  { after: 'proof', target: 'evidence', text: 'How it holds up at scale' },
+  { after: 'proof', target: 'evidence', text: 'See the results' },
   { after: 'evidence', target: 'contact', text: 'Tell us what you’re working on' },
 ]
 
@@ -391,7 +391,11 @@ const PROMPT_REACH = 120
  * comes up only when the pointer nears the bottom of the window, or when it takes keyboard
  * focus. As the reader moves on, the old line rises and fades while the next slides up
  * from below. Gone once the contact form is in view. */
-function NextPrompt({ low }: { low: boolean }) {
+/** Without the search section, the opening's prompt goes straight on to the services. */
+const nextStepsWithoutSearch = nextSteps.filter(next => next.after !== 'ask').map(next => next.target === 'ask' ? { ...next, target: 'services', text: 'What we could do for you' } : next)
+
+function NextPrompt({ low, search }: { low: boolean; search: boolean }) {
+  const steps = search ? nextSteps : nextStepsWithoutSearch
   const [step, setStep] = useState(0)
   const [opening, setOpening] = useState(true)
   const [near, setNear] = useState(false)
@@ -401,7 +405,7 @@ function NextPrompt({ low }: { low: boolean }) {
     const measure = () => {
       frame = 0
       let current = 0
-      nextSteps.forEach((next, index) => { const el = document.getElementById(next.after); if (el && el.getBoundingClientRect().top <= innerHeight * 0.4) current = index })
+      steps.forEach((next, index) => { const el = document.getElementById(next.after); if (el && el.getBoundingClientRect().top <= innerHeight * 0.4) current = index })
       const contact = document.getElementById('contact')
       if (contact && contact.getBoundingClientRect().top <= innerHeight * 0.85) current = -1
       setStep(current)
@@ -417,8 +421,8 @@ function NextPrompt({ low }: { low: boolean }) {
     const observer = new ResizeObserver(schedule)
     observer.observe(document.body)
     return () => { cancelAnimationFrame(frame); observer.disconnect(); removeEventListener('scroll', schedule); removeEventListener('resize', schedule); removeEventListener('pointermove', pointer); document.documentElement.removeEventListener('pointerleave', away) }
-  }, [low])
-  const next = step >= 0 ? nextSteps[step] : null
+  }, [low, steps])
+  const next = step >= 0 ? steps[step] : null
   const shown = opening || near || focused
   return <nav aria-label="Next section" data-prompt-shown={shown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} className={cn('pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center transition-[opacity,translate] duration-300 ease-standard motion-reduce:transition-none', shown ? 'opacity-100' : 'translate-y-3 opacity-0')}>
     <AnimatePresence mode="popLayout" initial={false}>
@@ -447,8 +451,8 @@ function Services({ low }: { low: boolean }) {
   return <Section tone="dark" id="services" aria-labelledby="services-title">
     <div className="grid items-start gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
       <div className={cn(!low && 'md:sticky md:top-[16vh]')}>
-        <SectionHeading id="services-title" sweep reduced={low} text="Make the next move." className="max-w-[12ch]" />
-        <p className={cn('mb-0 mt-8 max-w-[29ch]', type.lead)}>Strategy, research, design, and development—around the people who use your product.</p>
+        <SectionHeading id="services-title" sweep reduced={low} text="Three ways we help." className="max-w-[12ch]" />
+        <p className={cn('mb-0 mt-8 max-w-[29ch]', type.lead)}>Research, design and engineering, from the first question to shipped software.</p>
       </div>
       <div className="-mt-8 md:-mt-12">{humanOfferings.map(offering => <ServiceRow key={offering.title} offering={offering} low={low} />)}</div>
     </div>
@@ -464,10 +468,10 @@ function Trust({ low }: { low: boolean }) {
     <motion.div data-proof-wipe aria-hidden="true" style={{ clipPath: low ? 'inset(0 0 100% 0)' : boundary }} className="pointer-events-none absolute inset-0 -z-10 bg-white" />
     {/* One fill in this section: the number rising from the bottom. The heading
         and copy stay still, so two fills never run in different directions. */}
-    <SectionHeading id="proof-title" text="Experience where it matters." className="max-w-[18ch]" />
+    <SectionHeading id="proof-title" text="Who we work with." className="max-w-[18ch]" />
     <div className="mt-12 grid items-start gap-12 md:mt-16 md:grid-cols-[0.8fr_1.2fr] md:gap-16">
-      <div><p className="relative m-0 w-fit font-serif text-[clamp(100px,17vw,240px)] leading-[0.85] tracking-[-0.05em]">{humanProof.experience}<motion.span data-experience-fill aria-hidden="true" className="pointer-events-none absolute inset-0 text-secondary" style={{ clipPath: low ? 'inset(0)' : numberFill }}>{humanProof.experience}</motion.span></p><p className={cn('mb-4 mt-6 max-w-[20ch]', type.lead)}>{humanProof.experienceLabel}</p><TextLink href={humanProof.source}>Explore our experience</TextLink></div>
-      <div><p className={cn('mb-6 mt-0 max-w-[40ch]', type.lead)}>From clinical decisions to public services and enterprise tools, we help teams make complex systems usable.</p><TextLink href="https://www.goinvo.com/work/">See the work</TextLink></div>
+      <div><p className="relative m-0 w-fit font-serif text-[clamp(100px,17vw,240px)] leading-[0.85] tracking-[-0.05em]">{humanProof.experience}<motion.span data-experience-fill aria-hidden="true" className="pointer-events-none absolute inset-0 text-secondary" style={{ clipPath: low ? 'inset(0)' : numberFill }}>{humanProof.experience}</motion.span></p><p className={cn('mb-4 mt-6 max-w-[20ch]', type.lead)}>{humanProof.experienceLabel}</p><TextLink href={humanProof.source}>See our services</TextLink></div>
+      <div><p className={cn('mb-6 mt-0 max-w-[40ch]', type.lead)}>Hospitals, federal and state agencies, and enterprise software companies. Most come back: 91% of clients return for more engagements.</p><TextLink href="https://www.goinvo.com/work/">See the work</TextLink></div>
     </div>
     <p className={cn('mb-8 mt-16 md:mt-24', type.label)}>Past partners</p>
     <ul aria-label="Published client list" className="m-0 grid list-none grid-cols-3 items-center gap-x-6 gap-y-10 p-0 md:grid-cols-4 md:gap-x-12 md:gap-y-12 xl:grid-cols-6">{humanProof.clients.map(client => <li key={client.name} className="flex h-14 items-center justify-center"><Image src={`/images/logos/${client.file}`} alt={client.name} width={160} height={56} className="h-auto max-h-14 w-full max-w-[160px] object-contain grayscale brightness-[0.6]" /></li>)}</ul>
@@ -497,13 +501,23 @@ function EvidenceRow({ scene, index, low }: { scene: typeof humanEvidence[number
   </li>
 }
 
-function Evidence({ low }: { low: boolean }) {
-  return <Section id="evidence" aria-labelledby="evidence-title">
+/** The evidence follows the situation picked in the opening: its heading names that
+ * reader's world, and the closest published result leads the list. */
+const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string; first: string }>> = {
+  clinical: { heading: 'Results in hospitals.', lead: 'Clinical software is judged on the floor. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'coderyte' },
+  prior: { heading: 'Results in operations.', lead: 'Review work is judged by what gets through. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'snap' },
+  facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
+}
+
+function Evidence({ low, selected }: { low: boolean; selected: PrototypeId }) {
+  const lens = evidenceLens[selected] ?? evidenceLens.clinical!
+  const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
+  return <Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
     <div className="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
-      <SectionHeading id="evidence-title" sweep reduced={low} text="Built for big machinery." className="max-w-[14ch]" />
-      <p className={cn('m-0 max-w-[44ch]', type.lead)}>Statewide programs, hospital systems, global research firms. The bigger the organization, the easier it is to lose sight of the person doing the work.</p>
+      <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
+      <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>
     </div>
-    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{humanEvidence.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
+    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
     <div className="flex flex-col gap-4 border-t border-black/15 pt-10 md:flex-row md:items-end md:justify-between">
       <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
       <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>
@@ -526,7 +540,7 @@ function Contact({ selected, asked }: { selected: PrototypeId; asked: string }) 
   )
 }
 
-export function HumanHome({ work }: { work?: string }) {
+export function HumanHome({ work, search = true }: { work?: string; search?: boolean }) {
   // SSR and no-script output are the complete, still composition. Motion is an
   // enhancement after checking OS preference, the review URL, and saved choice.
   const [low, setLow] = useState(true)
@@ -611,9 +625,9 @@ export function HumanHome({ work }: { work?: string }) {
   return (
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper }} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full", largerText && "[&_p.text-base]:text-[20px] [&_p.text-base]:leading-relaxed [&_p.text-body]:text-[20px] [&_p.text-body]:leading-relaxed")}>
-        <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} /><HomeSearch onAsked={setAsked} /><Services low={low} /><Trust low={low} /><Evidence low={low} /></div>
+        <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>
         <Contact selected={selected} asked={asked} />
-        <NextPrompt low={low} />
+        <NextPrompt low={low} search={search} />
         <HumanPageControls low={low} ready={ready} toggleMotion={toggleMotion} largerText={largerText} setLargerText={value => { setLargerText(value); try { localStorage.setItem('goinvo-human-large-text', String(value)) } catch { /* Optional storage. */ } }} />
       </div>
     </MotionConfig>
