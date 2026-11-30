@@ -32,7 +32,7 @@ if (command === 'capture') {
       const page = await browser.newPage()
       await page.setViewport({ width, height, isMobile: width < 768, hasTouch: width < 768 })
       // The review switch is a cookie read before first paint; set it (or clear it) up front.
-      await page.setCookie({ name: 'goinvo-design', value: process.env.DESIGN === 'human' ? 'human' : '', url: base })
+      await page.setCookie({ name: 'goinvo-design', value: process.env.DESIGN === 'human' ? 'human' : 'classic', url: base })
       for (const p of pages) {
         await page.goto(base + p, { waitUntil: 'load', timeout: 180000 })
         // Freeze what moves on its own; scroll through once so scroll reveals have run.

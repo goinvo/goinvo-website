@@ -5,7 +5,7 @@ import { CalendlyEmbed } from '@/components/forms/CalendlyEmbed'
 import { SmoothScrollLink } from '@/components/ui/SmoothScrollLink'
 import './services.css'
 import { OFFERINGS, REASONS, SECTORS, STATS, TIERS } from './content'
-import { designSwitchEnabled } from '@/lib/designSwitch'
+import { designSwitchEnabled, humanIsDefault } from '@/lib/designSwitch'
 import { ServicesHuman } from '@/components/services/ServicesHuman'
 import { WhenShown } from '@/components/review/WhenShown'
 
@@ -49,7 +49,7 @@ const calendly = (
 const booking = designSwitchEnabled ? <WhenShown minHeight={700}>{calendly}</WhenShown> : calendly
 
 export default function ServicesPage() {
-  if (!designSwitchEnabled) return <ServicesClassic />
+  if (!designSwitchEnabled) return humanIsDefault ? <ServicesHuman booking={booking} /> : <ServicesClassic />
   // The review switch (src/lib/designSwitch.ts) shows one of the two; design-human.css.
   return (
     <>

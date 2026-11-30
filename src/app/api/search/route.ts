@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse, after } from 'next/server'
-import { designSwitchEnabled } from '@/lib/designSwitch'
+import { designSwitchEnabled, homeSearchEnabled } from '@/lib/designSwitch'
 import { storedAnswer } from '@/lib/search/suggested'
 import { createHash } from 'node:crypto'
 import { getSearchIndex, resolveAnchor, type SearchIndexItem } from '@/lib/search/index'
@@ -135,7 +135,7 @@ async function withCurrentPictures<T extends object>(payload: T): Promise<T> {
 /** The search costs a model call per query, so in production it answers only once it
  * is switched on (HOME_AI_SEARCH=1). Previews have it, like the homepage study that
  * hosts it (which is itself off in production). */
-const searchEnabled = () => designSwitchEnabled || process.env.HOME_AI_SEARCH === '1'
+const searchEnabled = homeSearchEnabled
 
 /** For review (previews and dev only): `?search-state=` on the page forces what a visitor
  * sees when Claude is down or out of credit (any API error lands there), when they are

@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { HomeStory } from '@/components/home-story/HomeStory'
 import { getHumanReviewTeam } from '@/lib/humanReview.server'
+import { homeSearchEnabled } from '@/lib/designSwitch'
 
 export const metadata: Metadata = {
   title: 'Complexity, made human — homepage study',
@@ -21,5 +22,5 @@ export default async function HumanHomeReview({ searchParams }: { searchParams: 
   // The chosen prototype lives in the address, so Back from its case study
   // returns to it (and the reverse morph lands on the right preview).
   const { work } = await searchParams
-  return <HomeStory variant="human" teamMembers={portraits} work={work} />
+  return <HomeStory variant="human" teamMembers={portraits} work={work} search={homeSearchEnabled()} />
 }

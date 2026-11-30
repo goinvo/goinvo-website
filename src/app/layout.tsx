@@ -8,7 +8,7 @@ import './globals.css'
 import './design-human.css'
 import './fonts-hand.css'
 import './design-hand.css'
-import { designSwitchEnabled, DESIGN_SWITCH_SCRIPT } from '@/lib/designSwitch'
+import { designSwitchEnabled, humanIsDefault, DESIGN_SWITCH_SCRIPT } from '@/lib/designSwitch'
 import { ReviewSwitches, HandFilters } from '@/components/review/ReviewSwitches'
 
 const FONT_STYLESHEETS = [`https://use.typekit.net/${siteConfig.typekitId}.css`]
@@ -71,7 +71,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-design={humanIsDefault ? 'human' : undefined} suppressHydrationWarning>
       <head>
         {designSwitchEnabled && <script dangerouslySetInnerHTML={{ __html: DESIGN_SWITCH_SCRIPT }} />}
         {/* Preconnect to the font + image origins on the critical render path so

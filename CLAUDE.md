@@ -1382,3 +1382,24 @@ and stores them on the channel so they can default a calendar item's `publishAt`
   `src/lib/marketing/postingTimeSchedule.ts` so the Studio client doesn't bundle the Anthropic SDK.
 - **Verified** live: all 7 channels researched + stored (Instagram → Wed 12:00 ET carousel), Channels
   panel render screenshot-verified, calendar button shows the next recommended day.
+
+## The human design is the site default (2026-11-30)
+
+`humanIsDefault` in `src/lib/designSwitch.ts` (on unless `NEXT_PUBLIC_DESIGN_DEFAULT=classic`):
+the server renders `data-design="human"`; `/` is the human homepage (`HomeStory variant="human"`),
+and in production `/services` and `/contact` render only their human versions. Rollback: set
+`NEXT_PUBLIC_DESIGN_DEFAULT=classic` and redeploy (env is baked at build), or a Vercel rollback.
+
+- `src/proxy.ts` skips `/` while human is the default: the classic homepage experiments
+  (`/__exp/<code>`) do not run on the new homepage. Without that skip, production would keep
+  serving the classic homepage through the rewrite.
+- The review panel, headline picker and `?design=` switch stay off in production. Off production,
+  `?design=classic` stores `goinvo-design=classic` and removes the attribute.
+- Homepage search section renders only where `homeSearchEnabled()` is true (previews, or
+  `HOME_AI_SEARCH=1` in production, which also needs `ANTHROPIC_API_KEY`). Without it the section and
+  its "Describe yours" prompt are left out, so nobody meets a search that 404s.
+- The opening must fit one short-laptop screen (1265×714): a subline over ~105 characters adds a
+  line and fails `scripts/verify-human-home-story.mjs`. Run that script against
+  `/design-lab/human` (it asserts noindex); `/` is the same component, indexed.
+- The evidence section follows the situation picked in the opening (`evidenceLens` in
+  `HumanHome.tsx`): heading, lead, and which published result comes first.

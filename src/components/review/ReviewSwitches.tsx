@@ -81,7 +81,7 @@ export function ReviewSwitches() {
 
   const html = document.documentElement
   function apply(next: State) {
-    setReviewCookie(REVIEW_COOKIES.design, next.design === 'human' ? 'human' : '')
+    setReviewCookie(REVIEW_COOKIES.design, next.design)
     setReviewCookie(REVIEW_COOKIES.hand, next.hand === 'off' ? '' : next.hand)
     setReviewCookie(REVIEW_COOKIES.handFont, next.font)
     if (next.design === 'human') html.dataset.design = 'human'; else delete html.dataset.design

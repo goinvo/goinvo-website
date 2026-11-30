@@ -2,7 +2,11 @@
  * The review switches. Each is a URL parameter remembered in a cookie and applied as
  * an attribute on <html> before first paint, by an inline script in the root layout.
  * The server never reads the cookies, so pages stay static, and every difference is
- * CSS keyed on the attributes. All of it is off in production.
+ * CSS keyed on the attributes. The switches are off in production.
+ *
+ * The human design is the site's default (`humanIsDefault`): the server renders
+ * data-design="human" and each page renders its human version. To go back to the classic
+ * site, set NEXT_PUBLIC_DESIGN_DEFAULT=classic and redeploy.
  *
  *   ?design=human|classic                 data-design="human"         design-human.css
  *   ?hand=accents|full|off                data-hand="accents|full"    design-hand.css
@@ -14,6 +18,13 @@
  */
 
 export const designSwitchEnabled = process.env.VERCEL_ENV !== 'production'
+
+/** Which design a visitor gets with no review cookie. */
+export const humanIsDefault = process.env.NEXT_PUBLIC_DESIGN_DEFAULT !== 'classic'
+
+/** The homepage search costs a model call per query: previews have it, production only
+ * once HOME_AI_SEARCH=1. Without it the homepage leaves the search section out. */
+export const homeSearchEnabled = () => designSwitchEnabled || process.env.HOME_AI_SEARCH === '1'
 
 export const HAND_LEVELS = ['accents', 'full'] as const
 export const HAND_FONTS = [
@@ -35,4 +46,4 @@ export function setReviewCookie(name: string, value: string) {
 const levels = HAND_LEVELS.join('|')
 const fonts = HAND_FONTS.map((f) => f.key).join('|')
 
-export const DESIGN_SWITCH_SCRIPT = `(function(){try{var p=new URLSearchParams(location.search),d=document.documentElement,m,q;function s(n,v){document.cookie=n+'='+v+';path=/;max-age='+(v?${MAX_AGE}:0)+';samesite=lax'}q=p.get('design');if(q==='human')s('${REVIEW_COOKIES.design}','human');else if(q==='classic')s('${REVIEW_COOKIES.design}','');q=p.get('hand');if(/^(${levels})$/.test(q||''))s('${REVIEW_COOKIES.hand}',q);else if(q==='off')s('${REVIEW_COOKIES.hand}','');q=p.get('hand-font');if(/^(${fonts})$/.test(q||''))s('${REVIEW_COOKIES.handFont}',q);var c=document.cookie;if(/(?:^|; )${REVIEW_COOKIES.design}=human/.test(c))d.setAttribute('data-design','human');if(m=c.match(/(?:^|; )${REVIEW_COOKIES.hand}=(${levels})/))d.setAttribute('data-hand',m[1]);if(m=c.match(/(?:^|; )${REVIEW_COOKIES.handFont}=(${fonts})/))d.setAttribute('data-hand-font',m[1])}catch(e){}})();`
+export const DESIGN_SWITCH_SCRIPT = `(function(){try{var p=new URLSearchParams(location.search),d=document.documentElement,m,q;function s(n,v){document.cookie=n+'='+v+';path=/;max-age='+(v?${MAX_AGE}:0)+';samesite=lax'}q=p.get('design');if(q==='human')s('${REVIEW_COOKIES.design}','human');else if(q==='classic')s('${REVIEW_COOKIES.design}','classic');q=p.get('hand');if(/^(${levels})$/.test(q||''))s('${REVIEW_COOKIES.hand}',q);else if(q==='off')s('${REVIEW_COOKIES.hand}','');q=p.get('hand-font');if(/^(${fonts})$/.test(q||''))s('${REVIEW_COOKIES.handFont}',q);var c=document.cookie;if(/(?:^|; )${REVIEW_COOKIES.design}=human/.test(c))d.setAttribute('data-design','human');else if(/(?:^|; )${REVIEW_COOKIES.design}=classic/.test(c))d.removeAttribute('data-design');if(m=c.match(/(?:^|; )${REVIEW_COOKIES.hand}=(${levels})/))d.setAttribute('data-hand',m[1]);if(m=c.match(/(?:^|; )${REVIEW_COOKIES.handFont}=(${fonts})/))d.setAttribute('data-hand-font',m[1])}catch(e){}})();`

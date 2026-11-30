@@ -4,9 +4,8 @@
  * flag set by a click, so a page knows its header from its own slug. Add a case study
  * here to give it a prototype header.
  *
- * The stills are served by the review asset route, which is off in production, so
- * the registry is too. Serving prototype headers on the live site means moving their
- * assets into public/ first.
+ * The stills live in public/design-lab/human/assets. The registry follows the site's
+ * default design: off when the classic site is restored.
  */
 export type PrototypeHeaderId = 'clinical' | 'prior' | 'facto'
 
@@ -29,7 +28,7 @@ const registry: Record<string, PrototypeHeader> = {
   'ipsos-facto': header('facto', 1920, 1273, '#03162d'),
 }
 
-const enabled = process.env.NEXT_PUBLIC_VERCEL_ENV !== 'production'
+const enabled = process.env.NEXT_PUBLIC_DESIGN_DEFAULT !== 'classic'
 
 export function prototypeHeaderFor(slug: string): PrototypeHeader | null {
   return enabled ? registry[slug] ?? null : null

@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import { ContactFormEmbed } from '@/components/forms/ContactFormEmbed'
 import { siteConfig } from '@/lib/config'
 import { cloudfrontImage } from '@/lib/utils'
-import { designSwitchEnabled } from '@/lib/designSwitch'
+import { designSwitchEnabled, humanIsDefault } from '@/lib/designSwitch'
 import { ContactHuman } from '@/components/contact/ContactHuman'
 
 export const metadata: Metadata = {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 export default function ContactPage() {
-  if (!designSwitchEnabled) return <ContactClassic />
+  if (!designSwitchEnabled) return humanIsDefault ? <ContactHuman /> : <ContactClassic />
   // The review switch (src/lib/designSwitch.ts) shows one of the two; design-human.css.
   return (
     <>
