@@ -69,7 +69,9 @@ async function source(page, item) {
   const element = await page.$('#work iframe'), frame = await element.contentFrame()
   await frame.waitForSelector(`[data-prototype="${item.id}"]`)
   await frame.evaluate(async () => { await document.fonts.ready; await Promise.all([...document.images].map(image => image.decode())) })
-  check(await element.evaluate(el => getComputedStyle(el).opacity === '1' && !el.parentElement.querySelector('img')), `${item.id}: live frame replaces the loading still`)
+  // Under low motion a change lands one frame later (0.01ms transition), so give it a moment.
+  const shown = await page.waitForFunction(el => getComputedStyle(el).opacity === '1' && !el.parentElement.querySelector('img'), { timeout: 1000 }, element).then(() => true, () => false)
+  check(shown, `${item.id}: live frame replaces the loading still`)
   return frame
 }
 async function detail(frame, item) {
@@ -362,9 +364,9 @@ try {
     check(await page.evaluate(() => { const css = getComputedStyle(document.documentElement), home = getComputedStyle(document.querySelector('[data-human-home]')); const a = document.createElement('div'); a.style.color=css.getPropertyValue('--color-black');document.body.appendChild(a);const ink=getComputedStyle(a).color;a.remove();return home.color === ink && home.backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(document.querySelector('#proof')).backgroundColor === 'rgb(246, 249, 250)' }), `${width}: homepage uses the live site's shared white, charcoal and cool-gray palette`)
     await page.evaluate(() => scrollTo(0, 0)); await pause(220)
     await page.click('[aria-label="Accessibility settings"]')
-    await page.click('dialog input[type=checkbox]')
-    check(await page.evaluate(() => [...document.querySelectorAll('[data-human-home] p.text-body')].some(el => el.getBoundingClientRect().height > 0 && parseFloat(getComputedStyle(el).fontSize) === 20)), `${width}: larger text setting`)
-    await page.click('dialog input[type=checkbox]')
+    await page.click('dialog [data-access-setting=text]')
+    check(await page.evaluate(() => [...document.querySelectorAll('[data-human-home] p.text-body')].some(el => el.getBoundingClientRect().height > 0 && parseFloat(getComputedStyle(el).fontSize) === 20.25)), `${width}: larger text setting`)
+    await page.click('dialog [data-access-setting=text]')
     await page.focus('dialog [role=switch]'); await page.keyboard.press('Space'); await page.keyboard.press('Escape')
     check(await page.$eval('[data-human-home]', el => el.dataset.motion === 'low'), `${width}: keyboard low-motion setting`)
     for (const item of cases) {

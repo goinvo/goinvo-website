@@ -11,7 +11,7 @@ import Image from 'next/image'
 import { animate, AnimatePresence, motion, MotionConfig, useScroll, useTransform, useMotionValue, useMotionValueEvent, useSpring, type MotionValue } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { humanEvidence, humanEvidenceSummary, humanOfferings, humanProof } from './storyContent'
-import { HumanPageControls } from './HumanPageControls'
+import { useAccessPrefs } from '@/lib/useAccessPrefs'
 import { WorkPrototype, chooseDelivery, prototypeSizes, type PrototypeDelivery, type PrototypeId } from './WorkPrototype'
 import { type } from '@/components/ui/type'
 import { Arrow } from '@/components/ui/Arrow'
@@ -29,7 +29,6 @@ import { ease } from '@/lib/motion'
 const ink = 'var(--color-black)'
 const paper = 'var(--color-white)'
 const easing = ease.outExpo
-const storageKey = 'goinvo-human-home-motion'
 const focus = focusRing
 const link = `inline-flex min-h-12 items-center gap-4 no-underline ${focus}`
 
@@ -564,9 +563,14 @@ function Contact({ selected, asked }: { selected: PrototypeId; asked: string }) 
 export function HumanHome({ work, search = true }: { work?: string; search?: boolean }) {
   // SSR and no-script output are the complete, still composition. Motion is an
   // enhancement after checking OS preference, the review URL, and saved choice.
-  const [low, setLow] = useState(true)
+  // The choice itself is the site's accessibility setting (src/lib/accessPrefs.ts).
+  const prefs = useAccessPrefs()
+  const [systemLow, setSystemLow] = useState(true)
   const [ready, setReady] = useState(false)
-  const [largerText, setLargerText] = useState(false)
+  const low = !ready || (prefs.motion ? prefs.motion === 'low' : systemLow)
+  // Larger or wider text needs more room than the opening, sized to one screen, can give:
+  // the opening lays out as the still composition instead.
+  const largerText = prefs.text || prefs.spacing
   // Read from the live address, not only the server's: Back is served from the
   // router's cache of the first render, made before the choice was written there.
   const params = useSearchParams()
@@ -617,39 +621,21 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
     url.searchParams.set('view', id)
     window.history.replaceState(window.history.state, '', url)
   }
-  const choice = useRef<'low' | 'full' | null>(null)
-
   useEffect(() => {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)')
-    const parameter = new URLSearchParams(window.location.search).get('motion')
-    let stored: string | null = null
-    try { stored = localStorage.getItem(storageKey) } catch { /* Storage is optional in private browsers. */ }
-    choice.current = parameter === 'low' || parameter === 'full' ? parameter : stored === 'low' || stored === 'full' ? stored : null
-    setLow(choice.current ? choice.current === 'low' : media.matches)
+    const sync = () => setSystemLow(media.matches)
+    sync()
     setReady(true)
-    try { setLargerText(localStorage.getItem('goinvo-human-large-text') === 'true') } catch { /* Optional storage. */ }
-    const sync = () => { if (choice.current === null) setLow(media.matches) }
     media.addEventListener('change', sync)
     return () => media.removeEventListener('change', sync)
   }, [])
 
-  function toggleMotion() {
-    const next = !low
-    choice.current = next ? 'low' : 'full'
-    setLow(next)
-    try { localStorage.setItem(storageKey, choice.current) } catch { /* The switch still works without storage. */ }
-    const url = new URL(window.location.href)
-    url.searchParams.set('motion', choice.current)
-    window.history.replaceState(null, '', url)
-  }
-
   return (
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
-      <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper }} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full", largerText && "[&_p.text-base]:text-[20px] [&_p.text-base]:leading-relaxed [&_p.text-body]:text-[20px] [&_p.text-body]:leading-relaxed")}>
+      <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper }} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>
         <Contact selected={selected} asked={asked} />
         <NextPrompt low={low} search={search} />
-        <HumanPageControls low={low} ready={ready} toggleMotion={toggleMotion} largerText={largerText} setLargerText={value => { setLargerText(value); try { localStorage.setItem('goinvo-human-large-text', String(value)) } catch { /* Optional storage. */ } }} />
       </div>
     </MotionConfig>
   )

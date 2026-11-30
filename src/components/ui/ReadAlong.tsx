@@ -8,7 +8,8 @@
  */
 
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
+import { useReducedMotion } from '@/lib/motion'
 
 // Reduced motion changes the VALUES, never the markup: the server cannot know the
 // preference, so rendering plain text for it made the client tree differ and

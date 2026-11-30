@@ -151,7 +151,7 @@ export function HomeSearch({ onAsked }: { onAsked?: (query: string) => void } = 
 
       <form ref={form} role="search" className="relative z-10 mt-12 scroll-mt-24 md:mt-16" onSubmit={event => { event.preventDefault(); run(input, input.trim() === LINE_SUGGESTION.query ? 'line-suggestion' : 'typed') }}>
         <label htmlFor="ask-input" className="sr-only">Describe what you’re working on</label>
-        <div className="flex items-end gap-6 border-b-2 border-current focus-within:border-secondary">
+        <div className="flex items-end gap-6 border-b-2 border-current focus-within:border-secondary has-[textarea:focus-visible]:shadow-[0_2px_0_0_var(--color-secondary)]">
           {/* A text area, so the question wraps (a phone shows all of it); Enter still searches
               and a pasted line break becomes a space. Empty, the line shows a suggestion, drawn
               as text with the box laid over it, since a placeholder does not grow the box; the

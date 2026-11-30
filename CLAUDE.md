@@ -863,6 +863,29 @@ first screen), the rest are picture cards. The verifier checks all of it at 1440
   homepage, the About Google Slides embed, text anti-aliasing inside scroll reveals.
 - Plan and decisions: `docs/plans/design-system.md`.
 
+### Accessibility settings, site-wide (built 2026-11-30)
+A button above the chat widget opens a dialog of five switches: low motion, larger text, higher
+contrast, underlined links, wider text spacing, plus Reset. They apply on every page.
+- **One record, five attributes.**  →  on , written before first paint by  (inline in the
+  root layout, so nothing flashes and pages stay static). Every visual difference is CSS keyed on
+  the attributes:  (unlayered, so it beats page stylesheets).
+- **Files:**  (pure; the server root layout imports it, so it must never
+  import a React hook),  (client store + hook),
+   (dialog + , which hands the
+  motion choice to Framer Motion).
+- **One hook decides reduced motion:**  from  (the visitor's choice,
+  else the system). Never import it from ;  fails if a
+  file does, if the inline script and the store disagree, or if an attribute has no CSS.
+- **Adding a setting:** a key in , , the inline script, a block in
+  , a row in the dialog. Higher contrast only overrides colour TOKENS, so a hard-coded
+  hex does not follow it.
+- **Heading levels:** CMS articles pick heading tags for their look (h3 under the h1, h4 under an
+  h2).  sets  where a tag skips a level (pure rule + tests:
+  , ). Tags and styles are untouched.
+- **Gotcha:** low motion gives every transition 0.01ms, so a style change lands ONE FRAME later. A
+  browser check that reads a computed style in the same tick sees the old value (it failed 12
+  homepage checks); wait for the value instead.
+
 **When fixing a rendering/layout bug, run the detector against PRODUCTION first.** A checker
 that doesn't fail on the broken site isn't evidence of anything. Both checkers above earned
 their keep that way — and both produced large batches of FALSE positives first (a DOM

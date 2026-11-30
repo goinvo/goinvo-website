@@ -8,6 +8,8 @@ import './globals.css'
 import './design-human.css'
 import './fonts-hand.css'
 import './design-hand.css'
+import './access.css'
+import { ACCESS_SCRIPT } from '@/lib/accessPrefs'
 import { designSwitchEnabled, humanIsDefault, DESIGN_SWITCH_SCRIPT } from '@/lib/designSwitch'
 import { ReviewSwitches, HandFilters } from '@/components/review/ReviewSwitches'
 
@@ -73,6 +75,8 @@ export default function RootLayout({
   return (
     <html lang="en" data-design={humanIsDefault ? 'human' : undefined} suppressHydrationWarning>
       <head>
+        {/* The visitor's accessibility settings, applied before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: ACCESS_SCRIPT }} />
         {designSwitchEnabled && <script dangerouslySetInnerHTML={{ __html: DESIGN_SWITCH_SCRIPT }} />}
         {/* Preconnect to the font + image origins on the critical render path so
             the browser opens those TLS connections during HTML parse instead of

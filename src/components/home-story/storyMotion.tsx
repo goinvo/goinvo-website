@@ -16,13 +16,12 @@ import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'rea
 import {
   animate,
   motion,
-  useReducedMotion,
   useScroll,
   useTransform,
   type MotionValue,
 } from 'framer-motion'
 import { useScrollReveal } from '@/lib/useScrollReveal'
-import { ease } from '@/lib/motion'
+import { ease, useReducedMotion } from '@/lib/motion'
 
 export const EASE = ease.outExpo
 

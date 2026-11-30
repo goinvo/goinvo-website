@@ -1,4 +1,15 @@
-export { useReducedMotion } from 'framer-motion'
+import { useReducedMotion as useSystemReducedMotion } from 'framer-motion'
+import { useAccessPrefs } from '@/lib/useAccessPrefs'
+
+/**
+ * Whether to hold motion back: the visitor's own choice in the accessibility settings
+ * when they have made one, else the system setting. Every component asks here.
+ */
+export function useReducedMotion(): boolean | null {
+  const system = useSystemReducedMotion()
+  const { motion } = useAccessPrefs()
+  return motion ? motion === 'low' : system
+}
 
 /**
  * The site's motion curves, by name. Framer Motion takes them as arrays; CSS reads

@@ -1,0 +1,92 @@
+/*
+ * The visitor's accessibility settings (src/lib/accessPrefs.ts), as CSS keyed on attributes
+ * the settings write to <html>. Site-wide on purpose, so it is imported by the root layout.
+ *
+ * Unlayered: these have to win over every layer in globals.css and over the unlayered
+ * page stylesheets, and a setting the visitor chose outranks a page's own styling.
+ */
+
+/* ---------- Larger text ---------- */
+/* The type scale and spacing are in rem, so the root size carries the whole page with it. */
+html[data-access-text='large'] {
+  font-size: 112.5%;
+}
+
+/* ---------- Higher contrast ---------- */
+/* The same tokens every page reads, darkened: grey text goes from 5.3:1 to 11.3:1 on white,
+   hairline borders from 1.6:1 to 4.7:1, links from 5.2:1 to 8:1. Also applied when the system asks for more contrast. */
+html[data-access-contrast='more'] {
+  --color-gray: #3d3a39;
+  --color-gray-medium: #767372;
+  --color-primary: #8a3608;
+  --color-primary-dark: #6f2b06;
+  --color-secondary: #00535f;
+  --color-black: #000;
+}
+@media (prefers-contrast: more) {
+  html {
+    --color-gray: #3d3a39;
+    --color-gray-medium: #767372;
+    --color-primary: #8a3608;
+    --color-primary-dark: #6f2b06;
+    --color-secondary: #00535f;
+    --color-black: #000;
+  }
+}
+html[data-access-contrast='more'] :focus-visible {
+  outline: 3px solid currentColor !important;
+  outline-offset: 3px !important;
+}
+html[data-access-contrast='more'] ::placeholder {
+  color: var(--color-gray);
+  opacity: 1;
+}
+
+/* ---------- Underlined links ---------- */
+/* Links inside text and menus. A card that is one big link is left alone: underlining it
+   would underline every line of the card. */
+html[data-access-links='underline'] :is(p, li, dd, dt, figcaption, blockquote, td, nav, footer) a,
+html[data-access-links='underline'] a:is(.inline-link, [data-text-link]) {
+  text-decoration: underline !important;
+  text-decoration-thickness: max(1px, 0.06em) !important;
+  text-underline-offset: 0.18em !important;
+}
+
+/* ---------- Wider text spacing ---------- */
+/* The values WCAG 1.4.12 names: line height 1.5, letters 0.12em, words 0.16em, and two
+   lines between paragraphs. Headings lose their tight tracking and nothing more: they
+   are set large, and the same letter spacing would pull them apart. */
+html[data-access-spacing='wide'] :is(p, li, dd, dt, figcaption, blockquote, td, th, label, input, textarea, button, a) {
+  letter-spacing: 0.12em !important;
+  word-spacing: 0.16em !important;
+}
+html[data-access-spacing='wide'] :is(p, li, dd, dt, figcaption, blockquote, td, th) {
+  line-height: 1.6 !important;
+}
+html[data-access-spacing='wide'] p + p {
+  margin-top: 2em !important;
+}
+html[data-access-spacing='wide'] :is(h1, h2, h3, h4, h5, h6),
+html[data-access-spacing='wide'] :is(h1, h2, h3, h4, h5, h6) :is(a, span, em, strong) {
+  letter-spacing: 0 !important;
+  word-spacing: 0.08em !important;
+}
+html[data-access-spacing='wide'] :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.2 !important;
+}
+
+/* ---------- Low motion ---------- */
+/* Chosen here, whatever the system says: CSS animations and transitions finish at once.
+   (Framer Motion follows the same choice through AccessMotion and useReducedMotion.) */
+html[data-access-motion='low'] *,
+html[data-access-motion='low'] *::before,
+html[data-access-motion='low'] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+html[data-access-motion='low']::view-transition-old(*),
+html[data-access-motion='low']::view-transition-new(*) {
+  animation-duration: 0.01s !important;
+}
