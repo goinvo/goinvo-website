@@ -59,7 +59,7 @@ function Opening({ title, ready, selected, choose, view, chooseView, progress, l
   return <motion.div ref={openingRef} data-opening-copy style={{ opacity: live ? opacity : 1, paddingTop: top }} className="relative z-20 pb-8 pl-5 pr-5 pt-28 md:pl-[6vw] md:pr-[6vw] md:pt-24 min-[1100px]:absolute min-[1100px]:left-0 min-[1100px]:top-0 min-[1100px]:w-[31%] min-[1100px]:pr-8 [@media(min-width:1100px)_and_(max-height:800px)]:pb-6 [@media(min-width:1100px)_and_(max-height:800px)]:pt-[88px]">
     {review}
     {title
-      ? <h2 id="human-title" className="relative m-0 font-serif text-[clamp(2.4rem,11vw,3.2rem)] font-normal leading-[0.96] tracking-[-0.04em] md:text-[clamp(3rem,4.6vw,5.6rem)]">{title}</h2>
+      ? <h2 id="human-title" className="relative m-0 font-serif text-[clamp(2.4rem,11vw,3.2rem)] font-normal leading-[0.96] tracking-[-0.04em] md:text-[clamp(2.4rem,3.3vw,4.2rem)]">{title}</h2>
       : <>
     <h1 id="human-title" data-headline={headline.key} className={cn('relative m-0 font-serif text-[clamp(2.8rem,14.75vw,3.6rem)] font-normal leading-[0.94] tracking-[-0.05em] md:text-[clamp(3.6rem,7.5vw,9rem)]', headline.fit)}>{headline.node}</h1>
     <p className={cn('mb-0 mt-8', type.subhead, '[@media(min-width:1100px)_and_(max-height:800px)]:mt-4 [@media(min-width:1100px)_and_(max-height:800px)]:text-[20px]')}>{subline.node}</p>
@@ -658,7 +658,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
             <Lead />
-            <Work title="Make better things, faster." low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
+            <Work title="Your product grew. Make your design grow with it." low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
             <PullQuote quote={outcomesQuotes.moon} tone="grey" />
             <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="Three shipped projects and the number each one moved." />
             <PullQuote quote={outcomesQuotes.gershfang} tone="grey" />
