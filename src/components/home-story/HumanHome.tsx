@@ -25,6 +25,7 @@ import { detailInsight, prototypeScenes, sceneView } from './prototypeContent'
 import { ContactFormEmbed } from '@/components/forms/ContactFormEmbed'
 import { projectNoteHref } from '@/lib/contactPrefill'
 import { HomeSearch } from './HomeSearch'
+import { Disappear, Imagine, Lead, PullQuote, outcomesQuotes } from './OutcomesSections'
 import { ease } from '@/lib/motion'
 
 const ink = 'var(--color-black)'
@@ -51,14 +52,18 @@ function emphasizeAnnotation(text: string, phrase: string) {
 // Headline and subline candidates live in taglines.tsx; TaglinePicker steps through them.
 type Headline = Tagline
 
-function Opening({ ready, selected, choose, view, chooseView, progress, live, openingRef, top, spacerRef, gap, headline, subline, review }: { headline: Headline; subline: Subline; review?: ReactNode; low: boolean; ready: boolean; selected: PrototypeId; choose: (id: PrototypeId) => void; view: string | null; chooseView: (id: PrototypeId) => void; progress: MotionValue<number>; live: boolean; openingRef: RefObject<HTMLDivElement | null>; top?: MotionValue<number>; spacerRef: RefObject<HTMLDivElement | null>; gap?: MotionValue<number> }) {
+function Opening({ title, ready, selected, choose, view, chooseView, progress, live, openingRef, top, spacerRef, gap, headline, subline, review }: { title?: string; headline: Headline; subline: Subline; review?: ReactNode; low: boolean; ready: boolean; selected: PrototypeId; choose: (id: PrototypeId) => void; view: string | null; chooseView: (id: PrototypeId) => void; progress: MotionValue<number>; live: boolean; openingRef: RefObject<HTMLDivElement | null>; top?: MotionValue<number>; spacerRef: RefObject<HTMLDivElement | null>; gap?: MotionValue<number> }) {
   const opacity = useTransform(progress, value => 1 - Math.min(1, value / 0.4))
   const scene = prototypeScenes.find(item => item.id === selected)
   const current = scene ? sceneView(scene, view).viewId : null
   return <motion.div ref={openingRef} data-opening-copy style={{ opacity: live ? opacity : 1, paddingTop: top }} className="relative z-20 pb-8 pl-5 pr-5 pt-28 md:pl-[6vw] md:pr-[6vw] md:pt-24 min-[1100px]:absolute min-[1100px]:left-0 min-[1100px]:top-0 min-[1100px]:w-[31%] min-[1100px]:pr-8 [@media(min-width:1100px)_and_(max-height:800px)]:pb-6 [@media(min-width:1100px)_and_(max-height:800px)]:pt-[88px]">
     {review}
+    {title
+      ? <h2 id="human-title" className="relative m-0 font-serif text-[clamp(2.4rem,11vw,3.2rem)] font-normal leading-[0.96] tracking-[-0.04em] md:text-[clamp(3rem,4.6vw,5.6rem)]">{title}</h2>
+      : <>
     <h1 id="human-title" data-headline={headline.key} className={cn('relative m-0 font-serif text-[clamp(2.8rem,14.75vw,3.6rem)] font-normal leading-[0.94] tracking-[-0.05em] md:text-[clamp(3.6rem,7.5vw,9rem)]', headline.fit)}>{headline.node}</h1>
     <p className={cn('mb-0 mt-8', type.subhead, '[@media(min-width:1100px)_and_(max-height:800px)]:mt-4 [@media(min-width:1100px)_and_(max-height:800px)]:text-[20px]')}>{subline.node}</p>
+      </>}
     {gap && <motion.div ref={spacerRef} aria-hidden="true" style={{ height: gap }} />}
     <div className="mt-12 [@media(min-width:1100px)_and_(max-height:800px)]:mt-5">
       <p id="challenge-label" data-hand-note className={cn('mb-4 mt-0', type.lead, '[@media(min-width:1100px)_and_(max-height:800px)]:mb-2')}>What sounds familiar?</p>
@@ -170,7 +175,7 @@ const promptRoom = 72
  * the min-[1100px] w-[31%] / ml-[31%] / w-[69%] classes (Tailwind needs literals). */
 const openingShare = 31
 
-function Work({ low, ready, selected, choose, view, chooseView, headline, subline, review }: { review?: ReactNode; low: boolean; ready: boolean; selected: PrototypeId; choose: (id: PrototypeId) => void; view: string | null; chooseView: (id: PrototypeId) => void; headline: Headline; subline: Subline }) {
+function Work({ title, low, ready, selected, choose, view, chooseView, headline, subline, review }: { title?: string; review?: ReactNode; low: boolean; ready: boolean; selected: PrototypeId; choose: (id: PrototypeId) => void; view: string | null; chooseView: (id: PrototypeId) => void; headline: Headline; subline: Subline }) {
   const section = useRef<HTMLElement>(null)
   const panel = useRef<HTMLDivElement>(null)
   const [viewport, setViewport] = useState({ width: 1440, wide: false, measured: false })
@@ -365,7 +370,7 @@ function Work({ low, ready, selected, choose, view, chooseView, headline, sublin
   const panelStyle = !viewport.measured ? undefined : live ? { marginLeft, width } : { marginLeft: viewport.wide ? `${openingShare}%` : '0%', width: viewport.wide ? `${100 - openingShare}%` : '100%' }
   return <section ref={section} id="human" data-scene="component-assembly" data-story-live={live} aria-labelledby="human-title" className={cn('scene relative bg-white', live ? 'is-live h-[185svh]' : 'is-rest min-[1100px]:min-h-svh')}>
     {live && <span id="work-result" aria-hidden="true" className="absolute left-0 top-[80svh]" />}
-    <Opening headline={headline} subline={subline} review={review} low={low} ready={ready} selected={selected} choose={select} view={view} chooseView={selectView} progress={progress} live={live} openingRef={opening} top={aligned ? restTop : undefined} spacerRef={leftSpacer} gap={aligned ? leftGap : undefined} />
+    <Opening title={title} headline={headline} subline={subline} review={review} low={low} ready={ready} selected={selected} choose={select} view={view} chooseView={selectView} progress={progress} live={live} openingRef={opening} top={aligned ? restTop : undefined} spacerRef={leftSpacer} gap={aligned ? leftGap : undefined} />
     <motion.div ref={panel} id="work" role="region" aria-labelledby="work-title" style={{ ...panelStyle, ...(aligned ? { paddingTop: panelTop, paddingBottom: panelBottom } : {}) }} className={cn('relative ml-0 flex w-full flex-col px-5 pb-24 pt-8 md:px-[4vw] min-[1100px]:ml-[31%] min-[1100px]:w-[69%] min-[1100px]:pt-24', low || !viewport.wide ? 'min-h-svh' : 'h-svh min-h-[680px]', live && 'sticky top-0')}>
       {!live && <span id="work-result" aria-hidden="true" className={cn('absolute left-0', low ? 'top-0' : 'top-[80%]')} />}
       <motion.div ref={heading} className="relative z-20">
@@ -417,10 +422,19 @@ const PROMPT_REACH = 120
  * focus. As the reader moves on, the old line rises and fades while the next slides up
  * from below. Gone once the contact form is in view. */
 /** Without the search section, the opening's prompt goes straight on to the services. */
+/** The same prompt for the outcomes structure (five sections, then contact). */
+const outcomesSteps = [
+  { after: 'lead', target: 'human', text: 'See how we work' },
+  { after: 'human', target: 'evidence', text: 'See the results' },
+  { after: 'evidence', target: 'disappear', text: 'What good software feels like' },
+  { after: 'disappear', target: 'imagine', text: 'Where it could go' },
+  { after: 'imagine', target: 'contact', text: 'Tell us what you’re working on' },
+]
+
 const nextStepsWithoutSearch = nextSteps.filter(next => next.after !== 'ask').map(next => next.target === 'ask' ? { ...next, target: 'services', text: 'What we could do for you' } : next)
 
-function NextPrompt({ low, search }: { low: boolean; search: boolean }) {
-  const steps = search ? nextSteps : nextStepsWithoutSearch
+function NextPrompt({ low, search, outcomes }: { low: boolean; search: boolean; outcomes?: boolean }) {
+  const steps = outcomes ? outcomesSteps : search ? nextSteps : nextStepsWithoutSearch
   const [step, setStep] = useState(0)
   const [opening, setOpening] = useState(true)
   const [near, setNear] = useState(false)
@@ -534,8 +548,8 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
   facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
 }
 
-function Evidence({ low, selected }: { low: boolean; selected: PrototypeId }) {
-  const lens = evidenceLens[selected] ?? evidenceLens.clinical!
+function Evidence({ low, selected, heading, lead }: { low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
+  const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead ? { lead } : {}) }
   const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
   return <Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
     <div className="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
@@ -588,7 +602,10 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
   const [headlineKey, setHeadlineKey] = useState<string | null>(() => params.get('headline'))
   const [sublineKey, setSublineKey] = useState<string | null>(() => params.get('subline'))
   const headline = taglineFor(headlineKey)
-  const showPicker = ready && taglinePickerEnabled && params.get('picker') !== 'off'
+  // Review branch: the five-section outcomes structure is the default here;
+  // `?structure=classic` shows the page as it is on the main preview.
+  const outcomes = params.get('structure') !== 'classic'
+  const showPicker = ready && !outcomes && taglinePickerEnabled && params.get('picker') !== 'off'
   const subline = sublineFor(sublineKey, headline)
   function chooseTagline(nextHeadline: string, nextSubline: string | null) {
     setHeadlineKey(nextHeadline)
@@ -638,9 +655,19 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
   return (
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper }} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
-        <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>
+        {outcomes
+          ? <div id="human-main" data-structure="outcomes">
+            <Lead />
+            <Work title="Make better things, faster." low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
+            <PullQuote quote={outcomesQuotes.moon} tone="grey" />
+            <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="Three shipped projects and the number each one moved." />
+            <PullQuote quote={outcomesQuotes.gershfang} tone="grey" />
+            <Disappear />
+            <Imagine />
+          </div>
+          : <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>}
         <Contact selected={selected} asked={asked} />
-        <NextPrompt low={low} search={search} />
+        <NextPrompt low={low} search={search} outcomes={outcomes} />
       </div>
     </MotionConfig>
   )
