@@ -13,17 +13,25 @@ import { openSource } from './storyContent'
  * make the right thing / make better things, faster / actual outcomes / make software
  * disappear / imagine how good it could be. Sections 2 and 3 reuse the prototype stage
  * and the evidence rows in HumanHome; the rest live here. Every quote and number is
- * already published on the site.
+ * already published on the site, and every picture is cut from an image a case study
+ * already publishes (the crops live in public/images/experiments/home-2026).
  */
 
 const imageBase = '/images/experiments/home-2026'
 
-/** Shipped work, one picture dominant and two smaller: each links to its case study. */
+/** Shipped work, one picture dominant and two smaller: each links to its case study.
+ * Each picture is the detail that carries the result (the screen, not the cover), cut
+ * large enough to read at phone size; `fit` keeps that detail in frame as the tile changes shape. */
 const collage = [
-  { href: '/work/mass-snap', image: `${imageBase}/snapcover.jpg`, alt: 'The Massachusetts SNAP application', label: 'Massachusetts SNAP', note: 'Online applications went from 7% to 70%' },
-  { href: '/work/hgraph', image: `${imageBase}/hgraphipad.jpg`, alt: 'hGraph on an iPad', label: 'hGraph', note: 'Open health visualization' },
-  { href: '/work/ipsos-facto', image: `${imageBase}/ipsosherodark.jpg`, alt: 'Ipsos Facto research platform', label: 'Ipsos Facto', note: 'Adopted by over 90% of analysts' },
+  { href: '/work/mass-snap', image: `${imageBase}/snap-how-close.jpg`, alt: 'The Massachusetts SNAP application on a phone: an income summary that says what it got from you, under a How Close Am I? button', fit: 'object-left-top', label: 'Massachusetts SNAP', note: 'Online applications went from 7% to 70%' },
+  { href: '/work/hgraph', image: `${imageBase}/hgraph-hands.jpg`, alt: 'hGraph on an iPad in a clinician’s hands: one health score for each member of a family', fit: 'object-center', label: 'hGraph', note: 'Open health visualization' },
+  { href: '/work/ipsos-facto', image: `${imageBase}/facto-ask.jpg`, alt: 'Ipsos Facto on a phone: an answer with numbered citations and a box to ask a follow-up', fit: 'object-center', label: 'Ipsos Facto', note: 'Adopted by over 90% of analysts' },
 ]
+
+const flowAlt = {
+  wide: 'The Ipsos Flow workspace: one navigation from program to delivery, the project tree beside it, and a quote with its scripting setup and field markets on the same screen.',
+  tall: 'The Ipsos Flow workspace: one navigation from program to delivery, with the project tree and a question’s settings beside it.',
+}
 
 export const outcomesQuotes = {
   moon: { quote: 'We needed to make sure we could do this. Invo proved we could. We needed to make sure we could sell this. Invo gave us the tools to do that, too.', name: 'George Moon', role: 'VP of Product, CodeRyte Inc.', source: 'https://www.goinvo.com/enterprise/' },
@@ -33,7 +41,7 @@ export const outcomesQuotes = {
 
 function CollageCard({ item, className, imageClass, sizes, priority }: { item: typeof collage[number]; className?: string; imageClass: string; sizes: string; priority?: boolean }) {
   return <a href={`https://www.goinvo.com${item.href}/`} data-collage-card className={cn('group flex flex-col text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary', className)}>
-    <span className={cn('relative block overflow-hidden bg-tertiary-lightest', imageClass)}><Image src={item.image} alt={item.alt} fill sizes={sizes} priority={priority} className="object-cover transition-transform duration-500 ease-standard group-hover:scale-[1.03] motion-reduce:transition-none" /></span>
+    <span className={cn('relative block overflow-hidden bg-tertiary-lightest', imageClass)}><Image src={item.image} alt={item.alt} fill sizes={sizes} priority={priority} className={cn('object-cover transition-transform duration-500 ease-standard group-hover:scale-[1.03] motion-reduce:transition-none', item.fit)} /></span>
     <span className="block pt-3"><span className={cn('block group-hover:underline', type.label)}>{item.label}</span><span className={cn('block text-gray', type.caption)}>{item.note}</span></span>
   </a>
 }
@@ -48,7 +56,7 @@ export function Lead() {
         <p className="mb-0 mt-8"><TextLink href="#contact">Let’s talk</TextLink></p>
       </div>
       <div data-collage className="grid grid-cols-2 gap-3 md:gap-4 min-[1100px]:grid-cols-[1.7fr_1fr] min-[1100px]:grid-rows-2">
-        <CollageCard item={collage[0]} priority sizes="(min-width:1100px) 38vw, 90vw" className="col-span-2 min-[1100px]:col-span-1 min-[1100px]:row-span-2" imageClass="aspect-[16/10] min-[1100px]:aspect-auto min-[1100px]:min-h-[52svh] min-[1100px]:flex-1" />
+        <CollageCard item={collage[0]} priority sizes="(min-width:1100px) 38vw, 90vw" className="col-span-2 min-[1100px]:col-span-1 min-[1100px]:row-span-2" imageClass="aspect-[4/3] min-[1100px]:aspect-auto min-[1100px]:min-h-[52svh] min-[1100px]:flex-1" />
         <CollageCard item={collage[1]} sizes="(min-width:1100px) 22vw, 45vw" imageClass="aspect-[4/3] min-[1100px]:aspect-auto min-[1100px]:flex-1" />
         <CollageCard item={collage[2]} sizes="(min-width:1100px) 22vw, 45vw" imageClass="aspect-[4/3] min-[1100px]:aspect-auto min-[1100px]:flex-1" />
       </div>
@@ -82,6 +90,12 @@ export function Disappear() {
         <p className={cn('mb-4 mt-5 max-w-[44ch]', type.body)}>We designed a single research operations platform for Ipsos’s global workflow, so teams work from one source of truth and stop moving data between tools by hand.</p>
         <TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink>
       </div>
+    </div>
+    {/* The one platform, as built. Wide screens get the whole workspace; a phone gets the
+        navigation and the project tree, cut so the labels still read at 350px. */}
+    <div data-flow-visual className="mt-14 md:mt-20">
+      <span className="relative hidden aspect-[1900/968] overflow-hidden ring-1 ring-white/15 md:block"><Image src={`${imageBase}/ipsos-flow-workspace.jpg`} alt={flowAlt.wide} fill sizes="(min-width:1680px) 1560px, 92vw" className="object-cover" /></span>
+      <span className="relative block aspect-[580/908] overflow-hidden ring-1 ring-white/15 md:hidden"><Image src={`${imageBase}/ipsos-flow-workspace-tall.jpg`} alt={flowAlt.tall} fill sizes="92vw" className="object-cover" /></span>
     </div>
   </Section>
 }
