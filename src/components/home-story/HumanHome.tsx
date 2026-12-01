@@ -658,7 +658,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
             <Lead />
-            <Work title="Your product grew. Make your design grow with it." low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
+            <Work title="Your product grew. Make your design grow too." low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
             <PullQuote quote={outcomesQuotes.moon} tone="grey" />
             <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="Three shipped projects and the number each one moved." />
             <PullQuote quote={outcomesQuotes.gershfang} tone="grey" />
