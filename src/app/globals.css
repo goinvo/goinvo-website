@@ -65,6 +65,13 @@
 
 /* Static: always emitted, because CSS (the design modes) reads them by var() as
    well as through text-* / ease-* classes; otherwise Tailwind emits only tokens a class uses. */
+/* The page column: 6% margins, and on a very wide screen the margins grow so the column
+   stops at 1680px (a 3400px window otherwise set text and its picture 1500px apart). */
+:root {
+  --page-gutter: max(6vw, calc((100vw - 1680px) / 2));
+  --page-column: calc(100vw - 2 * var(--page-gutter));
+}
+
 @theme static {
   /* Editorial type scale (from the homepage study). Each makes a text-<name> class
      that sets size, line height and tracking together; pair it with font-serif or

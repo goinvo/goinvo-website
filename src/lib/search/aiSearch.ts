@@ -42,6 +42,15 @@ export const SEARCH_PERSONAS = [
   'startup_founder',
 ] as const
 
+/** The insight is shown to the reader, so a sentence ABOUT them ("Visitor is seeking…")
+ * is dropped: the results then stand without a line above them. */
+export function readerFacingInsight(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const text = value.trim()
+  if (!text || /\b(visitor|user|searcher)s?\b/i.test(text) || /\b(is|are) (seeking|looking for|searching for)\b/i.test(text)) return null
+  return text
+}
+
 export interface AiSelection {
   results: { slug: string; blurb: string; fit: 'direct' | 'adjacent'; anchor?: string }[]
   insight: string | null
@@ -120,7 +129,7 @@ export async function selectAndDescribe(
     'ANCHOR (deep links): when a candidate lists anchors and ONE of them clearly holds the content that answers the query, set "anchor" to that id — the visitor will land scrolled to that exact section. Use only ids from that candidate\'s own anchors list; when no section clearly fits, use null (landing at the top is better than landing somewhere misleading).',
     '',
     'BLURBS: 1–2 sentences each, most-relevant first, plain language, no "This project…" openers for every item.',
-    'INSIGHT: one short sentence describing what the visitor seems to be looking for (their intent — never portfolio commentary). null if the query is too vague.',
+    'INSIGHT: one short sentence the visitor READS above the results, saying what the picked work is about and where it starts, e.g. "Work on making public services easier to apply for, starting with SNAP in Massachusetts." State only facts from the listings. Never describe the reader in the third person (no "Visitor", "The user", "is seeking"). null if the query is too vague.',
     'PERSONA: always include your best guess (or null) even when results is empty.',
   ].join('\n')
 
@@ -173,7 +182,7 @@ export async function selectAndDescribe(
 
     return {
       results,
-      insight: typeof parsed.insight === 'string' && parsed.insight.trim() ? parsed.insight.trim() : null,
+      insight: readerFacingInsight(parsed.insight),
       persona:
         typeof parsed.persona === 'string' && (SEARCH_PERSONAS as readonly string[]).includes(parsed.persona)
           ? parsed.persona

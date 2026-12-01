@@ -12,7 +12,8 @@ const DARK_TOKENS = {
 } as CSSProperties
 
 /**
- * A page section: the page's side margins, the vertical rhythm between sections,
+ * A page section: the page's side margins (6% of the window, growing on a very wide
+ * screen so the column stops at 1680px: `--page-gutter` in globals.css), the vertical rhythm between sections,
  * and one of the site's tones. `spacing="none"` keeps the margins but lets the
  * section set its own top and bottom. A `dark` section is a slate band; the page's side
  * rail reads `data-tone="dark"` and turns light where the band passes behind it.
@@ -22,7 +23,7 @@ export function Section({ tone = 'white', spacing = 'default', className, style,
     <section
       data-tone={tone === 'dark' ? 'dark' : undefined}
       style={tone === 'dark' ? { ...DARK_TOKENS, ...style } : style}
-      className={cn('px-5 md:px-[6vw]', spacing === 'default' && 'py-24 md:py-32', tone === 'grey' && 'bg-tertiary-lightest', tone === 'dark' && 'bg-tertiary text-white', className)}
+      className={cn('px-5 md:px-(--page-gutter)', spacing === 'default' && 'py-24 md:py-32', tone === 'grey' && 'bg-tertiary-lightest', tone === 'dark' && 'bg-tertiary text-white', className)}
       {...rest}
     />
   )

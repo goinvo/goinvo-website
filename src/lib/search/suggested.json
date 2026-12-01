@@ -59,7 +59,7 @@
         }
       ],
       "aiGenerated": true,
-      "insight": "You need to understand how to design AI recommendations that clinicians will actually trust and adopt.",
+      "insight": "Work on AI that clinicians can trust, starting with why trust decides whether it gets used.",
       "persona": "product_manager",
       "gapNote": null
     },
@@ -103,7 +103,7 @@
         }
       ],
       "aiGenerated": true,
-      "insight": "Visitor is seeking design solutions that simplify public benefits application and enrollment processes.",
+      "insight": "Work on making public services easier to apply for, starting with SNAP in Massachusetts.",
       "persona": "government_official",
       "gapNote": null
     },
@@ -147,7 +147,7 @@
         }
       ],
       "aiGenerated": true,
-      "insight": "Visitor is seeking solutions to locate, access, or synthesize research findings that are currently lost or inaccessible within large datasets or fragmented systems.",
+      "insight": "Work on getting answers out of scattered research, starting with an AI research platform for Ipsos.",
       "persona": "healthcare_executive",
       "gapNote": null
     },
@@ -203,7 +203,7 @@
         }
       ],
       "aiGenerated": true,
-      "insight": "Visitor is seeking design solutions that help patients interpret and understand their own health data.",
+      "insight": "Work on helping patients read their own health data, starting with Health Data Basics.",
       "persona": "product_manager",
       "gapNote": null
     }

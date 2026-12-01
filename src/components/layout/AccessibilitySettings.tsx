@@ -62,8 +62,8 @@ export function AccessibilitySettings() {
 
   return <aside data-ui data-access-ui aria-label="Accessibility tools" className="pointer-events-none fixed inset-0 z-[70] text-black print:hidden">
     {/* Sits above the site's chat widget, which owns the bottom-right corner. */}
-    <div className="pointer-events-auto absolute bottom-24 right-0 flex flex-col items-center gap-1 bg-white md:right-2 md:flex-row">
-      <button type="button" className={control} aria-label="Accessibility settings" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+    <div className="pointer-events-auto absolute bottom-24 right-2 flex flex-col items-center gap-1 rounded-full bg-white shadow-[0_2px_12px_#24434d40] md:flex-row">
+      <button type="button" className={cn(control, 'rounded-full')} aria-label="Accessibility settings" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="4.5" r="2" /><path d="M4 9h16M12 8v7m0-5-4 10m4-10 4 10" /></svg>
       </button>
     </div>

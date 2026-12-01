@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync } from 'fs'
 import { EXAMPLE_QUERIES, LINE_SUGGESTION, SUGGESTED_QUERIES, storedAnswer } from '@/lib/search/suggested'
+import { readerFacingInsight } from '@/lib/search/aiSearch'
 
 /**
  * Rule: every search the homepage suggests has a stored answer (instant, no model call),
@@ -40,5 +41,26 @@ describe('suggested searches', () => {
     const body = source.match(/export function normalizeQuery[^{]*\{\s*return (.*)$/m)?.[1]?.trim()
     expect(body, 'normalizeQuery body').toBeTruthy()
     expect(script.replace(/\s+/g, ' ')).toContain(body!.replace(/\s+/g, ' '))
+  })
+})
+
+/**
+ * Rule: the line above the results is read by the person who searched, so it never talks
+ * ABOUT them ("Visitor is seeking…" was shown on the homepage). A stored answer must pass,
+ * and a live answer that fails is dropped.
+ */
+describe('the line above the results is written to the reader', () => {
+  it.each(SUGGESTED_QUERIES.map(item => [item.query]))('stored answer: %s', query => {
+    const insight = (storedAnswer(query) as { insight?: string | null } | null)?.insight
+    expect(insight, 'a stored answer has its line').toBeTruthy()
+    expect(readerFacingInsight(insight)).toBe(insight)
+  })
+
+  it('drops a sentence about the reader and keeps one about the work', () => {
+    expect(readerFacingInsight('Visitor is seeking design solutions that simplify public benefits.')).toBeNull()
+    expect(readerFacingInsight('The user wants help with clinical AI.')).toBeNull()
+    expect(readerFacingInsight('Someone who is looking for dashboard work.')).toBeNull()
+    expect(readerFacingInsight('  Work on making public services easier to apply for.  ')).toBe('Work on making public services easier to apply for.')
+    expect(readerFacingInsight(null)).toBeNull()
   })
 })
