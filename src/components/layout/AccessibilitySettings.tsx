@@ -62,19 +62,19 @@ export function AccessibilitySettings() {
 
   return <aside data-ui data-access-ui aria-label="Accessibility tools" className="pointer-events-none fixed inset-0 z-[70] text-black print:hidden">
     {/* Sits above the site's chat widget, which owns the bottom-right corner. */}
-    <div className="pointer-events-auto absolute bottom-24 right-0 flex flex-col items-center gap-1 bg-white md:right-4 md:flex-row">
+    <div className="pointer-events-auto absolute bottom-24 right-0 flex flex-col items-center gap-1 bg-white md:right-2 md:flex-row">
       <button type="button" className={control} aria-label="Accessibility settings" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><circle cx="12" cy="4.5" r="2" /><path d="M4 9h16M12 8v7m0-5-4 10m4-10 4 10" /></svg>
       </button>
     </div>
-    <dialog ref={dialog} aria-labelledby="access-title" className="pointer-events-auto fixed bottom-40 left-auto right-4 top-auto m-0 max-h-[75dvh] w-[360px] max-w-[calc(100vw-32px)] overflow-auto bg-white p-6 text-black shadow-[0_4px_32px_#24434d33] backdrop:bg-[#24434d20] md:right-6">{/* taste-skill-ignore: a real modal dialog. */}
-      <div className="mb-3 flex items-center justify-between gap-4"><h2 id="access-title" className="m-0 font-sans text-xl font-normal">Accessibility</h2><button type="button" className={control} aria-label="Close accessibility settings" onClick={() => dialog.current?.close()}>×</button></div>
-      <p className="mb-4 mt-0 text-sm text-gray">Your choices are saved in this browser and apply to every page.</p>
-      <div className="flex flex-col gap-1">
+    <dialog ref={dialog} aria-labelledby="access-title" className="pointer-events-auto fixed bottom-4 left-auto right-4 top-auto m-0 max-h-[calc(100dvh-32px)] w-[360px] max-w-[calc(100vw-32px)] flex-col overflow-hidden bg-white p-6 open:flex text-black shadow-[0_4px_32px_#24434d33] backdrop:bg-[#24434d20] md:right-6">{/* taste-skill-ignore: a real modal dialog. The switches scroll; the title and Reset stay in view. */}
+      <div className="mb-3 flex shrink-0 items-center justify-between gap-4"><h2 id="access-title" className="m-0 font-sans text-xl font-normal">Accessibility</h2><button type="button" className={control} aria-label="Close accessibility settings" onClick={() => dialog.current?.close()}>×</button></div>
+      <p className="mb-4 mt-0 shrink-0 text-sm text-gray">Your choices are saved in this browser and apply to every page.</p>
+      <div data-access-list className="flex min-h-0 flex-col gap-1 overflow-auto">
         <Switch name="motion" label="Low motion" hint="Stops scroll effects and page transitions." on={low} toggle={toggleMotion} />
         {settings.map(setting => <Switch key={setting.key} name={setting.key} label={setting.label} hint={setting.hint} on={prefs[setting.key]} toggle={() => setAccessPrefs({ [setting.key]: !prefs[setting.key] })} />)}
       </div>
-      <button type="button" data-access-reset disabled={!changed} onClick={reset} className={cn(control, 'mt-4 w-full border border-black px-3 text-base disabled:cursor-default disabled:opacity-40')}>Reset to defaults</button>
+      <button type="button" data-access-reset disabled={!changed} onClick={reset} className={cn(control, 'mt-4 w-full shrink-0 border border-black px-3 text-base disabled:cursor-default disabled:opacity-40')}>Reset to defaults</button>
     </dialog>
   </aside>
 }

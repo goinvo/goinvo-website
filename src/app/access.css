@@ -33,6 +33,18 @@ html[data-access-contrast='more'] {
     --color-black: #000;
   }
 }
+/* A dark section sets its own lighter tokens inline (ui/Section.tsx), so these need
+   !important: grey notes go from 7:1 to 10.4:1 on the slate, the light teal from 6:1 to 8:1. */
+html[data-access-contrast='more'] [data-tone='dark'] {
+  --color-gray: #fff !important;
+  --color-secondary: #bfe7ec !important;
+}
+@media (prefers-contrast: more) {
+  [data-tone='dark'] {
+    --color-gray: #fff !important;
+    --color-secondary: #bfe7ec !important;
+  }
+}
 html[data-access-contrast='more'] :focus-visible {
   outline: 3px solid currentColor !important;
   outline-offset: 3px !important;

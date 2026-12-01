@@ -879,7 +879,11 @@ contrast, underlined links, wider text spacing, plus Reset. They apply on every 
   file does, if the inline script and the store disagree, or if an attribute has no CSS.
 - **Adding a setting:** a key in `AccessPrefs`, `ACCESS_ATTRIBUTES`, the inline script, a block in
   `access.css`, a row in the dialog. Higher contrast only overrides colour TOKENS, so a hard-coded
-  hex does not follow it.
+  hex does not follow it. A dark `Section` sets its own tokens INLINE, so `access.css` overrides
+  them with `!important` under `[data-tone='dark']` (the one place that stayed under 7:1).
+- **Short windows:** under 480px of prototype height, the homepage's key-moment labels move beside
+  the prototype when there is room (`home-story/annotationLayout.ts`,
+  `tests/annotation-layout.test.ts`). Ipsos Facto at 1100×700 has no room and keeps the old layout.
 - **Heading levels:** CMS articles pick heading tags for their look (h3 under the h1, h4 under an
   h2). `HeadingOutline` sets `aria-level` where a tag skips a level (pure rule + tests:
   `src/lib/headingOutline.ts`, `tests/heading-outline.test.ts`). Tags and styles are untouched.

@@ -12,6 +12,7 @@ import { animate, AnimatePresence, motion, MotionConfig, useScroll, useTransform
 import { cn } from '@/lib/utils'
 import { humanEvidence, humanEvidenceSummary, humanOfferings, humanProof } from './storyContent'
 import { useAccessPrefs } from '@/lib/useAccessPrefs'
+import { gutterCells, GUTTER_SPAN } from "./annotationLayout"
 import { WorkPrototype, chooseDelivery, prototypeSizes, type PrototypeDelivery, type PrototypeId } from './WorkPrototype'
 import { type } from '@/components/ui/type'
 import { Arrow } from '@/components/ui/Arrow'
@@ -127,6 +128,9 @@ function PrototypeComposition({ item, low, spread: amount, annotationOpacity, sh
   const marker = `fragment-${useId().replaceAll(':', '')}`
   const dimensions = prototypeSizes[item.id]
   const [geometry, setGeometry] = useState<AnnotationGeometry>({ x: 0, y: 0, scale: 0, closedScale: 0, width: 1, height: 1, labels: [] })
+  // A short window fits the page by height and leaves it narrow: labels over the middle
+  // would cover a third of it, so they move beside it when there is room (annotationLayout.ts).
+  const beside = featured && geometry.height > 1 && geometry.height < 480 && geometry.x + 150 * geometry.scale >= geometry.width * GUTTER_SPAN / 12 + 24
   useEffect(() => {
     const canvas = grid.current, source = page.current
     if (!canvas || !source) return
@@ -140,15 +144,16 @@ function PrototypeComposition({ item, low, spread: amount, annotationOpacity, sh
     for (const node of [canvas, source, ...labels.current]) if (node) observer.observe(node)
     measure()
     return () => observer.disconnect()
-  }, [item.id, low, dimensions.width, dimensions.height])
+  }, [item.id, low, dimensions.width, dimensions.height, beside])
   const opacity = low ? 0 : annotationOpacity || (showAnnotations ? 1 : 0)
+  const cells = beside ? gutterCells(item.annotationCells) : item.annotationCells.map(cell => ({ column: (compact || featured) ? Math.min(cell.column, 10) : cell.column, span: (compact || featured) ? Math.max(cell.span, 3) : cell.span, row: featured && cell.row >= 9 ? 10 : compact && cell.row === 1 ? 2 : cell.row, align: cell.row === 1 ? "start" as const : cell.row >= 9 ? "end" as const : "center" as const }))
   return <div ref={grid} data-prototype-grid className={cn('relative isolate grid grid-cols-12 grid-rows-12 [container-type:inline-size]', className)}>
     <div ref={page} data-page-cell className={cn('relative col-span-12 row-span-12 col-start-1 row-start-1 min-h-0 min-w-0', !compact && !featured && 'md:col-span-10 md:col-start-2')}>
       <WorkPrototype key={item.id} id={item.id} {...(compact ? { spread: typeof amount === 'number' ? amount : 0 } : { progress: spread })} low={low} delivery={delivery} onStall={onStall} label={`${item.title} interface`} className="h-full" />
     </div>
     {!low && <>
       <motion.svg aria-hidden="true" style={annotationOpacity ? { opacity: annotationOpacity } : undefined} className={cn('pointer-events-none absolute inset-0 hidden h-full w-full md:block', compact && !showAnnotations && 'opacity-0')} viewBox={`0 0 ${geometry.width} ${geometry.height}`} fill="none" stroke="currentColor" strokeWidth={compact ? 2 : 2.5} strokeLinecap="round" strokeLinejoin="round"><defs><marker id={marker} data-connector-dot viewBox="0 0 8 8" refX="4" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3" fill="currentColor" stroke={paper} strokeWidth="1.5" /></marker></defs>{item.targets.map((target, index) => geometry.labels[index]?.width > 0 && <FragmentArrow key={`${item.id}-${index}`} target={target} label={geometry.labels[index]} spread={spread} geometry={geometry} dimensions={dimensions} marker={marker} />)}</motion.svg>
-      {item.solutions.map((solution, index) => <motion.p ref={node => { labels.current[index] = node }} key={solution} data-annotation-cell={index} aria-hidden="true" style={{ gridColumn: `${(compact || featured) ? Math.min(item.annotationCells[index].column, 10) : item.annotationCells[index].column} / span ${(compact || featured) ? Math.max(item.annotationCells[index].span, 3) : item.annotationCells[index].span}`, gridRow: `${featured && item.annotationCells[index].row >= 9 ? 10 : compact && item.annotationCells[index].row === 1 ? 2 : item.annotationCells[index].row} / span 3`, opacity }} className={cn('pointer-events-none z-10 m-0 hidden bg-white font-medium leading-[1.25] md:block', featured ? 'w-[calc(100%+24px)] max-w-none border-l-4 border-secondary p-3' : 'w-fit max-w-full p-1', item.annotationCells[index].row === 1 ? 'self-start' : item.annotationCells[index].row >= 9 ? 'self-end' : 'self-center', featured ? 'text-[clamp(18px,2.2cqw,24px)]' : compact ? 'text-[18px] xl:text-[20px]' : 'text-[20px] xl:text-[24px]')}><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{emphasizeAnnotation(solution, item.emphasis[index])}</strong><span className="mt-2 block text-[18px] font-normal leading-snug">{item.reasoning[index]}</span></motion.p>)}
+      {item.solutions.map((solution, index) => <motion.p ref={node => { labels.current[index] = node }} key={solution} data-annotation-cell={index} aria-hidden="true" style={{ gridColumn: `${cells[index].column} / span ${cells[index].span}`, gridRow: `${cells[index].row} / span 3`, opacity }} data-annotation-beside={beside || undefined} className={cn('pointer-events-none z-10 m-0 hidden bg-white font-medium leading-[1.25] md:block', featured ? 'w-[calc(100%+24px)] max-w-none border-l-4 border-secondary p-3' : '', beside && cells[index].column > 6 && '-ml-6', featured ? '' : 'w-fit max-w-full p-1', cells[index].align === 'start' ? 'self-start' : cells[index].align === 'end' ? 'self-end' : 'self-center', featured ? 'text-[clamp(18px,2.2cqw,24px)]' : compact ? 'text-[18px] xl:text-[20px]' : 'text-[20px] xl:text-[24px]')}><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{emphasizeAnnotation(solution, item.emphasis[index])}</strong><span className="mt-2 block text-[18px] font-normal leading-snug">{item.reasoning[index]}</span></motion.p>)}
     </>}
   </div>
 }
