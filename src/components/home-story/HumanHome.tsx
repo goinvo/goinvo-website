@@ -59,14 +59,14 @@ function Opening({ title, ready, selected, choose, view, chooseView, progress, l
   return <motion.div ref={openingRef} data-opening-copy style={{ opacity: live ? opacity : 1, paddingTop: top }} className="relative z-20 pb-8 pl-5 pr-5 pt-28 md:pl-[6vw] md:pr-[6vw] md:pt-24 min-[1100px]:absolute min-[1100px]:left-0 min-[1100px]:top-0 min-[1100px]:w-[31%] min-[1100px]:pr-8 [@media(min-width:1100px)_and_(max-height:800px)]:pb-6 [@media(min-width:1100px)_and_(max-height:800px)]:pt-[88px]">
     {review}
     {title
-      ? <h2 id="human-title" className="relative m-0 font-serif text-[clamp(2.4rem,11vw,3.2rem)] font-normal leading-[0.96] tracking-[-0.04em] md:text-[clamp(2.4rem,3.3vw,4.2rem)]">{title}</h2>
+      ? <h2 id="human-title" className="relative m-0 font-serif text-[length:min(3.2rem,calc((100vw_-_96px)/8.1))] font-normal leading-[0.96] tracking-[-0.04em] md:text-[length:clamp(2.4rem,3.3vw,4.2rem)] min-[1100px]:text-[length:min(4.2rem,calc((25vw_-_32px)/8.1))]">{title.split('\n').map(line => <span key={line} className="block">{line}</span>)}</h2>
       : <>
     <h1 id="human-title" data-headline={headline.key} className={cn('relative m-0 font-serif text-[clamp(2.8rem,14.75vw,3.6rem)] font-normal leading-[0.94] tracking-[-0.05em] md:text-[clamp(3.6rem,7.5vw,9rem)]', headline.fit)}>{headline.node}</h1>
     <p className={cn('mb-0 mt-8', type.subhead, '[@media(min-width:1100px)_and_(max-height:800px)]:mt-4 [@media(min-width:1100px)_and_(max-height:800px)]:text-[20px]')}>{subline.node}</p>
       </>}
     {gap && <motion.div ref={spacerRef} aria-hidden="true" style={{ height: gap }} />}
     <div className="mt-12 [@media(min-width:1100px)_and_(max-height:800px)]:mt-5">
-      <p id="challenge-label" data-hand-note className={cn('mb-4 mt-0', type.lead, '[@media(min-width:1100px)_and_(max-height:800px)]:mb-2')}>What sounds familiar?</p>
+      <p id="challenge-label" data-hand-note className={cn('mb-4 mt-0', type.lead, '[@media(min-width:1100px)_and_(max-height:800px)]:mb-2', title && 'sr-only')}>What sounds familiar?</p>
       <fieldset aria-labelledby="challenge-label" className="m-0 hidden min-w-0 border-0 p-0 md:block">
         <div className="grid grid-cols-3 gap-x-8 gap-y-4 min-[1100px]:grid-cols-1 [@media(min-width:1100px)_and_(max-height:800px)]:gap-y-3">
           {prototypeScenes.map(item => <div key={item.id} className="relative"><label htmlFor={`challenge-${item.id}`} className={cn('relative block min-h-14 cursor-pointer py-3 [@media(min-width:1100px)_and_(max-height:800px)]:py-2', selected === item.id && 'text-primary')}>
@@ -549,12 +549,12 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
 }
 
 function Evidence({ low, selected, heading, lead }: { low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
-  const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead ? { lead } : {}) }
+  const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead !== undefined ? { lead } : {}) }
   const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
   return <Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
     <div className="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
-      <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>
+      {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
     <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
     <div className="flex flex-col gap-4 border-t border-black/15 pt-10 md:flex-row md:items-end md:justify-between">
@@ -566,13 +566,13 @@ function Evidence({ low, selected, heading, lead }: { low: boolean; selected: Pr
 
 /** The form arrives with the visitor's last search already in it (asked), so nobody types
  * their problem twice; the email note carries it too. */
-function Contact({ selected, asked }: { selected: PrototypeId; asked: string }) {
+function Contact({ selected, asked, outcomes }: { selected: PrototypeId; asked: string; outcomes?: boolean }) {
   const challenge = prototypeScenes.find(item => item.id === selected)?.challenge || 'A new project'
   const note = projectNoteHref('info@goinvo.com', challenge, asked)
   return (
     <Section spacing="none" aria-label="Contact" id="contact" className="scroll-mt-24 pb-7 pt-24 md:pt-36">
       <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
-        <Reveal style="settle" duration={0.7}><SectionHeading text="What are you working on?" className="max-w-[13ch]" /><p className={cn('mb-0 mt-7 max-w-[34ch]', type.body)}>A question or a rough idea is enough. No meeting required.</p><p className={cn('mb-0 mt-7', type.label)}>Prefer to talk? <InlineLink href="https://calendly.com/goinvo/open-office-hours">Book a conversation.</InlineLink></p></Reveal>
+        {outcomes ? <Reveal style="settle" duration={0.7}><SectionHeading text="Talk to us" className="max-w-[13ch]" /></Reveal> : <Reveal style="settle" duration={0.7}><SectionHeading text="What are you working on?" className="max-w-[13ch]" /><p className={cn('mb-0 mt-7 max-w-[34ch]', type.body)}>A question or a rough idea is enough. No meeting required.</p><p className={cn('mb-0 mt-7', type.label)}>Prefer to talk? <InlineLink href="https://calendly.com/goinvo/open-office-hours">Book a conversation.</InlineLink></p></Reveal>}
         <div data-inquiry-form><ContactFormEmbed showHeader={false} variant="inline" message={asked || undefined} /><p className={cn('mb-0 mt-4', type.label)}>Or <InlineLink href={note}>send a project note by email</InlineLink>.</p></div>
       </div>
     </Section>
@@ -658,15 +658,15 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
             <Lead />
-            <Work title="Your product grew. Make your design grow too." low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
+            <Work title={'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
             <PullQuote quote={outcomesQuotes.moon} tone="grey" />
-            <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="Three shipped projects and the number each one moved." />
+            <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
             <PullQuote quote={outcomesQuotes.gershfang} tone="grey" />
             <Disappear />
             <Imagine />
           </div>
           : <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>}
-        <Contact selected={selected} asked={asked} />
+        <Contact selected={selected} asked={asked} outcomes={outcomes} />
         <NextPrompt low={low} search={search} outcomes={outcomes} />
       </div>
     </MotionConfig>

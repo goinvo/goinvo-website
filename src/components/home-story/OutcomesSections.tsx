@@ -45,7 +45,6 @@ export function Lead() {
       <div className="min-[1100px]:pb-6">
         <h1 id="lead-title" className="m-0 font-serif text-[clamp(3.2rem,15vw,4.4rem)] font-normal leading-[0.94] tracking-[-0.05em] md:text-[clamp(4.4rem,7.4vw,9rem)]">Make the <em>right</em> thing.</h1>
         <p className={cn('mb-0 mt-8 max-w-[30ch]', type.subhead)}>Software design for healthcare, government and enterprise.</p>
-        <p className={cn('mb-0 mt-5 max-w-[38ch]', type.lead)}>Research, design and engineering, from the first question to shipped software.</p>
         <p className="mb-0 mt-8"><TextLink href="#contact">Let’s talk</TextLink></p>
       </div>
       <div data-collage className="grid grid-cols-2 gap-3 md:gap-4 min-[1100px]:grid-cols-[1.7fr_1fr] min-[1100px]:grid-rows-2">
@@ -90,10 +89,7 @@ export function Disappear() {
 /** Section 5. The open, forward-looking work, ending on Eric Topol and the way to reach us. */
 export function Imagine() {
   return <Section id="imagine" aria-labelledby="imagine-title">
-    <div className="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
-      <SectionHeading id="imagine-title" text="Imagine how good it could be." className="max-w-[14ch]" />
-      <p className={cn('m-0 max-w-[44ch]', type.lead)}>{openSource.statement}</p>
-    </div>
+    <SectionHeading id="imagine-title" text="Imagine how good it could be." className="max-w-[14ch]" />
     <ul aria-label="Vision work" className="m-0 mt-12 grid list-none gap-10 p-0 md:mt-16 md:grid-cols-3 md:gap-8">{openSource.items.map(item => <li key={item.href}>
       <a href={`https://www.goinvo.com${item.href}/`} className="group block text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
         <span className="relative block aspect-[4/3] overflow-hidden bg-tertiary-lightest"><Image src={item.image} alt={item.alt} fill sizes="(min-width:768px) 30vw, 90vw" className="object-cover transition-transform duration-500 ease-standard group-hover:scale-[1.03] motion-reduce:transition-none" /></span>
