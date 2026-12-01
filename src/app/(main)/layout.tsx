@@ -15,6 +15,8 @@ import { PreviewBanner } from '@/components/sanity/PreviewBanner'
 import { DraftModeGuard } from '@/components/sanity/DraftModeGuard'
 import { SafeVisualEditing } from '@/components/sanity/SafeVisualEditing'
 import { DraftMutationRefresh } from '@/components/sanity/DraftMutationRefresh'
+import { HeadingOutline } from '@/components/layout/HeadingOutline'
+import { AccessibilitySettings, AccessMotion } from '@/components/layout/AccessibilitySettings'
 import './vision/determinants-of-health/determinants.css'
 
 export default async function MainLayout({
@@ -34,9 +36,13 @@ export default async function MainLayout({
       </a>
       <Header />
       <PersistentHero />
-      <TransitionLayout disableTransitions={isDraftMode} mainId="main-content">
-        {children}
-      </TransitionLayout>
+      <AccessMotion>
+        <TransitionLayout disableTransitions={isDraftMode} mainId="main-content">
+          {children}
+        </TransitionLayout>
+      </AccessMotion>
+      <AccessibilitySettings />
+      <HeadingOutline />
       <GoogleAnalytics />
       <ChatWidgetLazy />
       <Analytics />

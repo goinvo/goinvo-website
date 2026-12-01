@@ -12,11 +12,14 @@ import {
   shouldProxyMarketingExperiment,
 } from '@/lib/experiments/proxy'
 import { getForcedExperimentVariant } from '@/lib/experiments/registry'
+import { humanIsDefault } from '@/lib/designSwitch'
 
 const visitorCookieMaxAge = 60 * 60 * 24 * 365
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+  // The human homepage is one page: the classic homepage's experiments do not run on it.
+  if (humanIsDefault && pathname === '/') return NextResponse.next()
   if (!shouldProxyMarketingExperiment(pathname, request.method)) {
     return NextResponse.next()
   }
