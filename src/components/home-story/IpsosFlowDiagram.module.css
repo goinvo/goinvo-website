@@ -132,3 +132,6 @@
 
 .exampleControls {pointer-events:auto;}
 @media(max-width:700px){.exampleControls {position:static;}}
+
+.art [data-scenario][role=button] {cursor:pointer;}
+.art [data-scenario][data-paused=true] * {animation-play-state:paused;}

@@ -158,25 +158,24 @@ const frictions: { kind:FrictionKind; name:string; example:HandoffExample }[] = 
     { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote says 1,200 participants. Fieldwork still shows 1,000.', result:'We connected fieldwork to the quote. Revise the sample to 1,200 and both teams see 1,200.' },
   },
   { kind:'approval', name:'Chasing approvals', example:
-    { field:'Quote status', previous:'Pending', value:'Ready', source:'Approvals', target:'Quoting tool', problem:'The quote is approved. The quoting tool still says “Pending.”', result:'We made sign-off mark the quote ready in the quoting tool.' },
+    { field:'Report status', previous:'Pending', value:'Ready', source:'Approvals', target:'Reporting', problem:'The report has sign-off. Reporting still says “Pending.”', result:'We linked sign-off to reporting so approved reports show as ready.' },
   },
   { kind:'schema', name:'Mismatched fields', example:
-    {field:'Project ID', sourceField:'Study #', wrongField:'Client ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'Excel calls it “Study #”. Does it go under Client ID or Project ID?', result:'We mapped Study # to Project ID so ST-204 lands in the right field.'},
+    {field:'Market', sourceField:'Territory', wrongField:'Office', value:'UK', source:'Staffing', target:'Local scripts', problem:'Staffing calls it “Territory”. Does UK mean office or market?', result:'We mapped Territory to Market so UK lands in the right field.'},
   },
 ]
 
-function GridHandoff({kind, example, from, to, scale, scrub, still, transfer}: {
+function GridHandoff({kind, example, from, to, scale, offset, still, transfer}: {
   kind: FrictionKind; example: HandoffExample; from: Point; to: Point; scale: number
-  transfer?: number; scrub: number; still: boolean
+  transfer?: number; offset: number; still: boolean
 }) {
   const group = useRef<SVGGElement>(null)
   useLayoutEffect(() => {
     if (still || transfer !== undefined) return
     for (const animation of group.current?.getAnimations({subtree:true}) ?? []) {
-      animation.pause()
-      animation.currentTime = 5500 * mix(.15,.93,scrub)
+      animation.currentTime = 5500 * offset
     }
-  }, [scrub,still,transfer])
+  }, [offset,still,transfer])
   // Draw in screen pixels at both nodes. The flight vector uses that same unit.
   const dx = (to.x-from.x)*scale, dy = (to.y-from.y)*scale
   const side = dx >= 0 ? 1 : -1
@@ -225,7 +224,9 @@ function GridHandoff({kind, example, from, to, scale, scrub, still, transfer}: {
 }
 
 export function IpsosFlowDiagram({ low }: { low: boolean }) {
-  const [staticIndex, setStaticIndex] = useState(0)
+  const [pinned, pin] = useState<number | null>(null)
+  const [inspected, inspect] = useState<number | null>(null)
+  const [paused, pause] = useState(false)
   const hasScrolledDiagram = useRef(false)
   const [staticHandoff, setStaticHandoff] = useState(false)
   const [staticConnected, setStaticConnected] = useState(false)
@@ -314,11 +315,9 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const [t0,p0] = beats[Math.max(0,end-1)]
   const [t1,p1] = beats[Math.max(0,end)]
   const p = low ? 1 : t1 === t0 ? p0 : mix(p0,p1,(progress-t0)/(t1-t0))
-  const cursor = Math.max(0,(progress-problemStart)/problemStep)
-  const handoffIndex = low ? staticIndex : Math.min(frictions.length-1,Math.floor(cursor))
-  const friction = frictions[handoffIndex]
+  const handoffIndex = inspected ?? pinned
+  const friction = frictions[handoffIndex ?? 0]
   const example = friction.example
-  const scrub = Math.min(1,cursor-handoffIndex)
   // Fade through a clear frame so adjacent lines never overprint one another.
   const captionStrength = narration.map(({start},i) => {
     const next = narration[i+1]?.start ?? 2
@@ -327,7 +326,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const problem = phase(p,.36,.40) * (1-phase(p,.51,.56))
   const connected = low ? staticHandoff && staticConnected : p >= .56 && p < .70
   const handoffVisible = low ? staticHandoff : p >= .37 && p < .70
-  const choicesOpacity = low ? 1 : 1-phase(p,.51,.55)
+  const choicesOpacity = low ? 1 : phase(p,.405,.45)*(1-phase(p,.51,.55))
   const transfer = connected ? (low ? 1 : phase(p,.573,.635)) : undefined
 
   const connectedCaption = phase(p,.55,.564) * (1-phase(p,.669,.70))
@@ -488,10 +487,21 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           role="button" tabIndex={0} aria-label={tool.name} aria-pressed={selected===tool.name}
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
-        {handoffVisible && <GridHandoff key={friction.kind+example.field} kind={friction.kind} example={example} scale={strokeScale}
-          from={bottom.point(tools.find(tool=>tool.name===example.source)!)}
-          to={bottom.point(tools.find(tool=>tool.name===example.target)!)}
-          transfer={transfer} scrub={scrub} still={low}/>}
+        {handoffVisible && frictions.map((item,i)=>{
+          if (connected && item !== friction) return null
+          const from = bottom.point(tools.find(tool=>tool.name===item.example.source)!)
+          const to = bottom.point(tools.find(tool=>tool.name===item.example.target)!)
+          return <g key={item.kind} data-scenario={item.kind} data-paused={paused} role={connected ? undefined : 'button'}
+            tabIndex={connected ? undefined : 0} aria-label={item.name} aria-pressed={connected ? undefined : handoffIndex===i}
+            opacity={!connected && handoffIndex!==null && handoffIndex!==i ? .42 : 1}
+            onPointerEnter={e=>{if(!connected && e.pointerType==='mouse') inspect(i)}}
+            onPointerLeave={()=>inspect(null)} onFocus={()=>inspect(i)} onBlur={()=>inspect(null)}
+            onClick={()=>{if(!connected) pin(i)}} onKeyDown={e=>{if(!connected && (e.key==='Enter'||e.key===' ')){e.preventDefault();pin(i)}}}>
+            {!connected && <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke="transparent" strokeWidth="18" vectorEffect="non-scaling-stroke"/>}
+            <GridHandoff kind={item.kind} example={item.example} scale={strokeScale*(compact && !connected ? 1.35 : 1)}
+              from={from} to={to} transfer={transfer} offset={.14+i*.19} still={low}/>
+          </g>
+        })}
       </svg>
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
@@ -501,7 +511,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {handoffVisible && <div className={styles.handoffTools} style={{opacity:choicesOpacity}} inert={!choicesOpacity} aria-hidden={!choicesOpacity}>
           <div className={styles.frictionChoices} role="group" aria-label="Handoff problems">
             {frictions.map((item,i)=><button type="button" key={item.name} aria-pressed={handoffIndex===i}
-              onClick={()=>{if(low) setStaticIndex(i); else goTo(problemStart+(i+.3)*problemStep)}}>{item.name}</button>)}
+              onPointerEnter={e=>{if(e.pointerType==='mouse') inspect(i)}} onPointerLeave={()=>inspect(null)} onFocus={()=>inspect(i)} onBlur={()=>inspect(null)} onClick={()=>pin(i)}>{item.name}</button>)}
           </div>
           {low && <button type="button" aria-pressed={staticConnected} onClick={()=>setStaticConnected(!staticConnected)}>Connected tools</button>}
 
@@ -517,10 +527,15 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {(!low || staticConnected && staticHandoff) && <p style={{opacity:low ? 1 : connectedCaption}}>{example.result}</p>}
         {narration.map(({ start, text }, index) => {
           if (!low && index === 0) return null
-          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]*(index===1 ? 1-phase(p,.52,.55) : 1-connectedCaption)}}>{!connected && handoffVisible && index===1 ? example.problem : text}</p>
+          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]*(index===1 ? 1-phase(p,.52,.55) : 1-connectedCaption)}}>{!connected && handoffVisible && index===1 ? (handoffIndex===null ? 'One study. Four handoffs that need someone to step in.' : example.problem) : text}</p>
         })}
       </div>
       <div className={styles.controls}>
+      {handoffVisible && !connected && !low && <div className={styles.exampleControls}>
+        <button type="button" aria-label={paused?'Resume animation':'Pause animation'} onClick={()=>pause(!paused)}>
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor" aria-hidden="true"><path d={paused?'M5 3 17 10 5 17Z':'M4 3h4v14H4zM12 3h4v14h-4z'}/></svg>
+        </button>
+      </div>}
       {canRotate && ([-1, 1] as const).map(direction => (
         <button key={direction} type="button" className={styles.rotate}
           data-side={direction < 0 ? 'left' : 'right'}
