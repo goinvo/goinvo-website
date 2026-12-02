@@ -68,16 +68,17 @@ function filament(d: string, amount: number, color: string, width: number) {
 type DiagramLabel = { name: string; anchor: Point; opacity: number; kind: 'object' | 'layer' | 'tool' }
 
 // Lay out the signs in screen pixels, then map them back into the diagram.
-// Keeping the letters upright on a shallow isometric face makes them legible on a phone.
+// Feature signs use the vertical face transform of Chloe’s original Flow tag.
 function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: number }) {
   const occupied = [{ left: 870, right: 981, top: 108, bottom: 221 }] // Original Flow sign
   return <g pointerEvents="none">{labels.map(({ name, anchor, opacity, kind }) => {
     const layer = kind === 'layer'
     const size = (layer ? 12 : 13) / scale
-    const width = name.length * size * .61 + size
+    const faceWidth = name.length * size * .61 + size
+    const width = faceWidth * (layer ? 1 : .866019)
     const height = size * 1.48
-    const rise = layer ? 0 : width * .15
-    const baseX = anchor.x + (layer ? -width * .65 : -width / 2)
+    const rise = layer ? 0 : faceWidth * .500011
+    const baseX = anchor.x + (layer ? -width * .8 : -width / 2)
     const baseY = anchor.y - 6 / scale
     let left = baseX, bottom = baseY
     // Prefer a nearby sign on the same plane over lifting its name to the plane above.
@@ -95,16 +96,18 @@ function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: numbe
     const nearest = candidates.sort((a,b)=>a.cost-b.cost)[0]
     if (nearest) { left = nearest.x; bottom = nearest.y }
     occupied.push({ left, right: left + width, top: bottom - height - rise, bottom })
+    if (layer) return <text key={name} data-flow-label="layer" x={left + size / 2} y={bottom - size * .3}
+      opacity={opacity} fill="#dbefee" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize={size}
+      fontWeight={500}>{name}</text>
     const stemX = Math.max(left, Math.min(left + width, anchor.x))
-    const stemY = bottom - (stemX - left) * (layer ? 0 : .15)
-    const ink = layer ? '#c9eeee' : kind === 'tool' ? '#ffdec3' : '#a9edef'
+    const stemY = bottom - (stemX - left) * (.500011 / .866019)
+    const ink = kind === 'tool' ? '#ffdec3' : '#a9edef'
     return <g key={name} opacity={opacity} data-flow-label={kind}>
       <path d={`M${anchor.x} ${anchor.y} L${stemX} ${stemY}`} stroke={ink} strokeWidth={1 / scale}/>
-      <g transform={`translate(${left} ${bottom}) skewY(${layer ? 0 : -8.53})`}>
-        <rect y={-height} width={width} height={height} fill={layer ? '#24434d' : ink}
-          stroke={layer ? ink : 'none'} strokeWidth={.7 / scale}/>
-        <text x={size / 2} y={-size * .38} fill={layer ? ink : '#18353d'} fontSize={size}
-          fontFamily="ui-monospace, monospace" fontWeight={layer ? 600 : 500}>{name}</text>
+      <g transform={`translate(${left} ${bottom}) matrix(.866019 -.500011 0 1 0 0)`}>
+        <rect y={-height} width={faceWidth} height={height} fill={ink}/>
+        <text x={size / 2} y={-size * .38} fill="#18353d" fontSize={size}
+          fontFamily="ui-monospace, monospace" fontWeight={500}>{name}</text>
       </g>
     </g>
   })}</g>
