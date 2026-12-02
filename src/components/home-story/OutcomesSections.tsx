@@ -30,7 +30,7 @@ const collage = [
 ]
 
 const outcomesQuotes = {
-  moon: { quote: 'We needed to make sure we could do this. Invo proved we could. We needed to make sure we could sell this. Invo gave us the tools to do that, too.', name: 'George Moon', role: 'VP of Product, CodeRyte Inc.', source: 'https://www.goinvo.com/enterprise/' },
+  moon: { quote: 'We needed to make sure we could do this. Invo proved we could. We needed to make sure we could sell this. Invo gave us the tools to do that, too.', name: 'George Moon', role: 'VP of Product, CodeRyte Inc.', source: 'https://www.goinvo.com/work/3m-coderyte/' },
   gershfang: { quote: 'Invo beautifully helped shape our next generation clinician and patient experience.', name: 'Igor Gershfang', role: 'Emerging Tech Director, Walgreens', source: 'https://www.goinvo.com/work/' },
   topol: { quote: 'The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space. Not only are their ideas, designs, and graphics remarkable, but I haven’t yet figured out how they know so much about medicine and its future.', name: 'Eric Topol, MD', role: 'Scripps Research Translational Institute', source: 'https://www.goinvo.com/open-source-health-design/' },
 }
@@ -60,18 +60,12 @@ export function Lead() {
   </Section>
 }
 
-export function Testimonials() {
-  return <Section id="testimonials" tone="grey" spacing="none" aria-labelledby="testimonials-title" className="py-14 md:py-20">
-    <h2 id="testimonials-title" className={cn('m-0', type.title)}>What people say about our work</h2>
-    <div className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-10">
-      {Object.values(outcomesQuotes).map(({quote, source, name, role}) => (
-        <figure key={name} className="m-0 border-t border-black/20 pt-5">
-          <blockquote cite={source} className="m-0"><p className={cn('m-0 max-w-[42ch]',type.quote)}>“{quote}”</p></blockquote>
-          <figcaption className={cn('mt-4',type.label)}>{name}<br/><span className="text-gray">{role}</span></figcaption>
-        </figure>
-      ))}
-    </div>
-  </Section>
+export function WorkQuote({ speaker }: { speaker: keyof typeof outcomesQuotes }) {
+  const { quote, name, role, source } = outcomesQuotes[speaker]
+  return <figure className="m-0 max-w-[54ch] border-l-2 border-secondary/50 pl-4 md:pl-6">
+    <blockquote cite={source} className="m-0 font-serif text-xl leading-snug md:text-2xl">“{quote}”</blockquote>
+    <figcaption className={cn('mt-3 text-gray', type.caption)}>{name} · {role}</figcaption>
+  </figure>
 }
 
 const fewer = ['Fewer steps.', 'Fewer tools.', 'Less cognitive overhead.', 'More human utility.']
@@ -99,7 +93,10 @@ export function Disappear({ low }: { low: boolean }) {
 /** Section 5. The open, forward-looking work. */
 export function Imagine() {
   return <Section id="imagine" aria-labelledby="imagine-title">
-    <SectionHeading id="imagine-title" text="Imagine how good it could be." className="max-w-[14ch]" />
+    <div className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
+      <SectionHeading id="imagine-title" text="Imagine how good it could be." className="max-w-[14ch]" />
+      <WorkQuote speaker="topol" />
+    </div>
     <ul aria-label="Vision work" className="m-0 mt-12 grid list-none gap-10 p-0 md:mt-16 md:grid-cols-3 md:gap-8">{openSource.items.map(item => <li key={item.href}>
       <a href={`https://www.goinvo.com${item.href}/`} className="group block text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
         <span className="relative block aspect-[4/3] overflow-hidden bg-tertiary-lightest"><Image src={item.image} alt={item.alt} fill sizes="(min-width:768px) 30vw, 90vw" className="object-cover transition-transform duration-500 ease-standard group-hover:scale-[1.03] motion-reduce:transition-none" /></span>
@@ -107,6 +104,7 @@ export function Imagine() {
         <span className={cn('mt-2 block group-hover:underline', type.title)}>{item.title}</span>
         <span className={cn('mt-2 block text-gray', type.body)}>{item.cite}</span>
       </a>
+      {item.href === '/work/hgraph' && <div className="mt-6"><WorkQuote speaker="gershfang" /></div>}
     </li>)}</ul>
   </Section>
 }
