@@ -45,10 +45,69 @@ function filament(d: string, amount: number, color: string, width: number) {
     opacity={amount > 0 ? 1 : 0} stroke={color} strokeWidth={width} strokeLinecap="round" />
 }
 
+type DiagramLabel = { name: string; anchor: Point; opacity: number; kind: 'object' | 'layer' | 'tool' }
+
+// Lay out the signs in screen pixels, then map them back into the diagram.
+// Keeping the letters upright on a shallow isometric face makes them legible on a phone.
+function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: number }) {
+  const occupied = [{ left: 870, right: 981, top: 108, bottom: 221 }] // Original Flow sign
+  return <g pointerEvents="none">{labels.map(({ name, anchor, opacity, kind }) => {
+    const layer = kind === 'layer'
+    const size = (layer ? 12 : 13) / scale
+    const width = name.length * size * .61 + size
+    const height = size * 1.48
+    const rise = layer ? 0 : width * .15
+    const baseX = anchor.x + (layer ? -width * .65 : -width / 2)
+    const baseY = anchor.y - 6 / scale
+    let left = baseX, bottom = baseY
+    // Prefer a nearby sign on the same plane over lifting its name to the plane above.
+    const candidates = []
+    for (const dy of [0, 1, -1, 2, -2, 3, -3]) {
+      for (const dx of [0, -.55, .55, -1, 1]) {
+        const x = Math.min(1410 - width, Math.max(440, baseX + dx * width))
+        const y = baseY + dy * (height + rise + 4 / scale)
+        if (y - height - rise < 42 || y > 937) continue
+        const free = occupied.every(r => x + width + 3 / scale < r.left || x > r.right + 3 / scale ||
+          y + 2 / scale < r.top || y - height - rise > r.bottom + 2 / scale)
+        if (free) candidates.push({x,y,cost:Math.abs(x-baseX)+2*Math.abs(y-baseY)})
+      }
+    }
+    const nearest = candidates.sort((a,b)=>a.cost-b.cost)[0]
+    if (nearest) { left = nearest.x; bottom = nearest.y }
+    occupied.push({ left, right: left + width, top: bottom - height - rise, bottom })
+    const stemX = Math.max(left, Math.min(left + width, anchor.x))
+    const stemY = bottom - (stemX - left) * (layer ? 0 : .15)
+    const ink = layer ? '#c9eeee' : kind === 'tool' ? '#ffdec3' : '#a9edef'
+    return <g key={name} opacity={opacity} data-flow-label={kind}>
+      <path d={`M${anchor.x} ${anchor.y} L${stemX} ${stemY}`} stroke={ink} strokeWidth={1 / scale}/>
+      <g transform={`translate(${left} ${bottom}) skewY(${layer ? 0 : -8.53})`}>
+        <rect y={-height} width={width} height={height} fill={layer ? '#24434d' : ink}
+          stroke={layer ? ink : 'none'} strokeWidth={.7 / scale}/>
+        <text x={size / 2} y={-size * .38} fill={layer ? ink : '#18353d'} fontSize={size}
+          fontFamily="ui-monospace, monospace" fontWeight={layer ? 600 : 500}>{name}</text>
+      </g>
+    </g>
+  })}</g>
+}
+
 export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const figure = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
   const [idle, setIdle] = useState(false)
+  const artwork = useRef<SVGSVGElement>(null)
+  const [scale, setScale] = useState(.65)
+  useEffect(() => {
+    const svg = artwork.current
+    if (!svg) return
+    const measure = () => {
+      const { width, height } = svg.getBoundingClientRect()
+      if (width && height) setScale(Math.min(width / 984, height / 905))
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(svg)
+    return () => observer.disconnect()
+  }, [])
   const [angle, setAngle] = useState(0)
   const [selected, select] = useState('')
   const [highlight, hover] = useState('')
@@ -106,18 +165,31 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     select(name)
     if (name && p < 0.8) goTo(0.85)
   }
+  function leftCorner(project: ReturnType<typeof projection>, centerY: number, radius: number) {
+    return [{x:centerX-radius,y:centerY},{x:centerX+radius,y:centerY},
+      {x:centerX,y:centerY-radius*slope},{x:centerX,y:centerY+radius*slope}]
+      .map(project.point).reduce((left, point) => point.x < left.x ? point : left)
+  }
+  const labels: DiagramLabel[] = [
+    { name: '15 tools', anchor: leftCorner(bottom,heights.tools,452.55), opacity: phase(p,.16,.37), kind:'layer' },
+    { name: '5 shared objects', anchor: leftCorner(middle,heights.objects,339.41), opacity: phase(p,.38,.60), kind:'layer' },
+    { name: '1 platform', anchor: leftCorner(top,heights.platform,226.28), opacity: phase(p,.68,.86), kind:'layer' },
+    ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:middle.point(obj), kind:'object',
+      opacity:phase(p,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })),
+  ]
+  if (active) labels.push({name:active.name,anchor:bottom.point(active),kind:'tool',opacity:phase(p,.22,.38)})
   return <figure ref={figure} className={styles.track} data-still={low} aria-label="How 15 research tools became Ipsos Flow">
     <div className={styles.stage}>
       <aside className={styles.tools} aria-label="Original tools">
-        <label htmlFor="flow-tool" className={styles.heading}>15 tools</label>
+        <label htmlFor="flow-tool" className={styles.heading}>Trace a tool</label>
         <select id="flow-tool" value={selected} onChange={e=>trace(e.target.value)} className={styles.picker}>
-          <option value="">Trace a tool</option>{tools.map(tool=><option key={tool.name}>{tool.name}</option>)}
+          <option value="">All 15 tools</option>{tools.map(tool=><option key={tool.name}>{tool.name}</option>)}
         </select>
         <div className={styles.toolList}>{tools.map(tool=><button type="button" key={tool.name}
           aria-pressed={selected===tool.name} onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')}
           onClick={()=>trace(selected===tool.name?'':tool.name)}>{tool.name}</button>)}</div>
       </aside>
-      <svg className={styles.art} viewBox="433 40 984 905" fill="none" role="img"
+      <svg ref={artwork} className={styles.art} viewBox="433 40 984 905" fill="none" role="img"
         aria-label="Fifteen tool tiles assemble into a grid and connect through five shared objects to one platform."
         onPointerDown={e=>{if(e.button===0){moved.current=false;drag.current={x:e.clientX,angle}}}}
         onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x;if(Math.abs(dx)>5){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);setAngle(drag.current.angle+dx*0.4)}}}
@@ -156,14 +228,10 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           </g>
         })}
         <use href={planes+'#tag'} opacity={phase(p,.82,.97)}/>
+        <DiagramLabels labels={labels} scale={scale}/>
         {p>.32 && tools.map(tool=>{const pos=bottom.point(tool);return <circle key={tool.name} cx={pos.x} cy={pos.y} r="17" fill="transparent"
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
       </svg>
-      <aside className={styles.features} aria-label="Platform and shared objects">
-        <div className={styles.platform} style={{opacity:phase(p,.80,.95)}}>Ipsos Flow</div>
-        <span className={styles.heading} style={{opacity:phase(p,.36,.49)}}>Shared objects</span>
-        <ul>{objects.map((obj,i)=><li key={obj.name} style={{opacity:phase(p,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .42 : 1)}}>{obj.name}</li>)}</ul>
-      </aside>
       <div className={styles.rotate}>
         <button type="button" aria-label="Rotate diagram left" onClick={()=>setAngle(a=>a-15)}>↶</button>
         <button type="button" aria-label="Rotate diagram right" onClick={()=>setAngle(a=>a+15)}>↷</button>
