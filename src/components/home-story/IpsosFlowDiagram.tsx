@@ -56,10 +56,10 @@ const scattered = scatterTiles(tools.length)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const stops = [0, 0.45, 0.76, 1]
 const diagramBounds = (el: HTMLElement) => {
-  const viewport = window.innerHeight
-  const start = el.getBoundingClientRect().top + window.scrollY - viewport * 0.44
-  // Finish with 16% of a viewport left to scroll before the next section enters.
-  return { start, distance: Math.max(1, el.offsetHeight - viewport * 0.72) }
+  const stage = el.firstElementChild as HTMLElement
+  const inset = parseFloat(getComputedStyle(stage).top) || 0
+  const start = el.getBoundingClientRect().top + window.scrollY - inset
+  return { start, distance: Math.max(1, el.offsetHeight - stage.offsetHeight - window.innerHeight * .16) }
 }
 function filament(d: string, amount: number, color: string, width: number) {
   return <path d={d} pathLength="1" strokeDasharray="1" strokeDashoffset={1 - amount}
@@ -129,7 +129,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     if (!svg) return
     const measure = () => {
       const { width, height } = svg.getBoundingClientRect()
-      if (width && height) setScale(Math.min(width / 1127, height / 905))
+      if (width && height) setScale(Math.min(width / 1254, height / 900))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -149,12 +149,6 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       frame = 0
       const { start, distance } = diagramBounds(el!)
       const t = Math.max(0, Math.min(1, (window.scrollY - start) / distance))
-      // Keep the drawing in view through assembly, then release it with its section.
-      // The transition layout can clip ancestors, so CSS sticky alone is unreliable here.
-      const stage = el!.firstElementChild as HTMLElement
-      const travel = el!.offsetHeight - stage.offsetHeight
-      const offset = Math.max(0, Math.min(travel, innerHeight * .09 - el!.getBoundingClientRect().top))
-      stage.style.transform = `translateY(${offset}px)`
       setProgress(t)
       setIdle(false)
       window.clearTimeout(timer)
@@ -171,8 +165,6 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
       observer.disconnect()
-      const stage = el.firstElementChild as HTMLElement
-      stage.style.removeProperty('transform')
       cancelAnimationFrame(frame)
       clearTimeout(timer)
     }
@@ -180,7 +172,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const p = low ? 1 : progress
   const focus = phase(p,.09,.37) * (1 - phase(p,.50,.67))
   const gridNames = phase(p,.31,.40) * (1 - phase(p,.50,.58))
-  const viewBox = [mix(290,615,focus), mix(40,435,focus), mix(1127,620,focus), mix(905,428,focus)].join(" ")
+  const viewBox = [mix(298,445,focus), mix(50,364,focus), mix(1254,960,focus), mix(900,570,focus)].join(" ")
   // Play the upper-tier sequence only after the close-up has pulled back.
   const tiers = .38 + Math.max(0, (p - .67) / .33) * .62
   const bottom = projection(angle, heights.tools)
@@ -284,15 +276,18 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           </g>
         })}
         <use href={planes+'#tag'} opacity={phase(tiers,.82,.97)}/>
-        {gridNames > 0 && <g opacity={gridNames} data-grid-names="" pointerEvents="none" fill="white"
-          stroke="#24434d" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke"
-          fontFamily="system-ui, sans-serif" fontWeight="550" fontSize="19" textAnchor="middle">
+        {gridNames > 0 && <g opacity={gridNames} data-grid-names="" pointerEvents="none">
           {tools.map(tool => {
             const dot = bottom.point(tool)
-            const words = tool.name.split(" ")
-            return <text key={tool.name} x={dot.x} y={dot.y - 9 - (words.length - 1) * 19}>
-              {words.map((word, i) => <tspan key={word} x={dot.x} dy={i ? 19 : 0}>{word}</tspan>)}
-            </text>
+            const size = 16
+            const words = tool.name.split(' ')
+            const width = Math.max(...words.map(word => word.length)) * size * .61 + size
+            return <g key={tool.name} transform={`translate(${dot.x} ${dot.y - 4}) matrix(.866019 -.500011 0 1 0 0)`}>
+              <rect x={-width / 2} y={-size * (words.length + .35)} width={width} height={size * (words.length + .35)} fill="#a9edef"/>
+              <text textAnchor="middle" fill="#18353d" fontFamily="ui-monospace, monospace" fontWeight={500} fontSize={size}>
+                {words.map((word,i) => <tspan key={word} x="0" y={-size * (words.length - i - .72)}>{word}</tspan>)}
+              </text>
+            </g>
           })}
         </g>}
         <DiagramLabels labels={labels} scale={scale}/>
@@ -304,11 +299,17 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       <p className={low ? "sr-only" : styles.problem} style={{ opacity: low ? 1 : 1 - phase(p,.08,.34) }}>
         Ipsos teams moved research data by hand across 15 disconnected tools.
       </p>
-      <div className={styles.rotate}>
-        <button type="button" aria-label="Rotate diagram left" onClick={()=>setAngle(a=>a-15)}>↶</button>
-        <button type="button" aria-label="Rotate diagram right" onClick={()=>setAngle(a=>a+15)}>↷</button>
-        <button type="button" aria-label="Reset diagram view" onClick={()=>{select('');hover('');setAngle(0)}}>Reset</button>
-      </div>
+      {([-1, 1] as const).map(direction => (
+        <button key={direction} type="button" className={styles.rotate}
+          data-side={direction < 0 ? 'left' : 'right'}
+          aria-label={direction < 0 ? 'Rotate diagram left' : 'Rotate diagram right'}
+          onClick={() => setAngle(a => a + direction * 15)}>
+          <svg viewBox="0 0 48 32" width="48" height="32" fill="none" aria-hidden="true">
+            <path d="M6 9 C3 21 21 26 41 17 M30 13 L42 17 L36 27"
+              stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </button>
+      ))}
       <div className={styles.cue}>{!low && idle && p<.99 && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
       <span className="sr-only" aria-live="polite">{selected && `${selected} → ${tools.find(tool=>tool.name===selected)?.shared} → Ipsos Flow`}</span>
     </div>
