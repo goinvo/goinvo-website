@@ -146,16 +146,25 @@ function DiagramLabels({ labels, scale, before, after, fraction }: {
   })}</g>
 }
 
-const handoffs = [
-  { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool',
-    detail:'The spreadsheet already has the project ID. Without a shared project record, someone has to type the same ID into the quote.' },
-  { field:'Sample size', value:'1,200', source:'Quoting tool', target:'Field exec',
-    detail:'The quote already specifies the sample size. A field coordinator has to enter that number again before setting up the study.' },
+type HandoffExample = { field:string; value:string; previous?:string; source:string; target:string; problem:string; result:string }
+const frictions: { name:string; examples:HandoffExample[] }[] = [
+  { name:'Entering data twice', examples:[
+    { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'The project already has an ID in the spreadsheet. Someone still has to type it into the quote.', result:'The quote picks up ST-204 from the project record.' },
+    { field:'Study code', value:'QD-18', source:'Quoting tool', target:'Reporting', problem:'The study code is on the quote. Reporting asks for it again.', result:'The report inherits study code QD-18 from the quote.' },
+  ] },
+  { name:'Outdated numbers', examples:[
+    { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote calls for 1,200 participants. Fieldwork still shows 1,000 until someone updates it.', result:'The revised sample size reaches fieldwork as soon as the quote changes.' },
+    { field:'Staff hours', previous:'24', value:'32', source:'Staffing', target:'Excel sheets', problem:'Staffing now calls for 32 hours. The planning sheet still budgets for 24.', result:'The planning sheet picks up the revised 32 hours.' },
+  ] },
+  { name:'Chasing approvals', examples:[
+    { field:'Quote status', previous:'Pending', value:'Ready', source:'Approvals', target:'Quoting tool', problem:'The quote has been signed off. The quoting tool still says pending until someone passes the decision along.', result:'Sign-off marks the quote ready in the quoting tool.' },
+    { field:'Study launch', previous:'On hold', value:'Open', source:'Approvals', target:'Field exec', problem:'The study has clearance to launch. Fieldwork stays on hold while the team waits for confirmation.', result:'Clearance opens the study for fieldwork automatically.' },
+  ] },
 ]
 
-function GridHandoff({example, from, to, scale, paused, still, inspect, transfer}: {
-  example: typeof handoffs[number]; from: Point; to: Point; scale: number
-  transfer?: number; paused: boolean; still: boolean; inspect: (hovered:boolean) => void
+function GridHandoff({example, from, to, scale, paused, still, transfer}: {
+  example: HandoffExample; from: Point; to: Point; scale: number
+  transfer?: number; paused: boolean; still: boolean
 }) {
   // Draw in screen pixels at both nodes. The flight vector uses that same unit.
   const dx = (to.x-from.x)*scale, dy = (to.y-from.y)*scale
@@ -173,8 +182,7 @@ function GridHandoff({example, from, to, scale, paused, still, inspect, transfer
   const flightX = dx+.866019*landing, flightY = dy+32-.500011*landing
   const flightTransform = `translate(${flightX*flight} ${flightY*flight})`
   return <g data-grid-handoff={example.field} data-mode={connected ? 'connected' : 'manual'} data-paused={paused} data-still-example={still}
-    className={styles.gridHandoff} onPointerEnter={e=>{if(e.pointerType==='mouse')inspect(true)}}
-    onPointerLeave={()=>inspect(false)}>
+    className={styles.gridHandoff}>
     <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke={ink} strokeDasharray={connected ? undefined : "3 4"} vectorEffect="non-scaling-stroke"/>
     <g data-handoff-source="" transform={`translate(${from.x} ${from.y}) scale(${1/scale})`}>
       <circle r="3.5" fill={ink} stroke="#24434d" strokeWidth="1"/>
@@ -185,6 +193,7 @@ function GridHandoff({example, from, to, scale, paused, still, inspect, transfer
         <rect x={left} y="-29" width="102" height="46" rx="2" fill={surface}/>
         <text x={left+8} y="-16">{example.field}</text>
         <rect className={connected ? undefined : styles.fieldImpact} x={fieldLeft} y="-9" width="90" height="20" rx="1" fill="#fffaf6" stroke={connected ? "#267062" : "#b57970"}/>
+        {example.previous && (!connected || flight < 1) && <text x={fieldLeft+6} y="4" className={connected ? styles.value : styles.oldValue}>{example.previous}</text>}
         <text x={fieldLeft+6} y="4" className={styles.value}>{connected ? (flight === 1 ? example.value : null) : Array.from(example.value,(c,i)=>
           <tspan key={i} className={styles.typed} style={{animationDelay:`${i*.16}s`}}>{c}</tspan>)}</text>
       </g></g>
@@ -202,11 +211,11 @@ function GridHandoff({example, from, to, scale, paused, still, inspect, transfer
 export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const [handoffIndex, setHandoffIndex] = useState(0)
   const [handoffPaused, setHandoffPaused] = useState(false)
-  const [handoffDetails, setHandoffDetails] = useState(false)
-  const [handoffHover, setHandoffHover] = useState(false)
+  const [exampleIndex, setExampleIndex] = useState(0)
   const [staticHandoff, setStaticHandoff] = useState(false)
   const [staticConnected, setStaticConnected] = useState(false)
-  const example = handoffs[handoffIndex]
+  const friction = frictions[handoffIndex]
+  const example = friction.examples[exampleIndex]
   const figure = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
   const [idle, setIdle] = useState(false)
@@ -294,7 +303,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const connected = low ? staticHandoff && staticConnected : p >= .56 && p < .70
   const handoffVisible = low ? staticHandoff : problem > .12 || connected
   const transfer = connected ? (low ? 1 : phase(p,.573,.635)) : undefined
-  const connectedCopy = `The ${example.target === 'Quoting tool' ? 'quoting tool' : 'field team'} now receives ${example.value} directly. The ${example.field.toLowerCase()} fills in automatically.`
+
   const connectedCaption = phase(p,.55,.568) * (1-phase(p,.669,.70))
   const problemColor = (base: string) => `color-mix(in srgb, ${base}, #ff9389 ${problem * 100}%)`
   const focus = phase(p,.09,.37) * (1 - phase(p,.55,.67))
@@ -455,18 +464,29 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {handoffVisible && <GridHandoff key={example.field} example={example} scale={strokeScale}
           from={bottom.point(tools.find(tool=>tool.name===example.source)!)}
           to={bottom.point(tools.find(tool=>tool.name===example.target)!)}
-          transfer={transfer} paused={handoffPaused} still={low} inspect={setHandoffHover}/>}
+          transfer={transfer} paused={handoffPaused} still={low}/>}
       </svg>
+      {handoffVisible && <div className={styles.exampleControls}>
+        <button type="button" onClick={()=>setExampleIndex((exampleIndex+1)%friction.examples.length)}>Next example</button>
+        {!low && !connected && <button type="button" aria-label={handoffPaused?'Resume animation':'Pause animation'}
+          onClick={()=>setHandoffPaused(!handoffPaused)}>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+            {handoffPaused ? <path d="M5 3 17 10 5 17Z"/> : <path d="M4 3h4v14H4zM12 3h4v14h-4z"/>}
+          </svg>
+        </button>}
+      </div>}
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
       } as React.CSSProperties}>{narration[0].text}</p>}
       </div>
       <div className={styles.narration} data-flow-narration="">
         {handoffVisible && <div className={styles.handoffTools}>
-          {handoffs.map((h,i)=><button type="button" key={h.field} aria-pressed={handoffIndex===i} onClick={()=>setHandoffIndex(i)}>{h.field}</button>)}
-          {!connected && !low && <button type="button" onClick={()=>setHandoffPaused(!handoffPaused)}>{handoffPaused?'Resume':'Pause'}</button>}
+          <div className={styles.frictionChoices} role="group" aria-label="Handoff problems">
+            {frictions.map((item,i)=><button type="button" key={item.name} aria-pressed={handoffIndex===i}
+              onClick={()=>{setHandoffIndex(i);setExampleIndex(0)}}>{item.name}</button>)}
+          </div>
           {low && <button type="button" aria-pressed={staticConnected} onClick={()=>setStaticConnected(!staticConnected)}>Connected tools</button>}
-          {!connected && <button type="button" aria-expanded={handoffDetails} onClick={()=>setHandoffDetails(!handoffDetails)}>Details</button>}
+
         </div>}
         {compact && !low && <ol className={styles.quoteKey} style={{opacity:quoteNames}} inert={!keyVisible} aria-hidden={!keyVisible}>
           {quoteSources.map((tool,i) => <li key={tool.name}>
@@ -476,10 +496,10 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             </button>
           </li>)}
         </ol>}
-        {(!low || staticConnected && staticHandoff) && <p style={{opacity:low ? 1 : connectedCaption}}>{connectedCopy}</p>}
+        {(!low || staticConnected && staticHandoff) && <p style={{opacity:low ? 1 : connectedCaption}}>{example.result}</p>}
         {narration.map(({ start, text }, index) => {
           if (!low && index === 0) return null
-          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]*(index===1 ? 1-phase(p,.52,.55) : 1-connectedCaption)}}>{!connected && handoffVisible && index===1 && (handoffDetails || handoffHover) ? example.detail : text}</p>
+          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]*(index===1 ? 1-phase(p,.52,.55) : 1-connectedCaption)}}>{!connected && handoffVisible && index===1 ? example.problem : text}</p>
         })}
       </div>
       <div className={styles.controls}>

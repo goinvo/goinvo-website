@@ -100,3 +100,14 @@
   .stage {--rotation-gutter:clamp(52px,5vw,84px);}
   .scene {width:calc(100% - 2 * var(--rotation-gutter));justify-self:center;}
 }
+
+.frictionChoices {display:flex;align-items:stretch;justify-content:center;gap:4px;}
+.frictionChoices button {min-height:44px;border:1px solid #799497;border-radius:4px;padding:.25rem .65rem;color:#eef4f4;}
+.frictionChoices button[aria-pressed=true] {background:#ffcdc5;border-color:#ffcdc5;color:#203e48;text-decoration:none;}
+.exampleControls {position:absolute;inset:auto 0 0 auto;display:flex;align-items:center;gap:.4rem;}
+.exampleControls button {display:grid;place-items:center;min-height:44px;min-width:44px;color:#dceaea;font:550 .8rem var(--font-sans,sans-serif);cursor:pointer;}
+.exampleControls button:first-child {text-decoration:underline;text-underline-offset:.2em;}
+.gridHandoff .oldValue {font:600 12px ui-monospace,monospace;animation:oldValue 5.5s steps(1,end) infinite;}
+@keyframes oldValue {0%,100% {opacity:1;} 60%,99% {opacity:0;}}
+.gridHandoff[data-still-example=true] .oldValue {opacity:0;animation:none;}
+.gridHandoff[data-paused=true] .oldValue {animation-play-state:paused;}
