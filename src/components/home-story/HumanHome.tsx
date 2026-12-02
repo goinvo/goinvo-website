@@ -545,7 +545,7 @@ function EvidenceRow({ scene, index, low, showQuote }: { showQuote: boolean; sce
  * reader's world, and the closest published result leads the list. */
 const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string; first: string }>> = {
   clinical: { heading: 'Results in hospitals.', lead: 'Clinical software is judged on the floor. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'coderyte' },
-  prior: { heading: 'Results in operations.', lead: 'Review work is judged by what gets through. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'snap' },
+  prior: { heading: 'Results in operations.', lead: 'Review work is judged by what gets through. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'all-of-us' },
   facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
 }
 

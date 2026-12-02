@@ -24,7 +24,7 @@ const imageBase = '/images/experiments/home-2026'
  * Each picture is the detail that carries the result (the screen, not the cover), cut
  * large enough to read at phone size; `fit` keeps that detail in frame as the tile changes shape. */
 const collage = [
-  { href: '/work/mass-snap', image: `${imageBase}/snap-how-close.jpg`, alt: 'The Massachusetts SNAP application on a phone: an income summary that says what it got from you, under a How Close Am I? button', fit: 'object-left-top', label: 'Massachusetts SNAP', note: 'Online applications went from 7% to 70%' },
+  { href: '/work/all-of-us', image: `${imageBase}/all-of-us-dashboard.jpg`, alt: 'All of Us participant portal showing a behavioral health activity and a personal result for openness', fit: 'object-center', label: 'NIH All of Us', note: 'Designing the participant portal for a national health study' },
   { href: '/work/hgraph', image: `${imageBase}/hgraph-hands.jpg`, alt: 'hGraph on an iPad in a clinician’s hands: one health score for each member of a family', fit: 'object-center', label: 'hGraph', note: 'Adopted by Walgreens, Crossover Health and NextGen' },
   { href: '/work/ipsos-facto', image: `${imageBase}/facto-ask.jpg`, alt: 'Ipsos Facto on a phone: an answer with numbered citations and a box to ask a follow-up', fit: 'object-center', label: 'Ipsos Facto', note: 'Adopted by over 90% of analysts' },
 ]

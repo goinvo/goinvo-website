@@ -224,5 +224,16 @@ export const humanProof = {
 
 /** Work at the scale of big organizations (replaced "Small by design" on the
  * Human page). The same published cases and numbers as `peopleScenes`. */
-export const humanEvidence = peopleScenes
+export const humanEvidence: PeopleScene[] = [
+  {
+    id: 'all-of-us', client: 'NIH and Vibrent Health', context: 'Health research',
+    observation: 'What do participants get back after they share their health data?',
+    detail: 'We designed ways for participants to see what researchers learned from their contributions.',
+    from: 0, to: 700, suffix: 'k+',
+    result: 'people enrolled in All of Us. We helped design how participants join, contribute and get results.',
+    href: '/work/all-of-us', image: `${imageBase}/all-of-us-illustrations.jpg`,
+    alt: 'Illustration guide for All of Us, with a shared palette and a library of people for participant materials',
+  },
+  ...peopleScenes.filter(scene => scene.id !== 'snap'),
+]
 export const humanEvidenceSummary = `${stats[1].value}${stats[1].suffix} ${stats[1].description}`
