@@ -54,6 +54,7 @@ function scatterTiles(count: number) {
 }
 const scattered = scatterTiles(tools.length)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
+const rotationStep = 45
 const stops = [0, 0.45, 0.76, 1]
 const diagramBounds = (el: HTMLElement) => {
   const stage = el.firstElementChild as HTMLElement
@@ -70,15 +71,14 @@ type DiagramLabel = { name: string; anchor: Point; opacity: number; kind: 'objec
 
 // Lay out the signs in screen pixels, then map them back into the diagram.
 // Feature signs use the vertical face transform of Chloe's original Flow tag.
-function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: number }) {
-  const occupied = [{ left: 870, right: 981, top: 108, bottom: 221 }] // Original Flow sign
-  return <g pointerEvents="none">{labels.map(({ name, anchor, opacity, kind }) => {
-    const layer = kind === 'layer'
-    const size = (layer ? 12 : 13) / scale
-    if (layer) {
+function signOffsets(labels: DiagramLabel[], scale: number) {
+  const occupied = [{ left: 870, right: 981, top: 108, bottom: 221 }]
+  const offsets = new Map<string, Point>()
+  for (const { name, kind, anchor } of labels) {
+    const size = (kind === 'layer' ? 12 : 13) / scale
+    if (kind === 'layer') {
       occupied.push({left:anchor.x-name.length*size*.58, right:anchor.x, top:anchor.y-size, bottom:anchor.y+size*.3})
-      return <text key={name} data-flow-label="layer" x={anchor.x} y={anchor.y} textAnchor="end"
-        opacity={opacity} fill="#dbefee" fontFamily="system-ui, sans-serif" fontSize={size} fontWeight={500}>{name}</text>
+      continue
     }
     const faceWidth = name.length * size * .61 + size
     const width = faceWidth * .866019
@@ -104,6 +104,24 @@ function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: numbe
     const nearest = candidates.sort((a,b)=>a.cost-b.cost)[0]
     if (nearest) { left = nearest.x; bottom = nearest.y }
     occupied.push({ left, right: left + width, top: bottom - height - rise, bottom })
+    offsets.set(name, { x:left-anchor.x, y:bottom-anchor.y })
+  }
+  return offsets
+}
+
+function DiagramLabels({ labels, scale, before, after, fraction }: {
+  labels: DiagramLabel[]; scale: number; before: Map<string, Point>; after: Map<string, Point>; fraction: number
+}) {
+  return <g pointerEvents="none">{labels.map(({ name, anchor, opacity, kind }) => {
+    const size = (kind === 'layer' ? 12 : 13) / scale
+    if (kind === 'layer') return <text key={name} data-flow-label="layer" x={anchor.x} y={anchor.y} textAnchor="end"
+      opacity={opacity} fill="#dbefee" fontFamily="system-ui, sans-serif" fontSize={size} fontWeight={500}>{name}</text>
+    const faceWidth = name.length * size * .61 + size
+    const width = faceWidth * .866019
+    const height = size * 1.48
+    const from = before.get(name)!, to = after.get(name)!
+    const left = anchor.x + mix(from.x,to.x,fraction)
+    const bottom = anchor.y + mix(from.y,to.y,fraction)
     const stemX = Math.max(left, Math.min(left + width, anchor.x))
     const stemY = bottom - (stemX - left) * (.500011 / .866019)
     const ink = kind === 'tool' ? '#ffdec3' : '#a9edef'
@@ -123,13 +141,14 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const [progress, setProgress] = useState(0)
   const [idle, setIdle] = useState(false)
   const artwork = useRef<SVGSVGElement>(null)
-  const [scale, setScale] = useState(.65)
+  const [viewport, setViewport] = useState({width:815,height:585})
+  const scale = Math.min(viewport.width / 1254, viewport.height / 900)
   useEffect(() => {
     const svg = artwork.current
     if (!svg) return
     const measure = () => {
       const { width, height } = svg.getBoundingClientRect()
-      if (width && height) setScale(Math.min(width / 1254, height / 900))
+      if (width && height) setViewport({width,height})
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -137,6 +156,31 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     return () => observer.disconnect()
   }, [])
   const [angle, setAngle] = useState(0)
+  const displayed = useRef(0)
+  const destination = useRef(0)
+  const turnFrame = useRef(0)
+  function showAngle(value: number) {
+    displayed.current = value
+    setAngle(value)
+  }
+  useEffect(() => {
+    if (low) showAngle(destination.current)
+    return () => cancelAnimationFrame(turnFrame.current)
+  }, [low])
+  function stepRotation(direction: number) {
+    cancelAnimationFrame(turnFrame.current)
+    const from = displayed.current
+    const to = destination.current + direction * rotationStep
+    destination.current = to
+    if (low) { showAngle(to); return }
+    const start = performance.now()
+    function tick(now: number) {
+      const t = Math.min(1,(now-start)/400)
+      showAngle(mix(from,to,phase(t,0,1)))
+      if (t < 1) turnFrame.current = requestAnimationFrame(tick)
+    }
+    turnFrame.current = requestAnimationFrame(tick)
+  }
   const [selected, select] = useState('')
   const [highlight, hover] = useState('')
   const drag = useRef<{ x: number; angle: number } | null>(null)
@@ -171,6 +215,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   }, [low])
   const p = low ? 1 : progress
   const focus = phase(p,.09,.37) * (1 - phase(p,.50,.67))
+  const canRotate = p >= .4
+  const strokeScale = Math.min(viewport.width / mix(1254,960,focus), viewport.height / mix(900,570,focus))
   const gridNames = phase(p,.31,.40) * (1 - phase(p,.50,.58))
   const viewBox = [mix(298,445,focus), mix(50,364,focus), mix(1254,960,focus), mix(900,570,focus)].join(" ")
   // Play the upper-tier sequence only after the close-up has pulled back.
@@ -192,51 +238,59 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   }
   // The captions occupy the open left-hand wedges between the projected planes.
   // Check the whole height of each line against the edges, including at oblique angles.
-  const outlines = [
-    [heights.platform,226.28], [heights.objects,339.41], [heights.tools,452.55],
-  ].map(([y,r]) => {
-    const plane = projection(angle,y)
-    return [{x:centerX-r,y}, {x:centerX,y:y-r*slope}, {x:centerX+r,y},
-      {x:centerX,y:y+r*slope}].map(plane.point)
-  })
-  function captionGap(preferredY: number, characters: number): Point {
-    const size = 12 / scale
-    const inset = 6 / scale
-    const width = characters * size * .54
-    for (const delta of [0,-12,12,-24,24,-36,36,-48,48,-60,60,-72,72,-84,84]) {
-      const y = preferredY + delta
-      const lo = y - size - inset, hi = y + size * .3 + inset
-      let edge = centerX
-      for (const polygon of outlines) {
-        polygon.forEach((a,i) => {
-          const b = polygon[(i+1)%polygon.length]
-          if (a.y >= lo && a.y <= hi) edge = Math.min(edge,a.x)
-          for (const cut of [lo,hi]) {
-            if ((a.y < cut) !== (b.y < cut))
-              edge = Math.min(edge,a.x + (b.x-a.x)*(cut-a.y)/(b.y-a.y))
-          }
-        })
+  function labelsAt(degrees: number): DiagramLabel[] {
+    const outlines = [
+      [heights.platform,226.28], [heights.objects,339.41], [heights.tools,452.55],
+    ].map(([y,r]) => {
+      const plane = projection(degrees,y)
+      return [{x:centerX-r,y}, {x:centerX,y:y-r*slope}, {x:centerX+r,y},
+        {x:centerX,y:y+r*slope}].map(plane.point)
+    })
+    function captionGap(preferredY: number, characters: number): Point {
+      const size = 12 / scale
+      const inset = 6 / scale
+      const width = characters * size * .54
+      for (const delta of [0,-12,12,-24,24,-36,36,-48,48,-60,60,-72,72,-84,84]) {
+        const y = preferredY + delta
+        const lo = y - size - inset, hi = y + size * .3 + inset
+        let edge = centerX
+        for (const polygon of outlines) {
+          polygon.forEach((a,i) => {
+            const b = polygon[(i+1)%polygon.length]
+            if (a.y >= lo && a.y <= hi) edge = Math.min(edge,a.x)
+            for (const cut of [lo,hi]) {
+              if ((a.y < cut) !== (b.y < cut))
+                edge = Math.min(edge,a.x + (b.x-a.x)*(cut-a.y)/(b.y-a.y))
+            }
+          })
+        }
+        const right = edge - inset
+        if (right - width >= 298) return {x:right, y}
       }
-      const right = edge - inset
-      if (right - width >= 298) return {x:right, y}
+      return {x:298+width, y:preferredY}
     }
-    return {x:298+width, y:preferredY}
+    const sharedCaption = scale < .32 ? '5 objects' : '5 shared objects'
+    const labels: DiagramLabel[] = [
+      { name: '15 tools', anchor: captionGap(540,8), opacity: phase(p,.64,.71), kind:'layer' },
+      { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(tiers,.38,.60), kind:'layer' },
+      { name: '1 platform', anchor: captionGap(140,10), opacity: phase(tiers,.68,.86), kind:'layer' },
+      ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:projection(degrees,heights.objects).point(obj), kind:'object',
+        opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })).sort((a,b) => Number(b.name === 'Survey') - Number(a.name === 'Survey')),
+    ]
+    if (active) labels.push({name:active.name,anchor:projection(degrees,heights.tools).point(active),kind:'tool',opacity:phase(p,.65,.72)})
+    return labels
   }
-  const sharedCaption = scale < .32 ? '5 objects' : '5 shared objects'
-  const labels: DiagramLabel[] = [
-    { name: '15 tools', anchor: captionGap(540,8), opacity: phase(p,.64,.71), kind:'layer' },
-    { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(tiers,.38,.60), kind:'layer' },
-    { name: '1 platform', anchor: captionGap(140,10), opacity: phase(tiers,.68,.86), kind:'layer' },
-    ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:middle.point(obj), kind:'object',
-      opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })).sort((a,b) => Number(b.name === 'Survey') - Number(a.name === 'Survey')),
-  ]
-  if (active) labels.push({name:active.name,anchor:bottom.point(active),kind:'tool',opacity:phase(p,.65,.72)})
+  const stop = Math.floor(angle / rotationStep) * rotationStep
+  const fraction = (angle - stop) / rotationStep
+  const labels = labelsAt(angle)
+  const before = signOffsets(fraction ? labelsAt(stop) : labels,scale)
+  const after = fraction ? signOffsets(labelsAt(stop + rotationStep),scale) : before
   return <figure ref={figure} className={styles.track} data-still={low} aria-label="How 15 research tools became Ipsos Flow">
     <div className={styles.stage}>
-      <svg ref={artwork} className={styles.art} viewBox={viewBox} fill="none" role="group"
+      <svg ref={artwork} className={styles.art} viewBox={viewBox} fill="none" role="group" data-rotatable={canRotate}
         aria-label="Fifteen tool tiles assemble into a grid and connect through five shared objects to one platform."
-        onPointerDown={e=>{if(e.button===0){moved.current=false;drag.current={x:e.clientX,angle}}}}
-        onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x;if(Math.abs(dx)>5){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);setAngle(drag.current.angle+dx*0.4)}}}
+        onPointerDown={e=>{if(canRotate && e.button===0){cancelAnimationFrame(turnFrame.current);destination.current=displayed.current;moved.current=false;drag.current={x:e.clientX,angle:displayed.current}}}}
+        onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x;if(Math.abs(dx)>5){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);destination.current=drag.current.angle+dx*0.4;showAngle(destination.current)}}}
         onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} onPointerLeave={()=>{if(!moved.current)drag.current=null}}>
         <use href={planes+'#tools'} transform={bottom.matrix} opacity={phase(p,.16,.37)} />
         {tools.map((tool,i)=>{
@@ -290,7 +344,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             </g>
           })}
         </g>}
-        <DiagramLabels labels={labels} scale={scale}/>
+        <DiagramLabels labels={labels} scale={scale} before={before} after={after} fraction={fraction}/>
         {p>.40 && tools.map(tool=>{const pos=bottom.point(tool);return <circle key={tool.name} cx={pos.x} cy={pos.y} r="17" fill="transparent"
           role="button" tabIndex={0} aria-label={tool.name} aria-pressed={selected===tool.name}
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
@@ -299,14 +353,14 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       <p className={low ? "sr-only" : styles.problem} style={{ opacity: low ? 1 : 1 - phase(p,.08,.34) }}>
         Ipsos teams moved research data by hand across 15 disconnected tools.
       </p>
-      {([-1, 1] as const).map(direction => (
+      {canRotate && ([-1, 1] as const).map(direction => (
         <button key={direction} type="button" className={styles.rotate}
           data-side={direction < 0 ? 'left' : 'right'}
           aria-label={direction < 0 ? 'Rotate diagram left' : 'Rotate diagram right'}
-          onClick={() => setAngle(a => a + direction * 15)}>
+          onClick={() => stepRotation(direction)}>
           <svg viewBox="0 0 48 32" width="48" height="32" fill="none" aria-hidden="true">
             <path d="M6 9 C3 21 21 26 41 17 M30 13 L42 17 L36 27"
-              stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/>
+              stroke="currentColor" strokeWidth={1.8 * strokeScale} vectorEffect="non-scaling-stroke" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </button>
       ))}
