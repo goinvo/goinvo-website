@@ -54,6 +54,12 @@ function scatterTiles(count: number) {
 }
 const scattered = scatterTiles(tools.length)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
+const narration = [
+  { start: 0, text: 'Ipsos teams kept research moving by carrying data between 15 disconnected tools.' },
+  { start: .29, text: 'We mapped the handoffs. A spreadsheet, a quoting tool, and a shared drive could all hold pieces of the same project.' },
+  { start: .67, text: 'We gave five kinds of work a shared structure. Reporting and shared drives both fed into quotes, so we brought that information together.' },
+  { start: .87, text: 'In Ipsos Flow, a project carries its data from quote to delivery. Teams can pick up the work where their colleagues left off.' },
+]
 const rotationStep = 45
 const stops = [0, 0.45, 0.76, 1]
 const diagramBounds = (el: HTMLElement) => {
@@ -287,6 +293,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const after = fraction ? signOffsets(labelsAt(stop + rotationStep),scale) : before
   return <figure ref={figure} className={styles.track} data-still={low} aria-label="How 15 research tools became Ipsos Flow">
     <div className={styles.stage}>
+      <div className={styles.scene}>
       <svg ref={artwork} className={styles.art} viewBox={viewBox} fill="none" role="group" data-rotatable={canRotate}
         aria-label="Fifteen tool tiles assemble into a grid and connect through five shared objects to one platform."
         onPointerDown={e=>{if(canRotate && e.button===0){cancelAnimationFrame(turnFrame.current);destination.current=displayed.current;moved.current=false;drag.current={x:e.clientX,angle:displayed.current}}}}
@@ -350,9 +357,6 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
       </svg>
-      <p className={low ? "sr-only" : styles.problem} style={{ opacity: low ? 1 : 1 - phase(p,.08,.34) }}>
-        Ipsos teams moved research data by hand across 15 disconnected tools.
-      </p>
       {canRotate && ([-1, 1] as const).map(direction => (
         <button key={direction} type="button" className={styles.rotate}
           data-side={direction < 0 ? 'left' : 'right'}
@@ -364,6 +368,14 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           </svg>
         </button>
       ))}
+      </div>
+      <div className={styles.narration} data-flow-narration="">
+        {narration.map(({ start, text }, index) => {
+          const next = narration[index+1]?.start ?? 2
+          const visible = p >= start && p < next
+          return <p key={start} data-active={visible}>{text}</p>
+        })}
+      </div>
       <div className={styles.cue}>{!low && idle && p<.99 && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
       <span className="sr-only" aria-live="polite">{selected && `${selected} → ${tools.find(tool=>tool.name===selected)?.shared} → Ipsos Flow`}</span>
     </div>
