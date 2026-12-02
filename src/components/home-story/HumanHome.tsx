@@ -662,7 +662,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
             <PullQuote quote={outcomesQuotes.moon} tone="grey" />
             <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
             <PullQuote quote={outcomesQuotes.gershfang} tone="grey" />
-            <Disappear />
+            <Disappear low={low} />
             <Imagine />
           </div>
           : <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>}

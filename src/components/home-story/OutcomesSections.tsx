@@ -6,6 +6,7 @@ import { type } from '@/components/ui/type'
 import { Section } from '@/components/ui/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { TextLink } from '@/components/ui/TextLink'
+import { IpsosFlowDiagram } from './IpsosFlowDiagram'
 import { openSource } from './storyContent'
 
 /**
@@ -77,7 +78,7 @@ export function PullQuote({ quote, tone = 'white', id }: { quote: typeof outcome
 const fewer = ['Fewer steps.', 'Fewer tools.', 'Less cognitive overhead.', 'More human utility.']
 
 /** Section 4. The published Ipsos consolidation: 15 tools became one. */
-export function Disappear() {
+export function Disappear({ low }: { low: boolean }) {
   return <Section tone="dark" id="disappear" aria-labelledby="disappear-title">
     <div className="grid items-start gap-12 md:grid-cols-2 md:gap-16">
       <div>
@@ -91,12 +92,14 @@ export function Disappear() {
         <TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink>
       </div>
     </div>
-    {/* The one platform, as built. Wide screens get the whole workspace; a phone gets the
-        navigation and the project tree, cut so the labels still read at 350px. */}
-    <div data-flow-visual className="mt-14 md:mt-20">
+    <div data-flow-visual className="mt-14 md:mt-20"><IpsosFlowDiagram low={low} /></div>
+    <details className="mt-4">
+      <summary className="w-fit cursor-pointer py-2 underline">View the finished workspace</summary>
+    <div className="mt-4">
       <span className="relative hidden aspect-[1900/968] overflow-hidden ring-1 ring-white/15 md:block"><Image src={`${imageBase}/ipsos-flow-workspace.jpg`} alt={flowAlt.wide} fill sizes="(min-width:1680px) 1560px, 92vw" className="object-cover" /></span>
       <span className="relative block aspect-[580/908] overflow-hidden ring-1 ring-white/15 md:hidden"><Image src={`${imageBase}/ipsos-flow-workspace-tall.jpg`} alt={flowAlt.tall} fill sizes="92vw" className="object-cover" /></span>
     </div>
+    </details>
   </Section>
 }
 
