@@ -76,9 +76,7 @@
 @keyframes handoffType {0%,61%,95%,100% {opacity:0;} 62%,94% {opacity:1;}}
 
 .gridHandoff text {fill:#203e48;font:500 11px ui-monospace,monospace;}
-.gridHandoff .targetName {font-weight:700;}
 .gridHandoff .value {font:600 12px ui-monospace,monospace;}
-.gridHandoff .sourceName {fill:#fff1e9;stroke:#24434d;stroke-width:3;paint-order:stroke;font-weight:500;}
 .flyingValue {animation:gridFlight 5.5s ease-in-out infinite;}
 @keyframes gridFlight {
   0%,8%,100% {opacity:0;transform:translate(0,0);}

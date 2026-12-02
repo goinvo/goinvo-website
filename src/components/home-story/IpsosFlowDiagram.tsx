@@ -170,7 +170,7 @@ function GridHandoff({example, from, to, scale, paused, still, inspect, transfer
   // Project the field edge (collision) and the first glyph (successful transfer)
   // through the sign face so both animations meet the tilted input exactly.
   const landing = connected ? fieldLeft+6-(tagLeft+5) : side>0 ? fieldLeft : fieldLeft+90
-  const flightX = dx+.866019*landing, flightY = dy-.500011*landing
+  const flightX = dx+.866019*landing, flightY = dy+32-.500011*landing
   const flightTransform = `translate(${flightX*flight} ${flightY*flight})`
   return <g data-grid-handoff={example.field} data-mode={connected ? 'connected' : 'manual'} data-paused={paused} data-still-example={still}
     className={styles.gridHandoff} onPointerEnter={e=>{if(e.pointerType==='mouse')inspect(true)}}
@@ -178,13 +178,11 @@ function GridHandoff({example, from, to, scale, paused, still, inspect, transfer
     <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke={ink} strokeDasharray={connected ? undefined : "3 4"} vectorEffect="non-scaling-stroke"/>
     <g data-handoff-source="" transform={`translate(${from.x} ${from.y}) scale(${1/scale})`}>
       <circle r="3.5" fill={ink} stroke="#24434d" strokeWidth="1"/>
-      <text transform={signFace} x={-7*side} y="7" textAnchor={side>0?'end':'start'} className={styles.sourceName}>{example.source}</text>
     </g>
     <g data-handoff-target="" transform={`translate(${to.x} ${to.y}) scale(${1/scale})`}>
       <circle r="3.5" fill={ink} stroke="#24434d" strokeWidth="1"/>
-      <g transform={signFace}><g className={connected ? undefined : styles.formArrival}>
-        <rect x={left} y="-48" width="102" height="65" rx="2" fill={surface}/>
-        <text x={left+8} y="-32" className={styles.targetName}>{example.target}</text>
+      <g transform={`${signFace} translate(0 32)`}><g className={connected ? undefined : styles.formArrival}>
+        <rect x={left} y="-29" width="102" height="46" rx="2" fill={surface}/>
         <text x={left+8} y="-16">{example.field}</text>
         <rect className={connected ? undefined : styles.fieldImpact} x={fieldLeft} y="-9" width="90" height="20" rx="1" fill="#fffaf6" stroke={connected ? "#267062" : "#b57970"}/>
         <text x={fieldLeft+6} y="4" className={styles.value}>{connected ? (flight === 1 ? example.value : null) : Array.from(example.value,(c,i)=>
@@ -303,6 +301,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const canRotate = p >= .67 && focus === 0
   const strokeScale = Math.min(viewport.width / mix(fullWidth,960,focus), viewport.height / mix(900,570,focus))
   const gridNames = phase(p,.31,.40) * (1 - phase(p,.55,.62))
+  // Keep the original signs at their dots while the form opens and the camera pulls back.
+  const endpointNames = low ? Number(staticHandoff) : phase(p,.31,.40)*(1-phase(p,.69,.72))
   const viewBox = [mix(viewport.mobile ? 298 : -35,445,focus), mix(50,364,focus), mix(fullWidth,960,focus), mix(900,570,focus)].join(" ")
   // Play the upper-tier sequence only after the close-up has pulled back.
   const tiers = .38 + Math.max(0, (p - .67) / .33) * .62
@@ -421,14 +421,16 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           </g>
         })}
         <use href={planes+'#tag'} opacity={phase(tiers,.82,.97)}/>
-        {gridNames > 0 && <g opacity={gridNames} data-grid-names="" pointerEvents="none">
+        {(gridNames > 0 || endpointNames > 0) && <g data-grid-names="" pointerEvents="none">
           {tools.map(tool => {
             const dot = bottom.point(tool)
-            const size = 16
+            const endpoint = tool.name === example.source || tool.name === example.target
+            const opacity = endpoint ? Math.max(gridNames*toolVisibility(tool),endpointNames) : gridNames*toolVisibility(tool)
+            if (opacity <= 0) return null
+            const size = endpoint ? Math.max(16,10/strokeScale) : 16
             const words = tool.name.split(' ')
             const width = Math.max(...words.map(word => word.length)) * size * .61 + size
-            if (handoffVisible && (tool.name===example.source || tool.name===example.target)) return null
-            return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${dot.x} ${dot.y - 4}) ${signFace}`}>
+            return <g key={tool.name} data-grid-name={tool.name} opacity={opacity} transform={`translate(${dot.x} ${dot.y - 4}) ${signFace}`}>
               <rect x={-width / 2} y={-size * (words.length + .35)} width={width} height={size * (words.length + .35)} fill={problemColor("#a9edef")}/>
               <text textAnchor="middle" fill="#18353d" fontFamily="ui-monospace, monospace" fontWeight={500} fontSize={size}>
                 {words.map((word,i) => <tspan key={word} x="0" y={-size * (words.length - i - .72)}>{word}</tspan>)}
