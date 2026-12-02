@@ -33,6 +33,26 @@ function phase(progress: number, start: number, end: number) {
   const t = Math.min(1, Math.max(0, (progress - start) / (end - start)))
   return t * t * (3 - 2 * t)
 }
+// Repeatable blue-noise scatter: independent samples on both axes with a
+// little breathing room between tiles. The layout matches across SSR and hydration.
+function scatterTiles(count: number) {
+  let seed = 7139
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+    return seed / 4294967296
+  }
+  const poses: { x: number; y: number; spin: number }[] = []
+  for (let i = 0; i < count; i++) {
+    let candidate = { x: 0, y: 0 }
+    for (let attempt = 0; attempt < 80; attempt++) {
+      candidate = { x: 510 + random() * 830, y: 134 + random() * 650 }
+      if (poses.every(p => Math.hypot(candidate.x - p.x, candidate.y - p.y) > 84)) break
+    }
+    poses.push({ ...candidate, spin: random() * 140 - 70 })
+  }
+  return poses
+}
+const scattered = scatterTiles(tools.length)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const stops = [0, 0.32, 0.72, 1]
 const diagramBounds = (el: HTMLElement) => {
@@ -198,9 +218,9 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {tools.map((tool,i)=>{
           const settle=phase(p,.015*(i%5),.25+.015*(i%5))
           const end=bottom.point(tool)
-          const x=mix(590+(i*213)%665,end.x,settle)
-          const y=mix(240+(i*149)%470,end.y,settle)
-          const spin=mix((i*47)%120-60,45+angle,settle)
+          const x=mix(scattered[i].x,end.x,settle)
+          const y=mix(scattered[i].y,end.y,settle)
+          const spin=mix(scattered[i].spin,45+angle,settle)
           return <g key={tool.name} transform={`translate(${x} ${y}) scale(1 ${mix(1,slope,settle)}) rotate(${spin})`}>
             <rect x="-32" y="-32" width="64" height="64" fill={active?.name===tool.name?'#b8ebea':'#9bbbc0'}
               fillOpacity={mix(.26+(i%4)*.12,.22,settle)} stroke="#b1d3d7" strokeWidth="1.8"/>
