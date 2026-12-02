@@ -79,7 +79,7 @@ const fewer = ['Fewer steps.', 'Fewer tools.', 'Less cognitive overhead.', 'More
 
 /** Section 4. The published Ipsos consolidation: 15 tools became one. */
 export function Disappear({ low }: { low: boolean }) {
-  return <Section tone="dark" id="disappear" aria-labelledby="disappear-title">
+  return <Section tone="dark" spacing="none" className="pt-24 md:pt-32" id="disappear" aria-labelledby="disappear-title">
     <div className="grid items-start gap-12 md:grid-cols-2 md:gap-16">
       <div>
         <SectionHeading id="disappear-title" text="Make software disappear." className="max-w-[12ch]" />
@@ -90,16 +90,17 @@ export function Disappear({ low }: { low: boolean }) {
         <h3 className={cn('mb-0 mt-8 max-w-[22ch]', type.title)}>Ipsos ran its research across 15 disconnected tools. Now it is one platform.</h3>
         <p className={cn('mb-4 mt-5 max-w-[44ch]', type.body)}>We designed a single research operations platform for Ipsos’s global workflow, so teams work from one source of truth and stop moving data between tools by hand.</p>
         <TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink>
-      </div>
-    </div>
-    <div data-flow-visual className="mt-14 md:mt-20"><IpsosFlowDiagram low={low} /></div>
-    <details className="mt-4">
+        <details className="mt-4">
       <summary className="w-fit cursor-pointer py-2 underline">View the finished workspace</summary>
     <div className="mt-4">
       <span className="relative hidden aspect-[1900/968] overflow-hidden ring-1 ring-white/15 md:block"><Image src={`${imageBase}/ipsos-flow-workspace.jpg`} alt={flowAlt.wide} fill sizes="(min-width:1680px) 1560px, 92vw" className="object-cover" /></span>
       <span className="relative block aspect-[580/908] overflow-hidden ring-1 ring-white/15 md:hidden"><Image src={`${imageBase}/ipsos-flow-workspace-tall.jpg`} alt={flowAlt.tall} fill sizes="92vw" className="object-cover" /></span>
     </div>
     </details>
+      </div>
+    </div>
+
+    <div data-flow-visual className="mt-14 md:mt-20"><IpsosFlowDiagram low={low} /></div>
   </Section>
 }
 

@@ -1,0 +1,38 @@
+.track { position:relative; margin:0; padding-bottom:35svh; }
+.stage { position:relative; display:grid; grid-template-columns:minmax(7rem,1fr) minmax(0,3.2fr) minmax(7rem,1fr); grid-template-areas:"tools art features" "rotate cue ."; align-items:center; column-gap:clamp(.5rem,2vw,2rem); padding:1rem 0; }
+.art { grid-area:art; display:block; width:100%; height:min(54svh,650px); touch-action:pan-y; cursor:grab; }
+.art:active { cursor:grabbing; }
+.tools {grid-area:tools;}
+.features {grid-area:features;}
+.heading {display:block; color:#b0e8e7; font:600 .8rem/1.4 var(--font-sans,sans-serif); letter-spacing:.09em; text-transform:uppercase;}
+.toolList {display:grid; margin-top:.55rem;}
+.toolList button {text-align:left; width:fit-content; padding:.12em 0; font-size:clamp(.81rem,1vw,1rem); color:#dce8e8;}
+.toolList button:hover,.toolList button[aria-pressed=true] {color:white;text-decoration:underline;text-underline-offset:3px;}
+.platform {font:italic 1.5rem Georgia,serif;color:#ffc399;margin-bottom:.8rem;}
+.features ul {list-style:none; padding:0; margin:.6rem 0; }
+.features li {font-family:var(--font-serif,Georgia),serif; font-size:clamp(1.1rem,2.2vw,2.25rem); line-height:1.32;}
+.rotate {grid-area:rotate; display:flex; align-items:center;}
+.rotate button,.cue button {min-height:44px; min-width:44px;color:#e1efef;cursor:pointer;}
+.rotate button {font-size:1.2rem;}
+.rotate button:last-child,.cue button {font-size:.85rem;}
+.cue {position:absolute;right:0;bottom:15%;z-index:1;}
+.cue button {border-bottom:1px solid #95b5ba;}
+.picker {display:none;}
+.track[data-still=true] {padding-bottom:0;}
+.track[data-still=true] .stage {position:relative;top:auto;}
+@media(max-width:900px),(max-height:650px) {
+ .toolList {display:none;}
+ .picker {display:block;max-width:100%;min-height:44px;background:transparent;border-bottom:1px solid #96afb4;color:white;font-size:1rem;}
+ .picker option {background:#24434d;color:white;}
+}
+@media(max-width:700px) {
+ .stage {grid-template-columns:1fr auto;grid-template-areas:"tools rotate" "art art" "features features" "cue cue";gap:.5rem;padding:1rem 0;}
+ .art {height:min(44svh,95vw);}
+ .rotate {align-self:end;}
+ .features ul {display:flex;flex-wrap:wrap;column-gap:1rem;row-gap:.12rem;margin:.25rem 0;}
+ .features li {font-size:1.05rem;}
+ .features {min-height:4.5rem;}
+ .heading {font-size:.72rem;}
+}
+
+@media(max-width:700px){.platform{font-size:1.1rem;margin-bottom:.2rem;}.cue{right:0;bottom:32%;}.cue button{background:#24434d;padding:0 .4rem;}}
