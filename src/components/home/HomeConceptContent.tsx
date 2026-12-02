@@ -289,11 +289,11 @@ const openSourceItems = [
     href: '/work/hgraph',
     image: 'hgraphipad.jpg',
     alt: 'hGraph displayed on an iPad',
-    eyebrow: 'Open health visualization',
+    eyebrow: 'Spot out-of-range metrics in the shape of a chart',
     title: 'hGraph',
     description:
       "A one-glance visualization of a patient's health metrics. Open source. Adopted by clinicians, researchers, and EHR vendors.",
-    cite: 'Used by Walgreens and many other organizations',
+    cite: 'Our open-source design was adopted by Walgreens, Crossover Health, NextGen and Citizen Health.',
   },
   {
     href: '/vision/precision-autism',
