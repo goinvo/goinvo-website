@@ -68,17 +68,22 @@ function filament(d: string, amount: number, color: string, width: number) {
 type DiagramLabel = { name: string; anchor: Point; opacity: number; kind: 'object' | 'layer' | 'tool' }
 
 // Lay out the signs in screen pixels, then map them back into the diagram.
-// Feature signs use the vertical face transform of Chloe’s original Flow tag.
+// Feature signs use the vertical face transform of Chloe's original Flow tag.
 function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: number }) {
   const occupied = [{ left: 870, right: 981, top: 108, bottom: 221 }] // Original Flow sign
   return <g pointerEvents="none">{labels.map(({ name, anchor, opacity, kind }) => {
     const layer = kind === 'layer'
     const size = (layer ? 12 : 13) / scale
+    if (layer) {
+      occupied.push({left:anchor.x-name.length*size*.58, right:anchor.x, top:anchor.y-size, bottom:anchor.y+size*.3})
+      return <text key={name} data-flow-label="layer" x={anchor.x} y={anchor.y} textAnchor="end"
+        opacity={opacity} fill="#dbefee" fontFamily="system-ui, sans-serif" fontSize={size} fontWeight={500}>{name}</text>
+    }
     const faceWidth = name.length * size * .61 + size
-    const width = faceWidth * (layer ? 1 : .866019)
+    const width = faceWidth * .866019
     const height = size * 1.48
-    const rise = layer ? 0 : faceWidth * .500011
-    const baseX = anchor.x + (layer ? -width * .8 : -width / 2)
+    const rise = faceWidth * .500011
+    const baseX = anchor.x - width / 2
     const baseY = anchor.y - 6 / scale
     let left = baseX, bottom = baseY
     // Prefer a nearby sign on the same plane over lifting its name to the plane above.
@@ -96,9 +101,6 @@ function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: numbe
     const nearest = candidates.sort((a,b)=>a.cost-b.cost)[0]
     if (nearest) { left = nearest.x; bottom = nearest.y }
     occupied.push({ left, right: left + width, top: bottom - height - rise, bottom })
-    if (layer) return <text key={name} data-flow-label="layer" x={left + size / 2} y={bottom - size * .3}
-      opacity={opacity} fill="#dbefee" fontFamily="ui-sans-serif, system-ui, sans-serif" fontSize={size}
-      fontWeight={500}>{name}</text>
     const stemX = Math.max(left, Math.min(left + width, anchor.x))
     const stemY = bottom - (stemX - left) * (.500011 / .866019)
     const ink = kind === 'tool' ? '#ffdec3' : '#a9edef'
@@ -124,7 +126,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     if (!svg) return
     const measure = () => {
       const { width, height } = svg.getBoundingClientRect()
-      if (width && height) setScale(Math.min(width / 984, height / 905))
+      if (width && height) setScale(Math.min(width / 1127, height / 905))
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -188,15 +190,43 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     select(name)
     if (name && p < 0.8) goTo(0.85)
   }
-  function leftCorner(project: ReturnType<typeof projection>, centerY: number, radius: number) {
-    return [{x:centerX-radius,y:centerY},{x:centerX+radius,y:centerY},
-      {x:centerX,y:centerY-radius*slope},{x:centerX,y:centerY+radius*slope}]
-      .map(project.point).reduce((left, point) => point.x < left.x ? point : left)
+  // The captions occupy the open left-hand wedges between the projected planes.
+  // Check the whole height of each line against the edges, including at oblique angles.
+  const outlines = [
+    [heights.platform,226.28], [heights.objects,339.41], [heights.tools,452.55],
+  ].map(([y,r]) => {
+    const plane = projection(angle,y)
+    return [{x:centerX-r,y}, {x:centerX,y:y-r*slope}, {x:centerX+r,y},
+      {x:centerX,y:y+r*slope}].map(plane.point)
+  })
+  function captionGap(preferredY: number, characters: number): Point {
+    const size = 12 / scale
+    const inset = 6 / scale
+    const width = characters * size * .54
+    for (const delta of [0,-12,12,-24,24,-36,36,-48,48,-60,60,-72,72,-84,84]) {
+      const y = preferredY + delta
+      const lo = y - size - inset, hi = y + size * .3 + inset
+      let edge = centerX
+      for (const polygon of outlines) {
+        polygon.forEach((a,i) => {
+          const b = polygon[(i+1)%polygon.length]
+          if (a.y >= lo && a.y <= hi) edge = Math.min(edge,a.x)
+          for (const cut of [lo,hi]) {
+            if ((a.y < cut) !== (b.y < cut))
+              edge = Math.min(edge,a.x + (b.x-a.x)*(cut-a.y)/(b.y-a.y))
+          }
+        })
+      }
+      const right = edge - inset
+      if (right - width >= 298) return {x:right, y}
+    }
+    return {x:298+width, y:preferredY}
   }
+  const sharedCaption = scale < .32 ? '5 objects' : '5 shared objects'
   const labels: DiagramLabel[] = [
-    { name: '15 tools', anchor: leftCorner(bottom,heights.tools,452.55), opacity: phase(p,.16,.37), kind:'layer' },
-    { name: '5 shared objects', anchor: leftCorner(middle,heights.objects,339.41), opacity: phase(p,.38,.60), kind:'layer' },
-    { name: '1 platform', anchor: leftCorner(top,heights.platform,226.28), opacity: phase(p,.68,.86), kind:'layer' },
+    { name: '15 tools', anchor: captionGap(540,8), opacity: phase(p,.16,.37), kind:'layer' },
+    { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(p,.38,.60), kind:'layer' },
+    { name: '1 platform', anchor: captionGap(140,10), opacity: phase(p,.68,.86), kind:'layer' },
     ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:middle.point(obj), kind:'object',
       opacity:phase(p,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })),
   ]
@@ -212,7 +242,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           aria-pressed={selected===tool.name} onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')}
           onClick={()=>trace(selected===tool.name?'':tool.name)}>{tool.name}</button>)}</div>
       </aside>
-      <svg ref={artwork} className={styles.art} viewBox="433 40 984 905" fill="none" role="img"
+      <svg ref={artwork} className={styles.art} viewBox="290 40 1127 905" fill="none" role="img"
         aria-label="Fifteen tool tiles assemble into a grid and connect through five shared objects to one platform."
         onPointerDown={e=>{if(e.button===0){moved.current=false;drag.current={x:e.clientX,angle}}}}
         onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x;if(Math.abs(dx)>5){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);setAngle(drag.current.angle+dx*0.4)}}}
