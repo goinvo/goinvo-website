@@ -88,11 +88,11 @@ export function Disappear({ low }: { low: boolean }) {
         <p data-tools-number className="m-0 font-serif text-[clamp(88px,13vw,220px)] leading-[0.85] tracking-[-0.05em]">15 <span aria-hidden="true">→</span><span className="sr-only">to</span> <span className="text-secondary">1</span></p>
         <h3 className={cn('mb-0 mt-8 max-w-[22ch]', type.title)}>Ipsos ran its research across 15 disconnected tools. Now it is one platform.</h3>
         <p className={cn('mb-4 mt-5 max-w-[44ch]', type.body)}>We designed a single research operations platform for Ipsos’s global workflow, so teams work from one source of truth and stop moving data between tools by hand.</p>
-        <TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink>
       </div>
     </div>
 
-    <div data-flow-visual className="mt-14 pb-16 md:mt-20 md:pb-24"><IpsosFlowDiagram low={low} /></div>
+    <div data-flow-visual className="mt-14 md:mt-20"><IpsosFlowDiagram low={low} /></div>
+    <div className="px-7 pb-16 pt-8 text-center md:px-0 md:pb-24"><TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink></div>
   </Section>
 }
 

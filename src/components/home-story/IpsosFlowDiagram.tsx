@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import styles from './IpsosFlowDiagram.module.css'
 import { objects, tools } from './ipsosFlowData'
 
@@ -63,7 +63,9 @@ const narration = [
 const quoteSources = tools.filter(tool => tool.shared === 'Quote')
 const signFace = 'matrix(.866019 -.500011 0 1 0 0)'
 const rotationStep = 45
-const stops = [.36,.58,.72,.88,1]
+const problemStart = .22
+const problemStep = .085
+const stops = [problemStart + .02,.64,.74,.88,1]
 const diagramBounds = (el: HTMLElement) => {
   const stage = el.firstElementChild as HTMLElement
   const inset = parseFloat(getComputedStyle(stage).top) || 0
@@ -148,29 +150,33 @@ function DiagramLabels({ labels, scale, before, after, fraction }: {
 
 type HandoffExample = { field:string; value:string; previous?:string; sourceField?:string; wrongField?:string; source:string; target:string; problem:string; result:string }
 type FrictionKind = 'reentry' | 'stale' | 'approval' | 'schema'
-const frictions: { kind:FrictionKind; name:string; examples:HandoffExample[] }[] = [
-  { kind:'reentry', name:'Entering data twice', examples:[
-    { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'The project already has an ID in the spreadsheet. Someone still has to type it into the quote.', result:'We linked the quote to the project record so it picks up ST-204 automatically.' },
-    { field:'Study code', value:'QD-18', source:'Quoting tool', target:'Reporting', problem:'The study code is on the quote. Reporting asks for it again.', result:'We linked reporting to the quote so it inherits study code QD-18.' },
-  ] },
-  { kind:'stale', name:'Outdated numbers', examples:[
-    { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote calls for 1,200 participants. Fieldwork still shows 1,000 until someone updates it.', result:'We connected fieldwork to the quote. Revise the sample to 1,200 and both teams see 1,200.' },
-    { field:'Staff hours', previous:'24', value:'32', source:'Staffing', target:'Excel sheets', problem:'Staffing now calls for 32 hours. The planning sheet still budgets for 24.', result:'We connected planning to staffing so the sheet picks up the revised 32 hours.' },
-  ] },
-  { kind:'approval', name:'Chasing approvals', examples:[
-    { field:'Quote status', previous:'Pending', value:'Ready', source:'Approvals', target:'Quoting tool', problem:'The quote has been signed off. The quoting tool still says pending until someone passes the decision along.', result:'We made sign-off mark the quote ready in the quoting tool.' },
-    { field:'Study launch', previous:'On hold', value:'Open', source:'Approvals', target:'Field exec', problem:'The study has clearance to launch. Fieldwork stays on hold while the team waits for confirmation.', result:'We linked clearance to launch so it opens the study for fieldwork automatically.' },
-  ] },
-  { kind:'schema', name:'Mismatched fields', examples:[
-    {field:'Project ID', sourceField:'Study #', wrongField:'Client ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'The sheet calls it “Study #”. The quote asks for a client ID and a project ID. Which field takes ST-204?', result:'We mapped Study # to Project ID so ST-204 lands in the right field.'},
-    {field:'Market', sourceField:'Territory', wrongField:'Office', value:'UK', source:'Staffing', target:'Reporting', problem:'Staffing calls it “Territory”. Reporting has fields for both office and market. Someone has to interpret UK.', result:'We mapped Territory to Market so reporting receives UK in the right field.'},
-  ] },
+const frictions: { kind:FrictionKind; name:string; example:HandoffExample }[] = [
+  { kind:'reentry', name:'Entering data twice', example:
+    { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'ST-204 is in the spreadsheet. The quote asks for it again.', result:'We linked the quote to the project record so it picks up ST-204 automatically.' },
+  },
+  { kind:'stale', name:'Outdated numbers', example:
+    { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote says 1,200 participants. Fieldwork still shows 1,000.', result:'We connected fieldwork to the quote. Revise the sample to 1,200 and both teams see 1,200.' },
+  },
+  { kind:'approval', name:'Chasing approvals', example:
+    { field:'Quote status', previous:'Pending', value:'Ready', source:'Approvals', target:'Quoting tool', problem:'The quote is approved. The quoting tool still says “Pending.”', result:'We made sign-off mark the quote ready in the quoting tool.' },
+  },
+  { kind:'schema', name:'Mismatched fields', example:
+    {field:'Project ID', sourceField:'Study #', wrongField:'Client ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'Excel calls it “Study #”. Does it go under Client ID or Project ID?', result:'We mapped Study # to Project ID so ST-204 lands in the right field.'},
+  },
 ]
 
-function GridHandoff({kind, example, from, to, scale, paused, still, transfer}: {
+function GridHandoff({kind, example, from, to, scale, scrub, still, transfer}: {
   kind: FrictionKind; example: HandoffExample; from: Point; to: Point; scale: number
-  transfer?: number; paused: boolean; still: boolean
+  transfer?: number; scrub: number; still: boolean
 }) {
+  const group = useRef<SVGGElement>(null)
+  useLayoutEffect(() => {
+    if (still || transfer !== undefined) return
+    for (const animation of group.current?.getAnimations({subtree:true}) ?? []) {
+      animation.pause()
+      animation.currentTime = 5500 * mix(.15,.93,scrub)
+    }
+  }, [scrub,still,transfer])
   // Draw in screen pixels at both nodes. The flight vector uses that same unit.
   const dx = (to.x-from.x)*scale, dy = (to.y-from.y)*scale
   const side = dx >= 0 ? 1 : -1
@@ -186,7 +192,7 @@ function GridHandoff({kind, example, from, to, scale, paused, still, transfer}: 
   const landing = connected ? fieldLeft+6-(tagLeft+5) : side>0 ? fieldLeft : fieldLeft+90
   const flightX = dx+.866019*landing, flightY = dy+32-.500011*landing
   const flightTransform = `translate(${flightX*flight} ${flightY*flight})`
-  return <g data-friction={kind} data-grid-handoff={example.field} data-mode={connected ? 'connected' : 'manual'} data-paused={paused} data-still-example={still}
+  return <g ref={group} data-friction={kind} data-grid-handoff={example.field} data-mode={connected ? 'connected' : 'manual'} data-still-example={still}
     className={styles.gridHandoff}>
     <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke={ink} pathLength={1} strokeDasharray={connected ? 1 : ".025 .035"} strokeDashoffset={connected ? 1-phase(flight,0,.55) : undefined} vectorEffect="non-scaling-stroke"/>
     <g data-handoff-source="" transform={`translate(${from.x} ${from.y}) scale(${1/scale})`}>
@@ -219,13 +225,10 @@ function GridHandoff({kind, example, from, to, scale, paused, still, transfer}: 
 }
 
 export function IpsosFlowDiagram({ low }: { low: boolean }) {
-  const [handoffIndex, setHandoffIndex] = useState(0)
-  const [handoffPaused, setHandoffPaused] = useState(false)
-  const [exampleIndex, setExampleIndex] = useState(0)
+  const [staticIndex, setStaticIndex] = useState(0)
+  const hasScrolledDiagram = useRef(false)
   const [staticHandoff, setStaticHandoff] = useState(false)
   const [staticConnected, setStaticConnected] = useState(false)
-  const friction = frictions[handoffIndex]
-  const example = friction.examples[exampleIndex]
   const figure = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
   const [idle, setIdle] = useState(false)
@@ -286,7 +289,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       setProgress(t)
       setIdle(false)
       window.clearTimeout(timer)
-      if (t < 0.99 && el!.getBoundingClientRect().top < innerHeight * 0.65)
+      if (t > 0) hasScrolledDiagram.current = true
+      if (!hasScrolledDiagram.current && el!.getBoundingClientRect().top < innerHeight * 0.65)
         timer = window.setTimeout(() => setIdle(true), 1800)
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
@@ -305,11 +309,16 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   }, [low])
   // Allocate actual scroll distance to the close-up, transfer and finished field.
   // The existing upper-layer choreography resumes after the handoff.
-  const beats = [[0,0],[.25,.36],[.45,.51],[.52,.56],[.65,.635],[.76,.65],[.82,.70],[1,1]]
+  const beats = [[0,0],[problemStart,.37],[problemStart+4*problemStep,.51],[.60,.56],[.69,.635],[.76,.65],[.82,.70],[1,1]]
   const end = beats.findIndex(([at]) => progress <= at)
   const [t0,p0] = beats[Math.max(0,end-1)]
   const [t1,p1] = beats[Math.max(0,end)]
   const p = low ? 1 : t1 === t0 ? p0 : mix(p0,p1,(progress-t0)/(t1-t0))
+  const cursor = Math.max(0,(progress-problemStart)/problemStep)
+  const handoffIndex = low ? staticIndex : Math.min(frictions.length-1,Math.floor(cursor))
+  const friction = frictions[handoffIndex]
+  const example = friction.example
+  const scrub = Math.min(1,cursor-handoffIndex)
   // Fade through a clear frame so adjacent lines never overprint one another.
   const captionStrength = narration.map(({start},i) => {
     const next = narration[i+1]?.start ?? 2
@@ -482,7 +491,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {handoffVisible && <GridHandoff key={friction.kind+example.field} kind={friction.kind} example={example} scale={strokeScale}
           from={bottom.point(tools.find(tool=>tool.name===example.source)!)}
           to={bottom.point(tools.find(tool=>tool.name===example.target)!)}
-          transfer={transfer} paused={handoffPaused} still={low}/>}
+          transfer={transfer} scrub={scrub} still={low}/>}
       </svg>
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
@@ -492,7 +501,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {handoffVisible && <div className={styles.handoffTools} style={{opacity:choicesOpacity}} inert={!choicesOpacity} aria-hidden={!choicesOpacity}>
           <div className={styles.frictionChoices} role="group" aria-label="Handoff problems">
             {frictions.map((item,i)=><button type="button" key={item.name} aria-pressed={handoffIndex===i}
-              onClick={()=>{setHandoffIndex(i);setExampleIndex(0)}}>{item.name}</button>)}
+              onClick={()=>{if(low) setStaticIndex(i); else goTo(problemStart+(i+.3)*problemStep)}}>{item.name}</button>)}
           </div>
           {low && <button type="button" aria-pressed={staticConnected} onClick={()=>setStaticConnected(!staticConnected)}>Connected tools</button>}
 
@@ -512,16 +521,6 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         })}
       </div>
       <div className={styles.controls}>
-      {handoffVisible && <div className={styles.exampleControls} style={{opacity:choicesOpacity}} inert={!choicesOpacity} aria-hidden={!choicesOpacity}>
-        <button type="button" onClick={()=>setExampleIndex((exampleIndex+1)%friction.examples.length)}>Next example</button>
-        {!low && !connected && <button type="button" aria-label={handoffPaused?'Resume animation':'Pause animation'}
-          onClick={()=>setHandoffPaused(!handoffPaused)}>
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
-            {handoffPaused ? <path d="M5 3 17 10 5 17Z"/> : <path d="M4 3h4v14H4zM12 3h4v14h-4z"/>}
-          </svg>
-        </button>}
-      </div>}
-
       {canRotate && ([-1, 1] as const).map(direction => (
         <button key={direction} type="button" className={styles.rotate}
           data-side={direction < 0 ? 'left' : 'right'}
