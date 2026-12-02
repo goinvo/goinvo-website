@@ -220,6 +220,11 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     }
   }, [low])
   const p = low ? 1 : progress
+  // Fade through a clear frame so adjacent lines never overprint one another.
+  const captionStrength = narration.map(({start},i) => {
+    const next = narration[i+1]?.start ?? 2
+    return (i === 0 ? 1 : phase(p,start,start+.035)) * (1-phase(p,next-.055,next))
+  })
   const focus = phase(p,.09,.37) * (1 - phase(p,.50,.67))
   const canRotate = p >= .4
   const strokeScale = Math.min(viewport.width / mix(1254,960,focus), viewport.height / mix(900,570,focus))
@@ -232,6 +237,18 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const top = projection(angle, heights.platform)
   const target = { x: centerX, y: heights.platform }
   const active = tools.find(tool => tool.name === (highlight || selected))
+  const quoteStrength = active || low ? 0 : captionStrength[2]
+  function toolEmphasis(tool: typeof tools[number]) {
+    if (active || low) return 0
+    if (tool.shared === 'Quote') return quoteStrength
+    return 0
+  }
+  function toolVisibility(tool: typeof tools[number]) {
+    if (active) return active.name === tool.name ? 1 : .2
+    if (low) return 1
+    const mapped = ['Excel sheets','Quoting tool','Shared drives'].includes(tool.name)
+    return 1 - Math.max(mapped ? 0 : captionStrength[1] * .64, tool.shared === 'Quote' ? 0 : quoteStrength * .8)
+  }
   const goTo = (t: number) => {
     if (!figure.current || low) return
     const { start, distance } = diagramBounds(figure.current)
@@ -281,7 +298,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(tiers,.38,.60), kind:'layer' },
       { name: '1 platform', anchor: captionGap(140,10), opacity: phase(tiers,.68,.86), kind:'layer' },
       ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:projection(degrees,heights.objects).point(obj), kind:'object',
-        opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })).sort((a,b) => Number(b.name === 'Survey') - Number(a.name === 'Survey')),
+        opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : obj.name === 'Quote' ? 1 : 1 - quoteStrength * .7) })).sort((a,b) => Number(b.name === 'Survey') - Number(a.name === 'Survey')),
     ]
     if (active) labels.push({name:active.name,anchor:projection(degrees,heights.tools).point(active),kind:'tool',opacity:phase(p,.65,.72)})
     return labels
@@ -310,9 +327,9 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           const pitch = mix(scattered[i].pitch, Math.acos(slope) * 180 / Math.PI, settle)
           // Orthographic projection of a rigid square tilted around its local X axis.
           const foreshortening = Math.cos(pitch * Math.PI / 180)
-          return <g key={tool.name} transform={`translate(${x} ${y}) rotate(${roll}) scale(1 ${foreshortening}) rotate(${spin})`}>
+          return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${x} ${y}) rotate(${roll}) scale(1 ${foreshortening}) rotate(${spin})`}>
             <rect x="-32" y="-32" width="64" height="64" fill={active?.name===tool.name?'#b8ebea':'#9bbbc0'}
-              fillOpacity={mix(.26+(i%4)*.12,.22,settle)} stroke="#b1d3d7" strokeWidth="1.8"/>
+              fillOpacity={mix(mix(.26+(i%4)*.12,.22,settle),.95,toolEmphasis(tool))} stroke={toolEmphasis(tool) > 0 ? "#ffe0b8" : "#b1d3d7"} strokeWidth={1.8 + 2 * toolEmphasis(tool)}/>
           </g>
         })}
         <g transform={bottom.matrix}>
@@ -324,8 +341,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           const obj=objects.find(o=>o.name===tool.shared)!
           const a=bottom.point(tool), z=middle.point(obj)
           const start=.40+objects.indexOf(obj)*.04
-          return <g key={tool.name} opacity={!active||active.name===tool.name?1:.20}>
-            {filament(connection(a,z),phase(tiers,start+(i%3)*.01,start+.18),active?'#ffe0b8':'#a5dddd',active?4:2)}
+          return <g key={tool.name} data-tool-route={tool.name} opacity={toolVisibility(tool)}>
+            {filament(connection(a,z),phase(tiers,start+(i%3)*.01,start+.18),active || toolEmphasis(tool) > 0 ? '#ffe0b8' : '#a5dddd',active ? 4 : 2 + 2.5 * toolEmphasis(tool))}
             <circle cx={a.x} cy={a.y} r="4" fill="#d2edee" opacity={phase(p,.27,.42)}/>
           </g>
         })}
@@ -343,7 +360,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             const size = 16
             const words = tool.name.split(' ')
             const width = Math.max(...words.map(word => word.length)) * size * .61 + size
-            return <g key={tool.name} transform={`translate(${dot.x} ${dot.y - 4}) matrix(.866019 -.500011 0 1 0 0)`}>
+            return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${dot.x} ${dot.y - 4}) matrix(.866019 -.500011 0 1 0 0)`}>
               <rect x={-width / 2} y={-size * (words.length + .35)} width={width} height={size * (words.length + .35)} fill="#a9edef"/>
               <text textAnchor="middle" fill="#18353d" fontFamily="ui-monospace, monospace" fontWeight={500} fontSize={size}>
                 {words.map((word,i) => <tspan key={word} x="0" y={-size * (words.length - i - .72)}>{word}</tspan>)}
@@ -357,6 +374,9 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
       </svg>
+      {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
+        opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
+      } as React.CSSProperties}>{narration[0].text}</p>}
       {canRotate && ([-1, 1] as const).map(direction => (
         <button key={direction} type="button" className={styles.rotate}
           data-side={direction < 0 ? 'left' : 'right'}
@@ -371,9 +391,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       </div>
       <div className={styles.narration} data-flow-narration="">
         {narration.map(({ start, text }, index) => {
-          const next = narration[index+1]?.start ?? 2
-          const visible = p >= start && p < next
-          return <p key={start} data-active={visible}>{text}</p>
+          if (!low && index === 0) return null
+          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]}}>{text}</p>
         })}
       </div>
       <div className={styles.cue}>{!low && idle && p<.99 && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>

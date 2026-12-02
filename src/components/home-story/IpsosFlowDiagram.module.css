@@ -4,7 +4,12 @@
 .scene {grid-area:art;position:relative;width:100%;height:100%;min-height:0;}
 .narration {grid-area:caption;display:grid;justify-items:center;padding:.5rem 0 1rem;}
 .narration p {grid-area:1/1;margin:0;max-width:56ch;text-align:center;text-wrap:balance;color:#f3f6f5;font:400 clamp(1.16rem,1.8vw,1.8rem)/1.18 var(--font-serif,serif);opacity:0;}
-.narration p[data-active=true] {opacity:1;}
+.intro {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90%,28ch);margin:0;text-align:center;text-wrap:balance;pointer-events:none;color:white;font:400 clamp(1.55rem,3.3vw,3.8rem)/1.12 var(--font-serif,serif);text-shadow:0 1px 5px #24434d,0 0 16px #24434d;}
+@supports (filter:blur(1px)) {
+ @media (update:fast) and (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .intro {filter:blur(var(--intro-blur));}
+ }
+}
 .track[data-still=true] .stage {height:auto;}
 .track[data-still=true] .scene {height:min(75svh,960px);}
 .track[data-still=true] .narration {gap:.65rem;}
