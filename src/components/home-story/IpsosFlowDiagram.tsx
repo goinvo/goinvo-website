@@ -148,20 +148,20 @@ function DiagramLabels({ labels, scale, before, after, fraction }: {
   })}</g>
 }
 
-type HandoffExample = { field:string; value:string; previous?:string; sourceField?:string; wrongField?:string; source:string; target:string; problem:string; result:string }
+type HandoffExample = { field:string; value:string; previous?:string; sourceField?:string; wrongField?:string; source:string; target:string; problem:string }
 type FrictionKind = 'reentry' | 'stale' | 'approval' | 'schema'
 const frictions: { kind:FrictionKind; name:string; example:HandoffExample }[] = [
   { kind:'reentry', name:'Entering data twice', example:
-    { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'ST-204 is in the spreadsheet. The quote asks for it again.', result:'We linked the quote to the project record so it picks up ST-204 automatically.' },
+    { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'ST-204 is in the spreadsheet. The quote asks for it again.' },
   },
   { kind:'stale', name:'Outdated numbers', example:
-    { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote says 1,200 participants. Fieldwork still shows 1,000.', result:'We connected fieldwork to the quote. Revise the sample to 1,200 and both teams see 1,200.' },
+    { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote says 1,200 participants. Fieldwork still shows 1,000.' },
   },
   { kind:'approval', name:'Chasing approvals', example:
-    { field:'Report status', previous:'Pending', value:'Ready', source:'Approvals', target:'Reporting', problem:'The report has sign-off. Reporting still says “Pending.”', result:'We linked sign-off to reporting so approved reports show as ready.' },
+    { field:'Report status', previous:'Pending', value:'Ready', source:'Approvals', target:'Reporting', problem:'The report has sign-off. Reporting still says “Pending.”' },
   },
   { kind:'schema', name:'Mismatched fields', example:
-    {field:'Market', sourceField:'Territory', wrongField:'Office', value:'UK', source:'Staffing', target:'Local scripts', problem:'Staffing calls it “Territory”. Does UK mean office or market?', result:'We mapped Territory to Market so UK lands in the right field.'},
+    {field:'Market', sourceField:'Territory', wrongField:'Office', value:'UK', source:'Staffing', target:'Local scripts', problem:'Staffing calls it “Territory”. Does UK mean office or market?'},
   },
 ]
 
@@ -524,7 +524,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             </button>
           </li>)}
         </ol>}
-        {(!low || staticConnected && staticHandoff) && <p style={{opacity:low ? 1 : connectedCaption}}>{example.result}</p>}
+        {(!low || staticConnected && staticHandoff) && <p style={{opacity:low ? 1 : connectedCaption}}>We interviewed Ipsos teams across countries to learn where handoffs broke down. Together, we designed a workflow that carries project details from one team to the next.</p>}
         {narration.map(({ start, text }, index) => {
           if (!low && index === 0) return null
           return <p key={start} style={{opacity:low ? 1 : captionStrength[index]*(index===1 ? 1-phase(p,.52,.55) : 1-connectedCaption)}}>{!connected && handoffVisible && index===1 ? (handoffIndex===null ? 'One study. Four handoffs that need someone to step in.' : example.problem) : text}</p>
