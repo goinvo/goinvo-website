@@ -326,7 +326,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const focus = phase(p,.09,.37) * (1 - phase(p,.65,.70))
   const canRotate = p >= .67 && focus === 0
   const strokeScale = Math.min(viewport.width / mix(fullWidth,960,focus), viewport.height / mix(900,570,focus))
-  const gridNames = phase(p,.31,.40) * (1 - phase(p,.55,.62))
+  const gridNames = phase(p,.24,.31) * (1 - phase(p,.55,.62))
   // Keep the original signs at their dots while the form opens and the camera pulls back.
   const endpointNames = low ? Number(staticHandoff) : phase(p,.31,.40)*(1-phase(p,.69,.72))
   const viewBox = [mix(viewport.mobile ? 298 : -35,445,focus), mix(50,364,focus), mix(fullWidth,960,focus), mix(900,570,focus)].join(" ")
@@ -357,8 +357,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     if (isolated) return tool.name === isolated ? 1 : .2
     if (active) return active.name === tool.name ? 1 : .2
     if (low) return 1
-    const mapped = ['Excel sheets','Quoting tool','Shared drives'].includes(tool.name)
-    return 1 - Math.max(mapped ? 0 : captionStrength[1] * .64, tool.shared === 'Quote' ? 0 : quoteStrength * .8)
+    return tool.shared === 'Quote' ? 1 : 1 - quoteStrength * .8
   }
   const goTo = (t: number) => {
     if (!figure.current || low) return
@@ -407,11 +406,13 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         onPointerDown={e=>{if(canRotate && e.button===0){cancelAnimationFrame(turnFrame.current);destination.current=displayed.current;moved.current=false;drag.current={x:e.clientX,angle:displayed.current}}}}
         onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x;if(Math.abs(dx)>5){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);destination.current=drag.current.angle+dx*0.4;showAngle(destination.current)}}}
         onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} onPointerLeave={()=>{if(!moved.current)drag.current=null}}>
-        <use href={planes+'#tools'} transform={bottom.matrix} opacity={phase(p,.16,.37)} />
+        <polygon data-grid-surface="" points="924.55,386 1377.1,648.95 924.55,911.89 472,648.95"
+          transform={bottom.matrix} fill="#406570" opacity={phase(p,.16,.29)*(1-phase(p,.65,.70))}/>
+        <use href={planes+'#tools'} transform={bottom.matrix} opacity={phase(p,.16,.29)} />
         {problem > 0 && <polygon points="472.45,649.13 925,386.2 1377.55,649.13 925,912.06"
           transform={bottom.matrix} fill="#da6159" fillOpacity={.24*problem} stroke="#ff9389" strokeOpacity={problem} />}
         {tools.map((tool,i)=>{
-          const settle=phase(p,.015*(i%5),.34+.015*(i%5))
+          const settle=phase(p,.015*(i%5),.26+.012*(i%5))
           const end=bottom.point(tool)
           const x=mix(scattered[i].x,end.x,settle)
           const y=mix(scattered[i].y,end.y,settle)
@@ -422,7 +423,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           const foreshortening = Math.cos(pitch * Math.PI / 180)
           return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${x} ${y}) rotate(${roll}) scale(1 ${foreshortening}) rotate(${spin})`}>
             <rect x="-32" y="-32" width="64" height="64" fill={active?.name===tool.name?'#b8ebea':problemColor('#9bbbc0')}
-              fillOpacity={mix(mix(.26+(i%4)*.12,.22,settle),.95,toolEmphasis(tool))} stroke={toolEmphasis(tool) > 0 ? "#ffe0b8" : problemColor("#b1d3d7")} strokeWidth={1.8 + 2 * toolEmphasis(tool)}/>
+              fillOpacity={mix(1,mix(.22,.95,toolEmphasis(tool)),phase(p,.65,.70))} stroke={toolEmphasis(tool) > 0 ? "#ffe0b8" : problemColor("#b1d3d7")} strokeWidth={1.8 + 2 * toolEmphasis(tool)}/>
           </g>
         })}
         <g transform={bottom.matrix}>
