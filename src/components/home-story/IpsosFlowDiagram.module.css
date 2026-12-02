@@ -1,4 +1,4 @@
-.track { position:relative; margin:0; height:245svh; }
+.track { position:relative; margin:0; height:390svh; }
 .stage { --cue-inset:max(1.5rem,env(safe-area-inset-bottom)); position:sticky; top:var(--spacing-header-height,72px); height:calc(100svh - var(--spacing-header-height,72px)); display:grid; grid-template-areas:"art" "caption" "cue";grid-template-rows:minmax(0,1fr) auto calc(44px + var(--cue-inset)); grid-template-columns:minmax(0,1fr); align-items:center; }
 .art { grid-area:art; display:block; width:100%; height:100%; touch-action:pan-y; cursor:auto; }
 .scene {grid-area:art;position:relative;width:100%;height:100%;min-height:0;}
@@ -110,3 +110,25 @@
 @keyframes oldValue {0%,100% {opacity:1;} 60%,99% {opacity:0;}}
 .gridHandoff[data-still-example=true] .oldValue {opacity:0;animation:none;}
 .gridHandoff[data-paused=true] .oldValue {animation-play-state:paused;}
+
+.frictionChoices {flex-wrap:wrap;column-gap:clamp(.6rem,2vw,1.5rem);row-gap:0;}
+.frictionChoices button,.quoteKey button {border:0;border-radius:0;background:transparent;color:#e1efef;padding:.25rem .15rem;text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#819a9e;}
+.frictionChoices button[aria-pressed=true],.quoteKey button[aria-pressed=true] {background:transparent;color:white;box-shadow:none;text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:3px;}
+.quoteKey button[aria-pressed=true] span {background:#ffdec3;color:#18353d;}
+.frictionChoices button:focus-visible {outline:2px solid currentColor;}
+@media(max-width:700px){.frictionChoices {display:grid;grid-template-columns:repeat(2,auto);}}
+.gridHandoff[data-friction=stale] .flyingValue {animation:revisionPulse 5.5s ease infinite;}
+@keyframes revisionPulse {0%,100% {opacity:.4;} 25%,80% {opacity:1;} 35% {transform:translateY(-5px);}}
+.gridHandoff[data-friction=approval] .flyingValue {animation:approvalWait 5.5s ease-in-out infinite;}
+@keyframes approvalWait {0%,12% {opacity:0;transform:translate(var(--flight-x),var(--flight-y));} 20% {opacity:1;transform:translate(var(--flight-x),var(--flight-y));} 45%,62% {transform:translate(0,0);} 80%,100% {opacity:0;transform:translate(var(--flight-x),var(--flight-y));}}
+.gridHandoff[data-friction=schema] .flyingValue {animation:findField 5.5s ease-in-out infinite;}
+@keyframes findField {0%,12% {transform:translate(0,0);} 38%,52% {transform:translate(var(--flight-x),calc(var(--flight-y) - 42px));} 70%,100% {transform:translate(var(--flight-x),var(--flight-y));} 70% {opacity:1;} 77%,100% {opacity:0;}}
+.wrongSlot {animation:wrongField 5.5s linear infinite;}
+@keyframes wrongField {40%,50% {opacity:.45;} }
+.reconciled {animation:resolveField 5.5s steps(1,end) infinite;}
+@keyframes resolveField {0%,70%,100% {opacity:0;} 71%,99% {opacity:1;}}
+.gridHandoff[data-mode=manual][data-paused=true] * {animation-play-state:paused;}
+.gridHandoff[data-mode=manual][data-still-example=true] * {animation:none;}
+
+.exampleControls {pointer-events:auto;}
+@media(max-width:700px){.exampleControls {position:static;}}

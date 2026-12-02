@@ -63,7 +63,7 @@ const narration = [
 const quoteSources = tools.filter(tool => tool.shared === 'Quote')
 const signFace = 'matrix(.866019 -.500011 0 1 0 0)'
 const rotationStep = 45
-const stops = [0, 0.45, 0.65, 0.76, 1]
+const stops = [.36,.58,.72,.88,1]
 const diagramBounds = (el: HTMLElement) => {
   const stage = el.firstElementChild as HTMLElement
   const inset = parseFloat(getComputedStyle(stage).top) || 0
@@ -146,24 +146,29 @@ function DiagramLabels({ labels, scale, before, after, fraction }: {
   })}</g>
 }
 
-type HandoffExample = { field:string; value:string; previous?:string; source:string; target:string; problem:string; result:string }
-const frictions: { name:string; examples:HandoffExample[] }[] = [
-  { name:'Entering data twice', examples:[
-    { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'The project already has an ID in the spreadsheet. Someone still has to type it into the quote.', result:'The quote picks up ST-204 from the project record.' },
-    { field:'Study code', value:'QD-18', source:'Quoting tool', target:'Reporting', problem:'The study code is on the quote. Reporting asks for it again.', result:'The report inherits study code QD-18 from the quote.' },
+type HandoffExample = { field:string; value:string; previous?:string; sourceField?:string; wrongField?:string; source:string; target:string; problem:string; result:string }
+type FrictionKind = 'reentry' | 'stale' | 'approval' | 'schema'
+const frictions: { kind:FrictionKind; name:string; examples:HandoffExample[] }[] = [
+  { kind:'reentry', name:'Entering data twice', examples:[
+    { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'The project already has an ID in the spreadsheet. Someone still has to type it into the quote.', result:'We linked the quote to the project record so it picks up ST-204 automatically.' },
+    { field:'Study code', value:'QD-18', source:'Quoting tool', target:'Reporting', problem:'The study code is on the quote. Reporting asks for it again.', result:'We linked reporting to the quote so it inherits study code QD-18.' },
   ] },
-  { name:'Outdated numbers', examples:[
-    { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote calls for 1,200 participants. Fieldwork still shows 1,000 until someone updates it.', result:'The revised sample size reaches fieldwork as soon as the quote changes.' },
-    { field:'Staff hours', previous:'24', value:'32', source:'Staffing', target:'Excel sheets', problem:'Staffing now calls for 32 hours. The planning sheet still budgets for 24.', result:'The planning sheet picks up the revised 32 hours.' },
+  { kind:'stale', name:'Outdated numbers', examples:[
+    { field:'Sample size', previous:'1,000', value:'1,200', source:'Quoting tool', target:'Field exec', problem:'The quote calls for 1,200 participants. Fieldwork still shows 1,000 until someone updates it.', result:'We connected fieldwork to the quote. Revise the sample to 1,200 and both teams see 1,200.' },
+    { field:'Staff hours', previous:'24', value:'32', source:'Staffing', target:'Excel sheets', problem:'Staffing now calls for 32 hours. The planning sheet still budgets for 24.', result:'We connected planning to staffing so the sheet picks up the revised 32 hours.' },
   ] },
-  { name:'Chasing approvals', examples:[
-    { field:'Quote status', previous:'Pending', value:'Ready', source:'Approvals', target:'Quoting tool', problem:'The quote has been signed off. The quoting tool still says pending until someone passes the decision along.', result:'Sign-off marks the quote ready in the quoting tool.' },
-    { field:'Study launch', previous:'On hold', value:'Open', source:'Approvals', target:'Field exec', problem:'The study has clearance to launch. Fieldwork stays on hold while the team waits for confirmation.', result:'Clearance opens the study for fieldwork automatically.' },
+  { kind:'approval', name:'Chasing approvals', examples:[
+    { field:'Quote status', previous:'Pending', value:'Ready', source:'Approvals', target:'Quoting tool', problem:'The quote has been signed off. The quoting tool still says pending until someone passes the decision along.', result:'We made sign-off mark the quote ready in the quoting tool.' },
+    { field:'Study launch', previous:'On hold', value:'Open', source:'Approvals', target:'Field exec', problem:'The study has clearance to launch. Fieldwork stays on hold while the team waits for confirmation.', result:'We linked clearance to launch so it opens the study for fieldwork automatically.' },
+  ] },
+  { kind:'schema', name:'Mismatched fields', examples:[
+    {field:'Project ID', sourceField:'Study #', wrongField:'Client ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool', problem:'The sheet calls it “Study #”. The quote asks for a client ID and a project ID. Which field takes ST-204?', result:'We mapped Study # to Project ID so ST-204 lands in the right field.'},
+    {field:'Market', sourceField:'Territory', wrongField:'Office', value:'UK', source:'Staffing', target:'Reporting', problem:'Staffing calls it “Territory”. Reporting has fields for both office and market. Someone has to interpret UK.', result:'We mapped Territory to Market so reporting receives UK in the right field.'},
   ] },
 ]
 
-function GridHandoff({example, from, to, scale, paused, still, transfer}: {
-  example: HandoffExample; from: Point; to: Point; scale: number
+function GridHandoff({kind, example, from, to, scale, paused, still, transfer}: {
+  kind: FrictionKind; example: HandoffExample; from: Point; to: Point; scale: number
   transfer?: number; paused: boolean; still: boolean
 }) {
   // Draw in screen pixels at both nodes. The flight vector uses that same unit.
@@ -181,20 +186,25 @@ function GridHandoff({example, from, to, scale, paused, still, transfer}: {
   const landing = connected ? fieldLeft+6-(tagLeft+5) : side>0 ? fieldLeft : fieldLeft+90
   const flightX = dx+.866019*landing, flightY = dy+32-.500011*landing
   const flightTransform = `translate(${flightX*flight} ${flightY*flight})`
-  return <g data-grid-handoff={example.field} data-mode={connected ? 'connected' : 'manual'} data-paused={paused} data-still-example={still}
+  return <g data-friction={kind} data-grid-handoff={example.field} data-mode={connected ? 'connected' : 'manual'} data-paused={paused} data-still-example={still}
     className={styles.gridHandoff}>
-    <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke={ink} strokeDasharray={connected ? undefined : "3 4"} vectorEffect="non-scaling-stroke"/>
+    <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke={ink} pathLength={1} strokeDasharray={connected ? 1 : ".025 .035"} strokeDashoffset={connected ? 1-phase(flight,0,.55) : undefined} vectorEffect="non-scaling-stroke"/>
     <g data-handoff-source="" transform={`translate(${from.x} ${from.y}) scale(${1/scale})`}>
       <circle r="3.5" fill={ink} stroke="#24434d" strokeWidth="1"/>
+      {example.sourceField && <g transform={signFace}><text x="0" y="21" textAnchor="middle" style={{fill:ink}}>{example.sourceField}</text></g>}
     </g>
     <g data-handoff-target="" transform={`translate(${to.x} ${to.y}) scale(${1/scale})`}>
       <circle r="3.5" fill={ink} stroke="#24434d" strokeWidth="1"/>
       <g transform={`${signFace} translate(0 32)`}><g className={connected ? undefined : styles.formArrival}>
+        {example.wrongField && !connected && <g className={styles.wrongSlot}>
+          <rect x={left} y="-54" width="102" height="22" rx="2" fill={surface}/>
+          <text x={left+8} y="-39">{example.wrongField}</text>
+        </g>}
         <rect x={left} y="-29" width="102" height="46" rx="2" fill={surface}/>
         <text x={left+8} y="-16">{example.field}</text>
-        <rect className={connected ? undefined : styles.fieldImpact} x={fieldLeft} y="-9" width="90" height="20" rx="1" fill="#fffaf6" stroke={connected ? "#267062" : "#b57970"}/>
+        <rect className={!connected && kind==='reentry' ? styles.fieldImpact : undefined} x={fieldLeft} y="-9" width="90" height="20" rx="1" fill="#fffaf6" stroke={connected ? "#267062" : "#b57970"}/>
         {example.previous && (!connected || flight < 1) && <text x={fieldLeft+6} y="4" className={connected ? styles.value : styles.oldValue}>{example.previous}</text>}
-        <text x={fieldLeft+6} y="4" className={styles.value}>{connected ? (flight === 1 ? example.value : null) : Array.from(example.value,(c,i)=>
+        <text x={fieldLeft+6} y="4" className={styles.value}>{connected ? (flight === 1 ? example.value : null) : kind !== 'reentry' ? <tspan className={styles.reconciled}>{example.value}</tspan> : Array.from(example.value,(c,i)=>
           <tspan key={i} className={styles.typed} style={{animationDelay:`${i*.16}s`}}>{c}</tspan>)}</text>
       </g></g>
     </g>
@@ -293,7 +303,13 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       clearTimeout(timer)
     }
   }, [low])
-  const p = low ? 1 : progress
+  // Allocate actual scroll distance to the close-up, transfer and finished field.
+  // The existing upper-layer choreography resumes after the handoff.
+  const beats = [[0,0],[.25,.36],[.45,.51],[.52,.56],[.65,.635],[.76,.65],[.82,.70],[1,1]]
+  const end = beats.findIndex(([at]) => progress <= at)
+  const [t0,p0] = beats[Math.max(0,end-1)]
+  const [t1,p1] = beats[Math.max(0,end)]
+  const p = low ? 1 : t1 === t0 ? p0 : mix(p0,p1,(progress-t0)/(t1-t0))
   // Fade through a clear frame so adjacent lines never overprint one another.
   const captionStrength = narration.map(({start},i) => {
     const next = narration[i+1]?.start ?? 2
@@ -301,12 +317,13 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   })
   const problem = phase(p,.36,.40) * (1-phase(p,.51,.56))
   const connected = low ? staticHandoff && staticConnected : p >= .56 && p < .70
-  const handoffVisible = low ? staticHandoff : problem > .12 || connected
+  const handoffVisible = low ? staticHandoff : p >= .37 && p < .70
+  const choicesOpacity = low ? 1 : 1-phase(p,.51,.55)
   const transfer = connected ? (low ? 1 : phase(p,.573,.635)) : undefined
 
-  const connectedCaption = phase(p,.55,.568) * (1-phase(p,.669,.70))
+  const connectedCaption = phase(p,.55,.564) * (1-phase(p,.669,.70))
   const problemColor = (base: string) => `color-mix(in srgb, ${base}, #ff9389 ${problem * 100}%)`
-  const focus = phase(p,.09,.37) * (1 - phase(p,.55,.67))
+  const focus = phase(p,.09,.37) * (1 - phase(p,.65,.70))
   const canRotate = p >= .67 && focus === 0
   const strokeScale = Math.min(viewport.width / mix(fullWidth,960,focus), viewport.height / mix(900,570,focus))
   const gridNames = phase(p,.31,.40) * (1 - phase(p,.55,.62))
@@ -348,10 +365,10 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     const { start, distance } = diagramBounds(figure.current)
     window.scrollTo({ top: start + distance * t, behavior: 'smooth' })
   }
-  const advance = () => goTo(stops.find(t => t > p + 0.02) ?? 1)
+  const advance = () => goTo(stops.find(t => t > progress + 0.02) ?? 1)
   const trace = (name: string) => {
     select(name)
-    if (name && p < 0.8) goTo(0.85)
+    if (name && p < 0.8) goTo(.92)
   }
   // Place the display captions outside the leftmost extent of each rotating plane.
   function labelsAt(degrees: number): DiagramLabel[] {
@@ -461,26 +478,17 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           role="button" tabIndex={0} aria-label={tool.name} aria-pressed={selected===tool.name}
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
-        {handoffVisible && <GridHandoff key={example.field} example={example} scale={strokeScale}
+        {handoffVisible && <GridHandoff key={friction.kind+example.field} kind={friction.kind} example={example} scale={strokeScale}
           from={bottom.point(tools.find(tool=>tool.name===example.source)!)}
           to={bottom.point(tools.find(tool=>tool.name===example.target)!)}
           transfer={transfer} paused={handoffPaused} still={low}/>}
       </svg>
-      {handoffVisible && <div className={styles.exampleControls}>
-        <button type="button" onClick={()=>setExampleIndex((exampleIndex+1)%friction.examples.length)}>Next example</button>
-        {!low && !connected && <button type="button" aria-label={handoffPaused?'Resume animation':'Pause animation'}
-          onClick={()=>setHandoffPaused(!handoffPaused)}>
-          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
-            {handoffPaused ? <path d="M5 3 17 10 5 17Z"/> : <path d="M4 3h4v14H4zM12 3h4v14h-4z"/>}
-          </svg>
-        </button>}
-      </div>}
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
       } as React.CSSProperties}>{narration[0].text}</p>}
       </div>
       <div className={styles.narration} data-flow-narration="">
-        {handoffVisible && <div className={styles.handoffTools}>
+        {handoffVisible && <div className={styles.handoffTools} style={{opacity:choicesOpacity}} inert={!choicesOpacity} aria-hidden={!choicesOpacity}>
           <div className={styles.frictionChoices} role="group" aria-label="Handoff problems">
             {frictions.map((item,i)=><button type="button" key={item.name} aria-pressed={handoffIndex===i}
               onClick={()=>{setHandoffIndex(i);setExampleIndex(0)}}>{item.name}</button>)}
@@ -503,6 +511,16 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         })}
       </div>
       <div className={styles.controls}>
+      {handoffVisible && <div className={styles.exampleControls} style={{opacity:choicesOpacity}} inert={!choicesOpacity} aria-hidden={!choicesOpacity}>
+        <button type="button" onClick={()=>setExampleIndex((exampleIndex+1)%friction.examples.length)}>Next example</button>
+        {!low && !connected && <button type="button" aria-label={handoffPaused?'Resume animation':'Pause animation'}
+          onClick={()=>setHandoffPaused(!handoffPaused)}>
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="currentColor" aria-hidden="true">
+            {handoffPaused ? <path d="M5 3 17 10 5 17Z"/> : <path d="M4 3h4v14H4zM12 3h4v14h-4z"/>}
+          </svg>
+        </button>}
+      </div>}
+
       {canRotate && ([-1, 1] as const).map(direction => (
         <button key={direction} type="button" className={styles.rotate}
           data-side={direction < 0 ? 'left' : 'right'}
