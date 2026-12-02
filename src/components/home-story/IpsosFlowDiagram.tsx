@@ -66,6 +66,15 @@ const rotationStep = 45
 const problemStart = .22
 const problemStep = .085
 const stops = [problemStart + .02,.64,.74,.88,1]
+function storyProgress(progress: number) {
+  // Allocate actual scroll distance to the close-up, transfer and finished field.
+  // The existing upper-layer choreography resumes after the handoff.
+  const beats = [[0,0],[problemStart,.37],[problemStart+4*problemStep,.51],[.60,.56],[.69,.635],[.76,.65],[.82,.70],[1,1]]
+  const end = beats.findIndex(([at]) => progress <= at)
+  const [t0,p0] = beats[Math.max(0,end-1)]
+  const [t1,p1] = beats[Math.max(0,end)]
+  return t1 === t0 ? p0 : mix(p0,p1,(progress-t0)/(t1-t0))
+}
 const diagramBounds = (el: HTMLElement) => {
   const stage = el.firstElementChild as HTMLElement
   const inset = parseFloat(getComputedStyle(stage).top) || 0
@@ -227,7 +236,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const [pinned, pin] = useState<number | null>(null)
   const [inspected, inspect] = useState<number | null>(null)
   const [paused, pause] = useState(false)
-  const hasScrolledDiagram = useRef(false)
+  const pastOpening = useRef(false)
   const [staticHandoff, setStaticHandoff] = useState(false)
   const [staticConnected, setStaticConnected] = useState(false)
   const figure = useRef<HTMLElement>(null)
@@ -290,8 +299,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       setProgress(t)
       setIdle(false)
       window.clearTimeout(timer)
-      if (t > 0) hasScrolledDiagram.current = true
-      if (!hasScrolledDiagram.current && el!.getBoundingClientRect().top < innerHeight * 0.65)
+      if (storyProgress(t) >= narration[1].start) pastOpening.current = true
+      if (!pastOpening.current && el!.getBoundingClientRect().top < innerHeight * 0.65)
         timer = window.setTimeout(() => setIdle(true), 1800)
     }
     const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
@@ -308,13 +317,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       clearTimeout(timer)
     }
   }, [low])
-  // Allocate actual scroll distance to the close-up, transfer and finished field.
-  // The existing upper-layer choreography resumes after the handoff.
-  const beats = [[0,0],[problemStart,.37],[problemStart+4*problemStep,.51],[.60,.56],[.69,.635],[.76,.65],[.82,.70],[1,1]]
-  const end = beats.findIndex(([at]) => progress <= at)
-  const [t0,p0] = beats[Math.max(0,end-1)]
-  const [t1,p1] = beats[Math.max(0,end)]
-  const p = low ? 1 : t1 === t0 ? p0 : mix(p0,p1,(progress-t0)/(t1-t0))
+  const p = low ? 1 : storyProgress(progress)
   const handoffIndex = inspected ?? pinned
   const friction = frictions[handoffIndex ?? 0]
   const example = friction.example
@@ -548,7 +551,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         </button>
       ))}
       </div>
-      <div className={styles.cue}>{!low && idle && p<.99 && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
+      <div className={styles.cue}>{!low && idle && !pastOpening.current && p < narration[1].start && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
       <span className="sr-only" aria-live="polite">{selected && `${selected} → ${tools.find(tool=>tool.name===selected)?.shared} → Ipsos Flow`}</span>
     </div>
       {low && <button type="button" className={styles.stillHandoff} aria-pressed={staticHandoff} onClick={()=>setStaticHandoff(!staticHandoff)}>Explore a manual handoff</button>}
