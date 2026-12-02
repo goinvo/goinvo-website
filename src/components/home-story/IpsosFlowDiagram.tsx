@@ -123,7 +123,7 @@ function DiagramLabels({ labels, scale, before, after, fraction }: {
   return <g pointerEvents="none">{labels.map(({ name, anchor, opacity, kind, lines, displaySize }) => {
     const size = displaySize ?? 13 / scale
     if (kind === 'layer') return <text key={name} data-flow-label="layer" x={anchor.x} y={anchor.y} textAnchor="end"
-      aria-label={name} opacity={opacity} fill="#dbefee" fontFamily="system-ui, sans-serif" fontSize={size} fontWeight={850} letterSpacing="-.055em">
+      aria-label={name} opacity={opacity} fill="#dbefee" fontFamily="var(--font-serif)" fontSize={size} fontWeight={700} letterSpacing="-.025em">
       {(lines ?? [name]).map((line,i)=><tspan key={line} x={anchor.x} dy={i ? size*.91 : 0}>{line}</tspan>)}
     </text>
     const faceWidth = name.length * size * .61 + size
