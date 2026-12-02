@@ -25,7 +25,7 @@ import { detailInsight, prototypeScenes, sceneView } from './prototypeContent'
 import { ContactFormEmbed } from '@/components/forms/ContactFormEmbed'
 import { projectNoteHref } from '@/lib/contactPrefill'
 import { HomeSearch } from './HomeSearch'
-import { Disappear, Imagine, Lead, PullQuote, outcomesQuotes } from './OutcomesSections'
+import { Disappear, Imagine, Lead, Testimonials } from './OutcomesSections'
 import { ease } from '@/lib/motion'
 
 const ink = 'var(--color-black)'
@@ -659,11 +659,10 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
           ? <div id="human-main" data-structure="outcomes">
             <Lead />
             <Work title={'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
-            <PullQuote quote={outcomesQuotes.moon} tone="grey" />
             <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
-            <PullQuote quote={outcomesQuotes.gershfang} tone="grey" />
             <Disappear low={low} />
             <Imagine />
+            <Testimonials />
           </div>
           : <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>}
         <Contact selected={selected} asked={asked} outcomes={outcomes} />

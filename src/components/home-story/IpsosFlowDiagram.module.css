@@ -16,7 +16,8 @@
 .track[data-still=true] .narration p {grid-area:auto;opacity:1;}
 .art[data-rotatable=true] {cursor:grab;}
 .art[data-rotatable=true]:active { cursor:grabbing; }
-.rotate { position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:clamp(46px,5vw,72px); height:52px; color:#a9edef; cursor:pointer; }
+.controls {grid-area:art;position:relative;width:100%;height:100%;pointer-events:none;}
+.rotate { pointer-events:auto;position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:clamp(46px,5vw,72px); height:52px; color:#a9edef; cursor:pointer; }
 .rotate[data-side=left] {left:0;}
 .rotate[data-side=right] {right:0;}
 .rotate[data-side=left] svg {transform:scale(-1,-1);}
@@ -32,12 +33,20 @@
 
 @media(max-width:700px) {
  .track {margin-inline:-1rem;}
- .stage {align-content:center;grid-template-rows:minmax(0,min(84vw,55svh)) auto 46px;}
- .track[data-still=true] .stage {grid-template-rows:auto auto;}
+ .stage {align-content:center;grid-template-areas:"art" "caption" "controls" "cue";grid-template-rows:minmax(0,min(90vw,51svh)) auto 48px 44px;}
+ .controls {grid-area:controls;display:flex;align-items:center;justify-content:center;gap:1rem;}
+ .controls .rotate {position:static;transform:none;height:44px;width:52px;}
+ .controls .rotate svg {width:38px;}
+ .controls .rotate path {stroke-width:1.5px;}
+ .track[data-still=true] .stage {grid-template-rows:auto auto 48px 0;}
  .track[data-still=true] .scene {height:min(84vw,55svh);}
  .narration {padding-inline:1rem;}
- .rotate[data-side=left] {left:-1rem;}
- .rotate[data-side=right] {right:-1rem;}
+
  .cue {right:0;bottom:1rem;}
  .cue button {background:#24434d;padding:0 .4rem;}
 }
+
+.quoteKey {grid-area:1/1;margin:0 0 .75rem;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .85rem;list-style:none;}
+.quoteKey li {display:flex;align-items:center;gap:.3rem;color:#ffdec3;font:500 .8125rem/1.3 var(--font-sans,sans-serif);}
+.quoteKey span {display:grid;place-items:center;width:1.05rem;height:1.05rem;border-radius:50%;background:#ffdec3;color:#18353d;font:650 .6875rem/1 system-ui,sans-serif;}
+.narration .quoteKey ~ p {grid-area:2/1;}

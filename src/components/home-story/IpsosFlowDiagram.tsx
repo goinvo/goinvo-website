@@ -60,6 +60,7 @@ const narration = [
   { start: .67, text: 'We gave five kinds of work a shared structure. Reporting and shared drives both fed into quotes, so we brought that information together.' },
   { start: .87, text: 'In Ipsos Flow, a project carries its data from quote to delivery. Teams can pick up the work where their colleagues left off.' },
 ]
+const quoteSources = tools.filter(tool => tool.shared === 'Quote')
 const rotationStep = 45
 const stops = [0, 0.45, 0.76, 1]
 const diagramBounds = (el: HTMLElement) => {
@@ -147,14 +148,14 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const [progress, setProgress] = useState(0)
   const [idle, setIdle] = useState(false)
   const artwork = useRef<SVGSVGElement>(null)
-  const [viewport, setViewport] = useState({width:815,height:585})
+  const [viewport, setViewport] = useState({width:815,height:585,mobile:false})
   const scale = Math.min(viewport.width / 1254, viewport.height / 900)
   useEffect(() => {
     const svg = artwork.current
     if (!svg) return
     const measure = () => {
       const { width, height } = svg.getBoundingClientRect()
-      if (width && height) setViewport({width,height})
+      if (width && height) setViewport({width,height,mobile:window.matchMedia('(max-width:700px)').matches})
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -237,6 +238,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const top = projection(angle, heights.platform)
   const target = { x: centerX, y: heights.platform }
   const active = tools.find(tool => tool.name === (highlight || selected))
+  const compact = viewport.mobile
   const quoteStrength = active || low ? 0 : captionStrength[2]
   // Carry the Quote sources from the close-up into the narrated trace.
   const quoteNames = active || low ? 0 : phase(p,.50,.58) * (1-phase(p,narration[3].start-.055,narration[3].start))
@@ -294,15 +296,19 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       }
       return {x:298+width, y:preferredY}
     }
-    const sharedCaption = scale < .32 ? '5 objects' : '5 shared objects'
-    const labels: DiagramLabel[] = [
-      { name: '15 tools', anchor: captionGap(540,8), opacity: phase(p,.64,.71), kind:'layer' },
-      { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(tiers,.38,.60), kind:'layer' },
+    const labels: DiagramLabel[] = []
+    if (!compact) {
+      labels.push(
+        { name: '15 tools', anchor: captionGap(540,8), opacity: phase(p,.64,.71), kind:'layer' },
+        { name: '5 shared objects', anchor: captionGap(315,16), opacity: phase(tiers,.38,.60), kind:'layer' },
+      )
+    }
+    labels.push(
       { name: '1 platform', anchor: captionGap(140,10), opacity: phase(tiers,.68,.86), kind:'layer' },
       ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:projection(degrees,heights.objects).point(obj), kind:'object',
         opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : obj.name === 'Quote' ? 1 : 1 - quoteStrength * .7) })).sort((a,b) => Number(b.name === 'Survey') - Number(a.name === 'Survey')),
-    ]
-    if (quoteNames > 0) {
+    )
+    if (quoteNames > 0 && !compact) {
       const plane = projection(degrees,heights.tools)
       for (const tool of tools) {
         if (tool.shared === 'Quote') labels.push({name:tool.name, anchor:plane.point(tool), kind:'tool', opacity:quoteNames})
@@ -377,6 +383,15 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           })}
         </g>}
         <DiagramLabels labels={labels} scale={scale} before={before} after={after} fraction={fraction}/>
+        {compact && quoteNames > 0 && <g opacity={quoteNames} pointerEvents="none" aria-hidden="true">
+          {quoteSources.map((tool,i) => {
+            const dot = bottom.point(tool)
+            return <g key={tool.name} transform={`translate(${dot.x} ${dot.y}) scale(${1/strokeScale})`}>
+              <circle r="7" fill="#ffdec3" stroke="#24434d" strokeWidth="1"/>
+              <text textAnchor="middle" y="3.5" fontFamily="system-ui,sans-serif" fontWeight="650" fontSize="10" fill="#18353d">{i+1}</text>
+            </g>
+          })}
+        </g>}
         {p>.40 && tools.map(tool=>{const pos=bottom.point(tool);return <circle key={tool.name} cx={pos.x} cy={pos.y} r="17" fill="transparent"
           role="button" tabIndex={0} aria-label={tool.name} aria-pressed={selected===tool.name}
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
@@ -385,6 +400,17 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
       } as React.CSSProperties}>{narration[0].text}</p>}
+      </div>
+      <div className={styles.narration} data-flow-narration="">
+        {compact && !low && <ol className={styles.quoteKey} style={{opacity:quoteNames}} aria-hidden={quoteNames === 0}>
+          {quoteSources.map((tool,i) => <li key={tool.name}><span aria-hidden="true">{i+1}</span>{tool.name}</li>)}
+        </ol>}
+        {narration.map(({ start, text }, index) => {
+          if (!low && index === 0) return null
+          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]}}>{text}</p>
+        })}
+      </div>
+      <div className={styles.controls}>
       {canRotate && ([-1, 1] as const).map(direction => (
         <button key={direction} type="button" className={styles.rotate}
           data-side={direction < 0 ? 'left' : 'right'}
@@ -396,12 +422,6 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           </svg>
         </button>
       ))}
-      </div>
-      <div className={styles.narration} data-flow-narration="">
-        {narration.map(({ start, text }, index) => {
-          if (!low && index === 0) return null
-          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]}}>{text}</p>
-        })}
       </div>
       <div className={styles.cue}>{!low && idle && p<.99 && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
       <span className="sr-only" aria-live="polite">{selected && `${selected} → ${tools.find(tool=>tool.name===selected)?.shared} → Ipsos Flow`}</span>

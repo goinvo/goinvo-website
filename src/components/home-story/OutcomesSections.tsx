@@ -29,7 +29,7 @@ const collage = [
   { href: '/work/ipsos-facto', image: `${imageBase}/facto-ask.jpg`, alt: 'Ipsos Facto on a phone: an answer with numbered citations and a box to ask a follow-up', fit: 'object-center', label: 'Ipsos Facto', note: 'Adopted by over 90% of analysts' },
 ]
 
-export const outcomesQuotes = {
+const outcomesQuotes = {
   moon: { quote: 'We needed to make sure we could do this. Invo proved we could. We needed to make sure we could sell this. Invo gave us the tools to do that, too.', name: 'George Moon', role: 'VP of Product, CodeRyte Inc.', source: 'https://www.goinvo.com/enterprise/' },
   gershfang: { quote: 'Invo beautifully helped shape our next generation clinician and patient experience.', name: 'Igor Gershfang', role: 'Emerging Tech Director, Walgreens', source: 'https://www.goinvo.com/work/' },
   topol: { quote: 'The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space. Not only are their ideas, designs, and graphics remarkable, but I haven’t yet figured out how they know so much about medicine and its future.', name: 'Eric Topol, MD', role: 'Scripps Research Translational Institute', source: 'https://www.goinvo.com/open-source-health-design/' },
@@ -60,13 +60,17 @@ export function Lead() {
   </Section>
 }
 
-/** A client's words, large, with who said it and where it is published. */
-export function PullQuote({ quote, tone = 'white', id }: { quote: typeof outcomesQuotes[keyof typeof outcomesQuotes]; tone?: 'white' | 'grey' | 'dark'; id?: string }) {
-  return <Section tone={tone} id={id} data-pull-quote aria-label={`${quote.name} on working with GoInvo`} spacing="none" className="py-20 md:py-28">
-    <figure className="m-0 max-w-[46ch]">
-      <blockquote cite={quote.source} className="m-0"><p className={cn('m-0', type.quote)}>“{quote.quote}”</p></blockquote>
-      <figcaption className={cn('mt-6', type.label)}>{quote.name}<br /><span className="text-gray">{quote.role}</span></figcaption>
-    </figure>
+export function Testimonials() {
+  return <Section id="testimonials" tone="grey" spacing="none" aria-labelledby="testimonials-title" className="py-14 md:py-20">
+    <h2 id="testimonials-title" className={cn('m-0', type.title)}>What people say about our work</h2>
+    <div className="mt-8 grid gap-8 lg:grid-cols-3 lg:gap-10">
+      {Object.values(outcomesQuotes).map(({quote, source, name, role}) => (
+        <figure key={name} className="m-0 border-t border-black/20 pt-5">
+          <blockquote cite={source} className="m-0"><p className={cn('m-0 max-w-[42ch]',type.quote)}>“{quote}”</p></blockquote>
+          <figcaption className={cn('mt-4',type.label)}>{name}<br/><span className="text-gray">{role}</span></figcaption>
+        </figure>
+      ))}
+    </div>
   </Section>
 }
 
@@ -74,7 +78,7 @@ const fewer = ['Fewer steps.', 'Fewer tools.', 'Less cognitive overhead.', 'More
 
 /** Section 4. The published Ipsos consolidation: 15 tools became one. */
 export function Disappear({ low }: { low: boolean }) {
-  return <Section tone="dark" spacing="none" className="pt-24 md:pt-32" id="disappear" aria-labelledby="disappear-title">
+  return <Section tone="dark" spacing="none" className="-mx-7 pt-24 md:mx-0 md:pt-32" id="disappear" aria-labelledby="disappear-title">
     <div className="grid items-start gap-12 md:grid-cols-2 md:gap-16">
       <div>
         <SectionHeading id="disappear-title" text="Make software disappear." className="max-w-[12ch]" />
@@ -92,7 +96,7 @@ export function Disappear({ low }: { low: boolean }) {
   </Section>
 }
 
-/** Section 5. The open, forward-looking work, ending on Eric Topol and the way to reach us. */
+/** Section 5. The open, forward-looking work. */
 export function Imagine() {
   return <Section id="imagine" aria-labelledby="imagine-title">
     <SectionHeading id="imagine-title" text="Imagine how good it could be." className="max-w-[14ch]" />
@@ -104,10 +108,5 @@ export function Imagine() {
         <span className={cn('mt-2 block text-gray', type.body)}>{item.cite}</span>
       </a>
     </li>)}</ul>
-    <figure className="m-0 mt-20 max-w-[50ch] border-t border-black/15 pt-12 md:mt-28">
-      <blockquote cite={outcomesQuotes.topol.source} className="m-0"><p className={cn('m-0', type.quote)}>“{outcomesQuotes.topol.quote}”</p></blockquote>
-      <figcaption className={cn('mt-6', type.label)}>{outcomesQuotes.topol.name}<br /><span className="text-gray">{outcomesQuotes.topol.role}</span></figcaption>
-    </figure>
-    <p className="mb-0 mt-10"><TextLink href="#contact">Let’s talk</TextLink></p>
   </Section>
 }
