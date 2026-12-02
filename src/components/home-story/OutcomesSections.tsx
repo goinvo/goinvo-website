@@ -29,11 +29,6 @@ const collage = [
   { href: '/work/ipsos-facto', image: `${imageBase}/facto-ask.jpg`, alt: 'Ipsos Facto on a phone: an answer with numbered citations and a box to ask a follow-up', fit: 'object-center', label: 'Ipsos Facto', note: 'Adopted by over 90% of analysts' },
 ]
 
-const flowAlt = {
-  wide: 'The Ipsos Flow workspace: one navigation from program to delivery, the project tree beside it, and a quote with its scripting setup and field markets on the same screen.',
-  tall: 'The Ipsos Flow workspace: one navigation from program to delivery, with the project tree and a question’s settings beside it.',
-}
-
 export const outcomesQuotes = {
   moon: { quote: 'We needed to make sure we could do this. Invo proved we could. We needed to make sure we could sell this. Invo gave us the tools to do that, too.', name: 'George Moon', role: 'VP of Product, CodeRyte Inc.', source: 'https://www.goinvo.com/enterprise/' },
   gershfang: { quote: 'Invo beautifully helped shape our next generation clinician and patient experience.', name: 'Igor Gershfang', role: 'Emerging Tech Director, Walgreens', source: 'https://www.goinvo.com/work/' },
@@ -90,17 +85,10 @@ export function Disappear({ low }: { low: boolean }) {
         <h3 className={cn('mb-0 mt-8 max-w-[22ch]', type.title)}>Ipsos ran its research across 15 disconnected tools. Now it is one platform.</h3>
         <p className={cn('mb-4 mt-5 max-w-[44ch]', type.body)}>We designed a single research operations platform for Ipsos’s global workflow, so teams work from one source of truth and stop moving data between tools by hand.</p>
         <TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink>
-        <details className="mt-4">
-      <summary className="w-fit cursor-pointer py-2 underline">View the finished workspace</summary>
-    <div className="mt-4">
-      <span className="relative hidden aspect-[1900/968] overflow-hidden ring-1 ring-white/15 md:block"><Image src={`${imageBase}/ipsos-flow-workspace.jpg`} alt={flowAlt.wide} fill sizes="(min-width:1680px) 1560px, 92vw" className="object-cover" /></span>
-      <span className="relative block aspect-[580/908] overflow-hidden ring-1 ring-white/15 md:hidden"><Image src={`${imageBase}/ipsos-flow-workspace-tall.jpg`} alt={flowAlt.tall} fill sizes="92vw" className="object-cover" /></span>
-    </div>
-    </details>
       </div>
     </div>
 
-    <div data-flow-visual className="mt-14 md:mt-20"><IpsosFlowDiagram low={low} /></div>
+    <div data-flow-visual className="mt-14 pb-16 md:mt-20 md:pb-24"><IpsosFlowDiagram low={low} /></div>
   </Section>
 }
 

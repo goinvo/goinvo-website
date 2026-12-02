@@ -41,24 +41,25 @@ function scatterTiles(count: number) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
     return seed / 4294967296
   }
-  const poses: { x: number; y: number; spin: number }[] = []
+  const poses: { x: number; y: number; spin: number; pitch: number; roll: number }[] = []
   for (let i = 0; i < count; i++) {
     let candidate = { x: 0, y: 0 }
     for (let attempt = 0; attempt < 80; attempt++) {
       candidate = { x: 510 + random() * 830, y: 134 + random() * 650 }
       if (poses.every(p => Math.hypot(candidate.x - p.x, candidate.y - p.y) > 84)) break
     }
-    poses.push({ ...candidate, spin: random() * 140 - 70 })
+    poses.push({ ...candidate, spin: random() * 140 - 70, pitch: 24 + random() * 51, roll: random() * 160 - 80 })
   }
   return poses
 }
 const scattered = scatterTiles(tools.length)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
-const stops = [0, 0.32, 0.72, 1]
+const stops = [0, 0.45, 0.76, 1]
 const diagramBounds = (el: HTMLElement) => {
   const viewport = window.innerHeight
   const start = el.getBoundingClientRect().top + window.scrollY - viewport * 0.44
-  return { start, distance: el.offsetHeight - viewport * 0.25 }
+  // Finish with 16% of a viewport left to scroll before the next section enters.
+  return { start, distance: Math.max(1, el.offsetHeight - viewport * 0.72) }
 }
 function filament(d: string, amount: number, color: string, width: number) {
   return <path d={d} pathLength="1" strokeDasharray="1" strokeDashoffset={1 - amount}
@@ -175,6 +176,11 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     }
   }, [low])
   const p = low ? 1 : progress
+  const focus = phase(p,.09,.37) * (1 - phase(p,.50,.67))
+  const gridNames = phase(p,.31,.40) * (1 - phase(p,.50,.58))
+  const viewBox = [mix(290,615,focus), mix(40,435,focus), mix(1127,620,focus), mix(905,428,focus)].join(" ")
+  // Play the upper-tier sequence only after the close-up has pulled back.
+  const tiers = .38 + Math.max(0, (p - .67) / .33) * .62
   const bottom = projection(angle, heights.tools)
   const middle = projection(angle, heights.objects)
   const top = projection(angle, heights.platform)
@@ -224,67 +230,78 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   }
   const sharedCaption = scale < .32 ? '5 objects' : '5 shared objects'
   const labels: DiagramLabel[] = [
-    { name: '15 tools', anchor: captionGap(540,8), opacity: phase(p,.16,.37), kind:'layer' },
-    { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(p,.38,.60), kind:'layer' },
-    { name: '1 platform', anchor: captionGap(140,10), opacity: phase(p,.68,.86), kind:'layer' },
+    { name: '15 tools', anchor: captionGap(540,8), opacity: phase(p,.64,.71), kind:'layer' },
+    { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(tiers,.38,.60), kind:'layer' },
+    { name: '1 platform', anchor: captionGap(140,10), opacity: phase(tiers,.68,.86), kind:'layer' },
     ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:middle.point(obj), kind:'object',
-      opacity:phase(p,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })),
+      opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })),
   ]
-  if (active) labels.push({name:active.name,anchor:bottom.point(active),kind:'tool',opacity:phase(p,.22,.38)})
+  if (active) labels.push({name:active.name,anchor:bottom.point(active),kind:'tool',opacity:phase(p,.65,.72)})
   return <figure ref={figure} className={styles.track} data-still={low} aria-label="How 15 research tools became Ipsos Flow">
     <div className={styles.stage}>
-      <aside className={styles.tools} aria-label="Original tools">
-        <label htmlFor="flow-tool" className={styles.heading}>Trace a tool</label>
-        <select id="flow-tool" value={selected} onChange={e=>trace(e.target.value)} className={styles.picker}>
-          <option value="">All 15 tools</option>{tools.map(tool=><option key={tool.name}>{tool.name}</option>)}
-        </select>
-        <div className={styles.toolList}>{tools.map(tool=><button type="button" key={tool.name}
-          aria-pressed={selected===tool.name} onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')}
-          onClick={()=>trace(selected===tool.name?'':tool.name)}>{tool.name}</button>)}</div>
-      </aside>
-      <svg ref={artwork} className={styles.art} viewBox="290 40 1127 905" fill="none" role="img"
+      <svg ref={artwork} className={styles.art} viewBox={viewBox} fill="none" role="group"
         aria-label="Fifteen tool tiles assemble into a grid and connect through five shared objects to one platform."
         onPointerDown={e=>{if(e.button===0){moved.current=false;drag.current={x:e.clientX,angle}}}}
         onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x;if(Math.abs(dx)>5){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);setAngle(drag.current.angle+dx*0.4)}}}
         onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} onPointerLeave={()=>{if(!moved.current)drag.current=null}}>
         <use href={planes+'#tools'} transform={bottom.matrix} opacity={phase(p,.16,.37)} />
         {tools.map((tool,i)=>{
-          const settle=phase(p,.015*(i%5),.25+.015*(i%5))
+          const settle=phase(p,.015*(i%5),.34+.015*(i%5))
           const end=bottom.point(tool)
           const x=mix(scattered[i].x,end.x,settle)
           const y=mix(scattered[i].y,end.y,settle)
           const spin=mix(scattered[i].spin,45+angle,settle)
-          return <g key={tool.name} transform={`translate(${x} ${y}) scale(1 ${mix(1,slope,settle)}) rotate(${spin})`}>
+          const roll = scattered[i].roll * (1 - settle)
+          const pitch = mix(scattered[i].pitch, Math.acos(slope) * 180 / Math.PI, settle)
+          // Orthographic projection of a rigid square tilted around its local X axis.
+          const foreshortening = Math.cos(pitch * Math.PI / 180)
+          return <g key={tool.name} transform={`translate(${x} ${y}) rotate(${roll}) scale(1 ${foreshortening}) rotate(${spin})`}>
             <rect x="-32" y="-32" width="64" height="64" fill={active?.name===tool.name?'#b8ebea':'#9bbbc0'}
               fillOpacity={mix(.26+(i%4)*.12,.22,settle)} stroke="#b1d3d7" strokeWidth="1.8"/>
           </g>
         })}
         <g transform={bottom.matrix}>
-          {filament('M642 616 L925 780.6',phase(p,.25,.42),'#bbf4f0',3)}
-          {[0,1,2,3,4].map(i=><g key={i}>{filament(`M${698.725+i*56.57} ${649.127+i*32.87} l226.28 -131.47`,phase(p,.30+i*.017,.45+i*.017),'#a2d9de',2.5)}</g>)}
+          {filament('M642 616 L925 780.6',phase(p,.34,.48),'#bbf4f0',3)}
+          {[0,1,2,3,4].map(i=><g key={i}>{filament(`M${698.725+i*56.57} ${649.127+i*32.87} l226.28 -131.47`,phase(p,.37+i*.017,.50+i*.017),'#a2d9de',2.5)}</g>)}
         </g>
-        <use href={planes+'#objects'} transform={middle.matrix} opacity={phase(p,.38,.65)}/>
+        <use href={planes+'#objects'} transform={middle.matrix} opacity={phase(tiers,.38,.65)}/>
         {tools.map((tool,i)=>{
           const obj=objects.find(o=>o.name===tool.shared)!
           const a=bottom.point(tool), z=middle.point(obj)
           const start=.40+objects.indexOf(obj)*.04
           return <g key={tool.name} opacity={!active||active.name===tool.name?1:.20}>
-            {filament(connection(a,z),phase(p,start+(i%3)*.01,start+.18),active?'#ffe0b8':'#a5dddd',active?4:2)}
+            {filament(connection(a,z),phase(tiers,start+(i%3)*.01,start+.18),active?'#ffe0b8':'#a5dddd',active?4:2)}
             <circle cx={a.x} cy={a.y} r="4" fill="#d2edee" opacity={phase(p,.27,.42)}/>
           </g>
         })}
-        <use href={planes+'#platform'} transform={top.matrix} opacity={phase(p,.65,.84)}/>
+        <use href={planes+'#platform'} transform={top.matrix} opacity={phase(tiers,.65,.84)}/>
         {objects.map((obj,i)=>{const a=middle.point(obj)
           return <g key={obj.name} opacity={!active||active.shared===obj.name?1:.22}>
-            {filament(connection(a,target),phase(p,.64+i*.018,.86+i*.014),'#ffbb83',2.8)}
-            <circle cx={a.x} cy={a.y} r="5" fill="#a4ecee" opacity={phase(p,.46+i*.04,.57+i*.04)}/>
+            {filament(connection(a,target),phase(tiers,.64+i*.018,.86+i*.014),'#ffbb83',2.8)}
+            <circle cx={a.x} cy={a.y} r="5" fill="#a4ecee" opacity={phase(tiers,.46+i*.04,.57+i*.04)}/>
           </g>
         })}
-        <use href={planes+'#tag'} opacity={phase(p,.82,.97)}/>
+        <use href={planes+'#tag'} opacity={phase(tiers,.82,.97)}/>
+        {gridNames > 0 && <g opacity={gridNames} data-grid-names="" pointerEvents="none" fill="white"
+          stroke="#24434d" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke"
+          fontFamily="system-ui, sans-serif" fontWeight="550" fontSize="19" textAnchor="middle">
+          {tools.map(tool => {
+            const dot = bottom.point(tool)
+            const words = tool.name.split(" ")
+            return <text key={tool.name} x={dot.x} y={dot.y - 9 - (words.length - 1) * 19}>
+              {words.map((word, i) => <tspan key={word} x={dot.x} dy={i ? 19 : 0}>{word}</tspan>)}
+            </text>
+          })}
+        </g>}
         <DiagramLabels labels={labels} scale={scale}/>
-        {p>.32 && tools.map(tool=>{const pos=bottom.point(tool);return <circle key={tool.name} cx={pos.x} cy={pos.y} r="17" fill="transparent"
+        {p>.40 && tools.map(tool=>{const pos=bottom.point(tool);return <circle key={tool.name} cx={pos.x} cy={pos.y} r="17" fill="transparent"
+          role="button" tabIndex={0} aria-label={tool.name} aria-pressed={selected===tool.name}
+          onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
       </svg>
+      <p className={low ? "sr-only" : styles.problem} style={{ opacity: low ? 1 : 1 - phase(p,.08,.34) }}>
+        Ipsos teams moved research data by hand across 15 disconnected tools.
+      </p>
       <div className={styles.rotate}>
         <button type="button" aria-label="Rotate diagram left" onClick={()=>setAngle(a=>a-15)}>↶</button>
         <button type="button" aria-label="Rotate diagram right" onClick={()=>setAngle(a=>a+15)}>↷</button>

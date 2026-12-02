@@ -1,31 +1,21 @@
-.track { position:relative; margin:0; padding-bottom:35svh; }
-.stage { position:relative; display:grid; grid-template-columns:minmax(8rem,1fr) minmax(0,4fr) minmax(4rem,.7fr); grid-template-areas:"tools art rotate"; align-items:center; column-gap:clamp(.5rem,2vw,2rem); padding:1rem 0; }
+.track { position:relative; margin:0; padding-bottom:145svh; }
+.stage { position:relative; display:grid; grid-template-columns:minmax(4rem,1fr) minmax(0,6fr) minmax(4rem,1fr); grid-template-areas:". art rotate"; align-items:center; column-gap:clamp(.5rem,2vw,2rem); padding:1rem 0; }
 .art { grid-area:art; display:block; width:100%; height:min(54svh,650px); touch-action:pan-y; cursor:grab; }
+.problem { grid-area:art; position:relative; justify-self:center; max-width:24ch; margin:0; padding:.6em; pointer-events:none; text-align:center; text-wrap:balance; color:white; font:500 clamp(1.45rem,2.8vw,2.8rem)/1.13 var(--font-serif,serif); background:radial-gradient(ellipse closest-side,#24434df5 70%,transparent 145%); text-shadow:0 1px 3px #24434d; }
 .art:active { cursor:grabbing; }
-.tools {grid-area:tools;}
-.heading {display:block; color:#b0e8e7; font:600 .8rem/1.4 var(--font-sans,sans-serif); letter-spacing:.09em; text-transform:uppercase;}
-.toolList {display:grid; margin-top:.55rem;}
-.toolList button {text-align:left; width:fit-content; padding:.12em 0; font-size:clamp(.81rem,1vw,1rem); color:#dce8e8;}
-.toolList button:hover,.toolList button[aria-pressed=true] {color:white;text-decoration:underline;text-underline-offset:3px;}
 .rotate {grid-area:rotate; display:flex; align-items:center;}
 .rotate button,.cue button {min-height:44px; min-width:44px;color:#e1efef;cursor:pointer;}
 .rotate button {font-size:1.2rem;}
 .rotate button:last-child,.cue button {font-size:.85rem;}
 .cue {position:absolute;right:0;bottom:15%;z-index:1;}
 .cue button {border-bottom:1px solid #95b5ba;}
-.picker {display:none;}
 .track[data-still=true] {padding-bottom:0;}
 .track[data-still=true] .stage {position:relative;top:auto;}
-@media(max-width:900px),(max-height:650px) {
- .toolList {display:none;}
- .picker {display:block;max-width:100%;min-height:44px;background:transparent;border-bottom:1px solid #96afb4;color:white;font-size:1rem;}
- .picker option {background:#24434d;color:white;}
-}
+
 @media(max-width:700px) {
- .stage {grid-template-columns:1fr auto;grid-template-areas:"tools rotate" "art art";gap:.5rem;padding:1rem 0;}
+ .stage {grid-template-columns:1fr;grid-template-areas:"rotate" "art";gap:.5rem;padding:1rem 0;}
  .art {height:min(44svh,95vw);}
- .rotate {align-self:end;}
- .heading {font-size:.72rem;}
+ .rotate {justify-self:end;}
 }
 
 @media(min-width:701px){.rotate{flex-direction:column;justify-self:end;}}
