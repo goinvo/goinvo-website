@@ -81,7 +81,7 @@ export function Disappear({ low }: { low: boolean }) {
   return <Section tone="dark" spacing="none" className="-mx-7 pt-24 md:mx-0 md:pt-32" id="disappear" aria-labelledby="disappear-title">
     <div className="grid items-start gap-12 md:grid-cols-2 md:gap-16">
       <div>
-        <SectionHeading id="disappear-title" text="Make software disappear." className="max-w-[12ch]" />
+        <SectionHeading id="disappear-title" text="Make the friction into fiction." className="max-w-[12ch]" />
         <ul className="m-0 mt-10 list-none p-0">{fewer.map(line => <li key={line} className={cn('border-t border-white/25 py-4', type.lead)}>{line}</li>)}</ul>
       </div>
       <div>
