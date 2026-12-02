@@ -97,9 +97,9 @@ function signOffsets(labels: DiagramLabel[], scale: number) {
     const candidates = []
     // Reserve the outer Survey sign at its dot before placing the inner signs.
     const fixed = kind === 'object' && name === 'Survey'
-    for (const dy of fixed ? [] : [0, 1, -1, 2, -2, 3, -3]) {
-      for (const dx of [0, -.55, .55, -1, 1]) {
-        const x = Math.min(1410 - width, Math.max(440, baseX + dx * width))
+    for (const dy of fixed ? [] : kind === 'tool' ? [0,.5,-.5,1,-1,1.5,-1.5,2,-2] : [0,1,-1,2,-2,3,-3]) {
+      for (const dx of (kind === 'tool' ? [0,-.5,.5,-1,1,-1.5,1.5,-2,2] : [0,-.55,.55,-1,1])) {
+        const x = Math.min(1410 - width, Math.max(kind === 'tool' ? 308 : 440, baseX + dx * width))
         const y = baseY + dy * (height + rise + 4 / scale)
         if (y - height - rise < 42 || y > 937) continue
         const free = occupied.every(r => x + width + 3 / scale < r.left || x > r.right + 3 / scale ||
@@ -238,6 +238,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const target = { x: centerX, y: heights.platform }
   const active = tools.find(tool => tool.name === (highlight || selected))
   const quoteStrength = active || low ? 0 : captionStrength[2]
+  // Carry the Quote sources from the close-up into the narrated trace.
+  const quoteNames = active || low ? 0 : phase(p,.50,.58) * (1-phase(p,narration[3].start-.055,narration[3].start))
   function toolEmphasis(tool: typeof tools[number]) {
     if (active || low) return 0
     if (tool.shared === 'Quote') return quoteStrength
@@ -300,6 +302,12 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:projection(degrees,heights.objects).point(obj), kind:'object',
         opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : obj.name === 'Quote' ? 1 : 1 - quoteStrength * .7) })).sort((a,b) => Number(b.name === 'Survey') - Number(a.name === 'Survey')),
     ]
+    if (quoteNames > 0) {
+      const plane = projection(degrees,heights.tools)
+      for (const tool of tools) {
+        if (tool.shared === 'Quote') labels.push({name:tool.name, anchor:plane.point(tool), kind:'tool', opacity:quoteNames})
+      }
+    }
     if (active) labels.push({name:active.name,anchor:projection(degrees,heights.tools).point(active),kind:'tool',opacity:phase(p,.65,.72)})
     return labels
   }
