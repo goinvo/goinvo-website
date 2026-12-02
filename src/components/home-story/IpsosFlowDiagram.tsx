@@ -150,48 +150,50 @@ const handoffs = [
     detail:'The quote already specifies the sample size. A field coordinator has to enter that number again before setting up the study.' },
 ]
 
-function ManualHandoff({ still = false }: { still?: boolean }) {
-  const [index, setIndex] = useState(0)
-  const [expanded, setExpanded] = useState(false)
-  const [hovered, setHovered] = useState(false)
-  const [paused, setPaused] = useState(false)
-  const example = handoffs[index]
-  const detailed = expanded || hovered
-  return <div className={styles.handoff} data-still-example={still} data-paused={paused}>
-    <div className={styles.handoffHead}>
-      <span>Handoff example</span>
-      {!still && <button type="button" onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button>}
-    </div>
-    <button type="button" className={styles.handoffDrawing} aria-expanded={detailed}
-      aria-label={`Inspect the ${example.field.toLowerCase()} handoff`}
-      onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(true)}} onPointerLeave={()=>setHovered(false)}
-      onClick={()=>setExpanded(!expanded)} onKeyDown={e=>{if(e.key==='Escape'){setExpanded(false);setHovered(false)}}}>
-      <svg key={index} viewBox="0 0 360 110" aria-hidden="true">
-        <g fill="#f5f4ed"><rect x="4" y="12" width="128" height="86" rx="4"/>
-          <g className={styles.formArrival}><rect x="224" y="12" width="132" height="86" rx="4"/></g></g>
-        <text x="14" y="32" className={styles.serviceName}>{example.source}</text>
-        <text x="14" y="55">{example.field}</text><text x="14" y="77" className={styles.value}>{example.value}</text>
-        <path d="M138 69 H218" stroke="#ff9389" strokeDasharray="2 5"/>
-        <g className={styles.formArrival}>
-          <text x="234" y="32" className={styles.serviceName}>{example.target}</text>
-          <text x="234" y="55">{example.field}</text>
-          <g className={styles.fieldImpact}><rect x="234" y="61" width="112" height="24" rx="2" fill="white" stroke="#788e93"/></g>
-          <text x="240" y="78" className={styles.value} opacity="1">{Array.from(example.value,(c,i)=>
-            <tspan key={i} className={styles.typed} style={{animationDelay:`${i*.16}s`}}>{c}</tspan>)}</text>
-        </g>
-        <g className={styles.flyingValue}><rect x="10" y="59" width="64" height="23" rx="2" fill="#ffb1a6"/>
-          <text x="14" y="76" className={styles.value}>{example.value}</text></g>
-      </svg>
-    </button>
-    <div className={styles.handoffFoot}>
-      <div aria-label="Handoff examples" role="group">{handoffs.map((item,i)=><button type="button" key={item.field}
-        aria-pressed={i===index} onClick={()=>setIndex(i)}>{item.field}</button>)}</div>
-    </div>
-    {detailed && <p className={styles.handoffDetail}>{example.detail}</p>}
-  </div>
+function GridHandoff({example, from, to, scale, paused, still, inspect}: {
+  example: typeof handoffs[number]; from: Point; to: Point; scale: number
+  paused: boolean; still: boolean; inspect: (hovered:boolean) => void
+}) {
+  // Draw in screen pixels at both nodes. The flight vector uses that same unit.
+  const dx = (to.x-from.x)*scale, dy = (to.y-from.y)*scale
+  const side = dx >= 0 ? 1 : -1
+  const left = side > 0 ? 0 : -90
+  return <g data-grid-handoff={example.field} data-paused={paused} data-still-example={still}
+    className={styles.gridHandoff} onPointerEnter={e=>{if(e.pointerType==='mouse')inspect(true)}}
+    onPointerLeave={()=>inspect(false)}>
+    <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke="#ffb1a6" strokeDasharray="3 4" vectorEffect="non-scaling-stroke"/>
+    <g data-handoff-source="" transform={`translate(${from.x} ${from.y}) scale(${1/scale})`}>
+      <circle r="3" fill="#ffd1c8"/>
+      <text x={-5*side} y="13" textAnchor={side>0?'end':'start'} className={styles.sourceName}>{example.source}</text>
+    </g>
+    <g data-handoff-target="" transform={`translate(${to.x} ${to.y}) scale(${1/scale})`}>
+      <circle r="3" fill="#ffd1c8"/>
+      <g className={styles.formArrival}>
+        <rect x={left} y="-39" width="90" height="50" rx="3" fill="#f5f4ed"/>
+        <text x={left+5} y="-24" className={styles.targetName}>{example.target}</text>
+        <text x={left+5} y="-11">{example.field}</text>
+        <rect className={styles.fieldImpact} x={left} y="-7" width="90" height="17" rx="2" fill="white" stroke="#b57970"/>
+        <text x={left+5} y="6" className={styles.value}>{Array.from(example.value,(c,i)=>
+          <tspan key={i} className={styles.typed} style={{animationDelay:`${i*.16}s`}}>{c}</tspan>)}</text>
+      </g>
+    </g>
+    <g transform={`translate(${from.x} ${from.y}) scale(${1/scale})`} pointerEvents="none">
+      <g className={styles.flyingValue} style={{'--flight-x':`${dx}px`,'--flight-y':`${dy}px`,
+        '--recoil-x':`${dx*.78}px`,'--recoil-y':`${dy*.78}px`} as React.CSSProperties}>
+        <rect x={side>0?-49:0} y="-9" width="49" height="18" rx="2" fill="#ffb1a6"/>
+        <text x={side>0?-45:4} y="4" className={styles.value}>{example.value}</text>
+      </g>
+    </g>
+  </g>
 }
 
 export function IpsosFlowDiagram({ low }: { low: boolean }) {
+  const [handoffIndex, setHandoffIndex] = useState(0)
+  const [handoffPaused, setHandoffPaused] = useState(false)
+  const [handoffDetails, setHandoffDetails] = useState(false)
+  const [handoffHover, setHandoffHover] = useState(false)
+  const [staticHandoff, setStaticHandoff] = useState(false)
+  const example = handoffs[handoffIndex]
   const figure = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
   const [idle, setIdle] = useState(false)
@@ -275,6 +277,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     return (i === 0 ? 1 : phase(p,start,start+.035)) * (1-phase(p,next-.055,next))
   })
   const problem = phase(p,.36,.40) * (1-phase(p,.51,.56))
+  const handoffVisible = low ? staticHandoff : problem > .12
   const problemColor = (base: string) => `color-mix(in srgb, ${base}, #ff9389 ${problem * 100}%)`
   const focus = phase(p,.09,.37) * (1 - phase(p,.55,.67))
   const canRotate = p >= .4
@@ -434,6 +437,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             const size = 16
             const words = tool.name.split(' ')
             const width = Math.max(...words.map(word => word.length)) * size * .61 + size
+            if (handoffVisible && (tool.name===example.source || tool.name===example.target)) return null
             return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${dot.x} ${dot.y - 4}) matrix(.866019 -.500011 0 1 0 0)`}>
               <rect x={-width / 2} y={-size * (words.length + .35)} width={width} height={size * (words.length + .35)} fill={problemColor("#a9edef")}/>
               <text textAnchor="middle" fill="#18353d" fontFamily="ui-monospace, monospace" fontWeight={500} fontSize={size}>
@@ -452,17 +456,25 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             </g>
           })}
         </g>}
-        {p>.40 && tools.map(tool=>{const pos=bottom.point(tool);return <circle key={tool.name} cx={pos.x} cy={pos.y} r="17" fill="transparent"
+        {p>.40 && !handoffVisible && tools.map(tool=>{const pos=bottom.point(tool);return <circle key={tool.name} cx={pos.x} cy={pos.y} r="17" fill="transparent"
           role="button" tabIndex={0} aria-label={tool.name} aria-pressed={selected===tool.name}
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
+        {handoffVisible && <GridHandoff key={example.field} example={example} scale={strokeScale}
+          from={bottom.point(tools.find(tool=>tool.name===example.source)!)}
+          to={bottom.point(tools.find(tool=>tool.name===example.target)!)}
+          paused={handoffPaused} still={low} inspect={setHandoffHover}/>}
       </svg>
-      {!low && problem > .12 && <ManualHandoff/>}
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
       } as React.CSSProperties}>{narration[0].text}</p>}
       </div>
       <div className={styles.narration} data-flow-narration="">
+        {handoffVisible && <div className={styles.handoffTools}>
+          {handoffs.map((h,i)=><button type="button" key={h.field} aria-pressed={handoffIndex===i} onClick={()=>setHandoffIndex(i)}>{h.field}</button>)}
+          {!low && <button type="button" onClick={()=>setHandoffPaused(!handoffPaused)}>{handoffPaused?'Resume':'Pause'}</button>}
+          <button type="button" aria-expanded={handoffDetails} onClick={()=>setHandoffDetails(!handoffDetails)}>Details</button>
+        </div>}
         {compact && !low && <ol className={styles.quoteKey} style={{opacity:quoteNames}} inert={!keyVisible} aria-hidden={!keyVisible}>
           {quoteSources.map((tool,i) => <li key={tool.name}>
             <button type="button" aria-pressed={isolated === tool.name}
@@ -473,7 +485,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         </ol>}
         {narration.map(({ start, text }, index) => {
           if (!low && index === 0) return null
-          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]}}>{text}</p>
+          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]}}>{handoffVisible && index===1 && (handoffDetails || handoffHover) ? example.detail : text}</p>
         })}
       </div>
       <div className={styles.controls}>
@@ -492,6 +504,6 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       <div className={styles.cue}>{!low && idle && p<.99 && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
       <span className="sr-only" aria-live="polite">{selected && `${selected} → ${tools.find(tool=>tool.name===selected)?.shared} → Ipsos Flow`}</span>
     </div>
-      {low && <details className={styles.stillHandoff}><summary>Explore a manual handoff</summary><ManualHandoff still/></details>}
+      {low && <button type="button" className={styles.stillHandoff} aria-pressed={staticHandoff} onClick={()=>setStaticHandoff(!staticHandoff)}>Explore a manual handoff</button>}
   </figure>
 }

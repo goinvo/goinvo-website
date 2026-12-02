@@ -68,32 +68,32 @@
 .quoteKey button:focus-visible {outline:2px solid #a9edef;outline-offset:2px;}
 .narration .quoteKey ~ p {grid-area:2/1;}
 
-.handoff {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(92%,32rem);padding:.7rem .85rem;color:#fff;background:#203e48;border:1px solid #8a7775;border-top:3px solid #ff9389;border-radius:5px;}
-.handoffHead,.handoffFoot>div {display:flex;align-items:center;gap:.6rem;}
-.handoffHead {justify-content:space-between;font:500 1.15rem/1.15 var(--font-serif,serif);}
-.handoff button {cursor:pointer;}
-.handoffHead button,.handoffFoot button {min-height:32px;color:#e7efee;font:550 .8rem/1.2 var(--font-sans,sans-serif);}
-.handoffFoot button {padding:.35rem .55rem;border-bottom:2px solid transparent;}
-.handoffFoot button[aria-pressed=true] {border-color:#ff9389;color:#ffd4cb;}
-.handoffDrawing {display:block;width:100%;padding:0;background:transparent;}
-.handoffDrawing:focus-visible,.handoff button:focus-visible {outline:2px solid #a9edef;outline-offset:2px;}
-.handoffDrawing svg {width:100%;display:block;}
-.handoffDrawing text {fill:#203e48;font:12px var(--font-sans,sans-serif);}
-.handoffDrawing .serviceName {font-size:14px;font-weight:700;}
-.handoffDrawing .value {font:600 14px ui-monospace,monospace;}
-.handoffDetail {margin:.5rem 0 0;font:400 .9rem/1.35 var(--font-sans,sans-serif);color:#f8f2ed;}
-.flyingValue {animation:handoffTravel 5.5s ease-in-out infinite;}
 .formArrival {animation:handoffForm 5.5s ease-out infinite;}
 .fieldImpact {animation:handoffImpact 5.5s linear infinite;}
 .typed {animation:handoffType 5.5s steps(1,end) infinite;opacity:0;}
-@keyframes handoffTravel {0%,8%,60%,100% {opacity:0;transform:translateX(0);} 15% {opacity:1;transform:translateX(0);} 39%,46% {opacity:1;transform:translateX(160px);} 43% {transform:translateX(145px);} 56% {opacity:0;transform:translateX(135px);}}
 @keyframes handoffForm {0%,12% {opacity:0;transform:translateY(5px);} 24%,100% {opacity:1;transform:translateY(0);}}
 @keyframes handoffImpact {0%,38%,49%,100% {transform:translateX(0);} 40%,47% {transform:translateX(3px);}}
 @keyframes handoffType {0%,61%,95%,100% {opacity:0;} 62%,94% {opacity:1;}}
-.handoff[data-paused=true] * {animation-play-state:paused;}
-.stillHandoff {margin:.5rem auto 0;width:min(100%,32rem);}
-.stillHandoff summary {cursor:pointer;}
-.stillHandoff .handoff {position:static;transform:none;width:100%;}
-.handoff[data-still-example=true] * {animation:none;}
-.handoff[data-still-example=true] .typed {opacity:1;}
-.handoff[data-still-example=true] .flyingValue {display:none;}
+
+.gridHandoff text {fill:#203e48;font:11px var(--font-sans,sans-serif);}
+.gridHandoff .targetName {font-weight:700;}
+.gridHandoff .value {font:600 12px ui-monospace,monospace;}
+.gridHandoff .sourceName {fill:white;stroke:#24434d;stroke-width:3;paint-order:stroke;font-weight:600;}
+.flyingValue {animation:gridFlight 5.5s ease-in-out infinite;}
+@keyframes gridFlight {
+  0%,8%,100% {opacity:0;transform:translate(0,0);}
+  15% {opacity:1;transform:translate(0,0);}
+  39%,46% {opacity:1;transform:translate(var(--flight-x),var(--flight-y));}
+  43%,56%,99% {transform:translate(var(--recoil-x),var(--recoil-y));}
+  56%,99% {opacity:0;}
+}
+.gridHandoff[data-paused=true] * {animation-play-state:paused;}
+.gridHandoff[data-still-example=true] * {animation:none;}
+.gridHandoff[data-still-example=true] .typed {opacity:1;}
+.gridHandoff[data-still-example=true] .flyingValue {display:none;}
+.handoffTools {grid-area:1/1;display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0 0 .3rem;}
+.handoffTools button,.stillHandoff {min-height:36px;cursor:pointer;font:550 .8rem var(--font-sans,sans-serif);color:#ffcdc5;}
+.handoffTools button[aria-pressed=true] {text-decoration:underline;text-underline-offset:.3em;}
+.narration .handoffTools ~ p {grid-area:2/1;}
+.track[data-still=true] .narration p {grid-area:auto;}
+.stillHandoff {display:block;margin:.5rem auto;}
