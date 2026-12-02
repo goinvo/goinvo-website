@@ -143,6 +143,54 @@ function DiagramLabels({ labels, scale, before, after, fraction }: {
   })}</g>
 }
 
+const handoffs = [
+  { field:'Project ID', value:'ST-204', source:'Excel sheets', target:'Quoting tool',
+    detail:'The spreadsheet already has the project ID. Without a shared project record, someone has to type the same ID into the quote.' },
+  { field:'Sample size', value:'1,200', source:'Quoting tool', target:'Field exec',
+    detail:'The quote already specifies the sample size. A field coordinator has to enter that number again before setting up the study.' },
+]
+
+function ManualHandoff({ still = false }: { still?: boolean }) {
+  const [index, setIndex] = useState(0)
+  const [expanded, setExpanded] = useState(false)
+  const [hovered, setHovered] = useState(false)
+  const [paused, setPaused] = useState(false)
+  const example = handoffs[index]
+  const detailed = expanded || hovered
+  return <div className={styles.handoff} data-still-example={still} data-paused={paused}>
+    <div className={styles.handoffHead}>
+      <span>Handoff example</span>
+      {!still && <button type="button" onClick={() => setPaused(!paused)}>{paused ? 'Resume' : 'Pause'}</button>}
+    </div>
+    <button type="button" className={styles.handoffDrawing} aria-expanded={detailed}
+      aria-label={`Inspect the ${example.field.toLowerCase()} handoff`}
+      onPointerEnter={e=>{if(e.pointerType==='mouse')setHovered(true)}} onPointerLeave={()=>setHovered(false)}
+      onClick={()=>setExpanded(!expanded)} onKeyDown={e=>{if(e.key==='Escape'){setExpanded(false);setHovered(false)}}}>
+      <svg key={index} viewBox="0 0 360 110" aria-hidden="true">
+        <g fill="#f5f4ed"><rect x="4" y="12" width="128" height="86" rx="4"/>
+          <g className={styles.formArrival}><rect x="224" y="12" width="132" height="86" rx="4"/></g></g>
+        <text x="14" y="32" className={styles.serviceName}>{example.source}</text>
+        <text x="14" y="55">{example.field}</text><text x="14" y="77" className={styles.value}>{example.value}</text>
+        <path d="M138 69 H218" stroke="#ff9389" strokeDasharray="2 5"/>
+        <g className={styles.formArrival}>
+          <text x="234" y="32" className={styles.serviceName}>{example.target}</text>
+          <text x="234" y="55">{example.field}</text>
+          <g className={styles.fieldImpact}><rect x="234" y="61" width="112" height="24" rx="2" fill="white" stroke="#788e93"/></g>
+          <text x="240" y="78" className={styles.value} opacity="1">{Array.from(example.value,(c,i)=>
+            <tspan key={i} className={styles.typed} style={{animationDelay:`${i*.16}s`}}>{c}</tspan>)}</text>
+        </g>
+        <g className={styles.flyingValue}><rect x="10" y="59" width="64" height="23" rx="2" fill="#ffb1a6"/>
+          <text x="14" y="76" className={styles.value}>{example.value}</text></g>
+      </svg>
+    </button>
+    <div className={styles.handoffFoot}>
+      <div aria-label="Handoff examples" role="group">{handoffs.map((item,i)=><button type="button" key={item.field}
+        aria-pressed={i===index} onClick={()=>setIndex(i)}>{item.field}</button>)}</div>
+    </div>
+    {detailed && <p className={styles.handoffDetail}>{example.detail}</p>}
+  </div>
+}
+
 export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const figure = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
@@ -409,6 +457,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           onFocus={()=>hover(tool.name)} onBlur={()=>hover('')} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();trace(tool.name)}}}
           className="cursor-pointer" onPointerEnter={()=>hover(tool.name)} onPointerLeave={()=>hover('')} onClick={()=>{if(!moved.current)trace(tool.name)}}><title>{tool.name}</title></circle>})}
       </svg>
+      {!low && problem > .12 && <ManualHandoff/>}
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
       } as React.CSSProperties}>{narration[0].text}</p>}
@@ -443,5 +492,6 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       <div className={styles.cue}>{!low && idle && p<.99 && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
       <span className="sr-only" aria-live="polite">{selected && `${selected} → ${tools.find(tool=>tool.name===selected)?.shared} → Ipsos Flow`}</span>
     </div>
+      {low && <details className={styles.stillHandoff}><summary>Explore a manual handoff</summary><ManualHandoff still/></details>}
   </figure>
 }
