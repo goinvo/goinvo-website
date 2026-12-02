@@ -47,6 +47,8 @@
 }
 
 .quoteKey {grid-area:1/1;margin:0 0 .75rem;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:.3rem .85rem;list-style:none;}
-.quoteKey li {display:flex;align-items:center;gap:.3rem;color:#ffdec3;font:500 .8125rem/1.3 var(--font-sans,sans-serif);}
+.quoteKey button {cursor:pointer;min-height:44px;padding:0 .15rem;display:flex;align-items:center;gap:.3rem;color:#ffdec3;font:500 .8125rem/1.3 var(--font-sans,sans-serif);}
 .quoteKey span {display:grid;place-items:center;width:1.05rem;height:1.05rem;border-radius:50%;background:#ffdec3;color:#18353d;font:650 .6875rem/1 system-ui,sans-serif;}
 .narration .quoteKey ~ p {grid-area:2/1;}
+.quoteKey button[aria-pressed=true] {text-decoration:underline;text-underline-offset:.25em;color:white;}
+.quoteKey button:focus-visible {outline:2px solid #a9edef;outline-offset:1px;}

@@ -242,12 +242,20 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const quoteStrength = active || low ? 0 : captionStrength[2]
   // Carry the Quote sources from the close-up into the narrated trace.
   const quoteNames = active || low ? 0 : phase(p,.50,.58) * (1-phase(p,narration[3].start-.055,narration[3].start))
+  const keyVisible = compact && quoteNames > 0
+  const [quoteSource, setQuoteSource] = useState('')
+  useEffect(() => {
+    if (!keyVisible) setQuoteSource('')
+  }, [keyVisible])
+  const isolated = keyVisible ? quoteSource : ''
   function toolEmphasis(tool: typeof tools[number]) {
+    if (isolated) return tool.name === isolated ? 1 : 0
     if (active || low) return 0
     if (tool.shared === 'Quote') return quoteStrength
     return 0
   }
   function toolVisibility(tool: typeof tools[number]) {
+    if (isolated) return tool.name === isolated ? 1 : .2
     if (active) return active.name === tool.name ? 1 : .2
     if (low) return 1
     const mapped = ['Excel sheets','Quoting tool','Shared drives'].includes(tool.name)
@@ -356,7 +364,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           const a=bottom.point(tool), z=middle.point(obj)
           const start=.40+objects.indexOf(obj)*.04
           return <g key={tool.name} data-tool-route={tool.name} opacity={toolVisibility(tool)}>
-            {filament(connection(a,z),phase(tiers,start+(i%3)*.01,start+.18),active || toolEmphasis(tool) > 0 ? '#ffe0b8' : '#a5dddd',active ? 4 : 2 + 2.5 * toolEmphasis(tool))}
+            {filament(connection(a,z),isolated === tool.name ? 1 : phase(tiers,start+(i%3)*.01,start+.18),active || toolEmphasis(tool) > 0 ? '#ffe0b8' : '#a5dddd',active ? 4 : 2 + 2.5 * toolEmphasis(tool))}
             <circle cx={a.x} cy={a.y} r="4" fill="#d2edee" opacity={phase(p,.27,.42)}/>
           </g>
         })}
@@ -386,8 +394,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {compact && quoteNames > 0 && <g opacity={quoteNames} pointerEvents="none" aria-hidden="true">
           {quoteSources.map((tool,i) => {
             const dot = bottom.point(tool)
-            return <g key={tool.name} transform={`translate(${dot.x} ${dot.y}) scale(${1/strokeScale})`}>
-              <circle r="7" fill="#ffdec3" stroke="#24434d" strokeWidth="1"/>
+            return <g key={tool.name} opacity={isolated && isolated !== tool.name ? .25 : 1} transform={`translate(${dot.x} ${dot.y}) scale(${1/strokeScale})`}>
+              <circle r={isolated === tool.name ? 9 : 7} fill="#ffdec3" stroke="#24434d" strokeWidth="1"/>
               <text textAnchor="middle" y="3.5" fontFamily="system-ui,sans-serif" fontWeight="650" fontSize="10" fill="#18353d">{i+1}</text>
             </g>
           })}
@@ -402,8 +410,13 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       } as React.CSSProperties}>{narration[0].text}</p>}
       </div>
       <div className={styles.narration} data-flow-narration="">
-        {compact && !low && <ol className={styles.quoteKey} style={{opacity:quoteNames}} aria-hidden={quoteNames === 0}>
-          {quoteSources.map((tool,i) => <li key={tool.name}><span aria-hidden="true">{i+1}</span>{tool.name}</li>)}
+        {compact && !low && <ol className={styles.quoteKey} style={{opacity:quoteNames}} inert={!keyVisible} aria-hidden={!keyVisible}>
+          {quoteSources.map((tool,i) => <li key={tool.name}>
+            <button type="button" aria-pressed={isolated === tool.name}
+              onClick={() => setQuoteSource(current => current === tool.name ? '' : tool.name)}>
+              <span aria-hidden="true">{i+1}</span>{tool.name}
+            </button>
+          </li>)}
         </ol>}
         {narration.map(({ start, text }, index) => {
           if (!low && index === 0) return null
