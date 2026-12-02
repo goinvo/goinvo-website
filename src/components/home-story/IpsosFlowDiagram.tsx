@@ -56,7 +56,7 @@ const scattered = scatterTiles(tools.length)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
 const narration = [
   { start: 0, text: 'Ipsos teams kept research moving by carrying data between 15 disconnected tools.' },
-  { start: .29, text: 'We mapped the handoffs. A spreadsheet, a quoting tool, and a shared drive could all hold pieces of the same project.' },
+  { start: .29, text: 'A project was split across spreadsheets, quoting tools, and shared drives. Each handoff meant someone had to carry the data into the next tool.' },
   { start: .67, text: 'We gave five kinds of work a shared structure. Reporting and shared drives both fed into quotes, so we brought that information together.' },
   { start: .87, text: 'In Ipsos Flow, a project carries its data from quote to delivery. Teams can pick up the work where their colleagues left off.' },
 ]
@@ -226,10 +226,12 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     const next = narration[i+1]?.start ?? 2
     return (i === 0 ? 1 : phase(p,start,start+.035)) * (1-phase(p,next-.055,next))
   })
-  const focus = phase(p,.09,.37) * (1 - phase(p,.50,.67))
+  const problem = phase(p,.36,.40) * (1-phase(p,.51,.56))
+  const problemColor = (base: string) => `color-mix(in srgb, ${base}, #ff9389 ${problem * 100}%)`
+  const focus = phase(p,.09,.37) * (1 - phase(p,.55,.67))
   const canRotate = p >= .4
   const strokeScale = Math.min(viewport.width / mix(1254,960,focus), viewport.height / mix(900,570,focus))
-  const gridNames = phase(p,.31,.40) * (1 - phase(p,.50,.58))
+  const gridNames = phase(p,.31,.40) * (1 - phase(p,.55,.62))
   const viewBox = [mix(298,445,focus), mix(50,364,focus), mix(1254,960,focus), mix(900,570,focus)].join(" ")
   // Play the upper-tier sequence only after the close-up has pulled back.
   const tiers = .38 + Math.max(0, (p - .67) / .33) * .62
@@ -241,7 +243,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const compact = viewport.mobile
   const quoteStrength = active || low ? 0 : captionStrength[2]
   // Carry the Quote sources from the close-up into the narrated trace.
-  const quoteNames = active || low ? 0 : phase(p,.50,.58) * (1-phase(p,narration[3].start-.055,narration[3].start))
+  const quoteNames = active || low ? 0 : phase(p,.55,.62) * (1-phase(p,narration[3].start-.055,narration[3].start))
   const keyVisible = compact && quoteNames > 0
   const [quoteSource, setQuoteSource] = useState('')
   useEffect(() => {
@@ -339,6 +341,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         onPointerMove={e=>{if(!drag.current)return;const dx=e.clientX-drag.current.x;if(Math.abs(dx)>5){moved.current=true;e.currentTarget.setPointerCapture(e.pointerId);destination.current=drag.current.angle+dx*0.4;showAngle(destination.current)}}}
         onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}} onPointerLeave={()=>{if(!moved.current)drag.current=null}}>
         <use href={planes+'#tools'} transform={bottom.matrix} opacity={phase(p,.16,.37)} />
+        {problem > 0 && <polygon points="472.45,649.13 925,386.2 1377.55,649.13 925,912.06"
+          transform={bottom.matrix} fill="#da6159" fillOpacity={.24*problem} stroke="#ff9389" strokeOpacity={problem} />}
         {tools.map((tool,i)=>{
           const settle=phase(p,.015*(i%5),.34+.015*(i%5))
           const end=bottom.point(tool)
@@ -350,13 +354,13 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           // Orthographic projection of a rigid square tilted around its local X axis.
           const foreshortening = Math.cos(pitch * Math.PI / 180)
           return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${x} ${y}) rotate(${roll}) scale(1 ${foreshortening}) rotate(${spin})`}>
-            <rect x="-32" y="-32" width="64" height="64" fill={active?.name===tool.name?'#b8ebea':'#9bbbc0'}
-              fillOpacity={mix(mix(.26+(i%4)*.12,.22,settle),.95,toolEmphasis(tool))} stroke={toolEmphasis(tool) > 0 ? "#ffe0b8" : "#b1d3d7"} strokeWidth={1.8 + 2 * toolEmphasis(tool)}/>
+            <rect x="-32" y="-32" width="64" height="64" fill={active?.name===tool.name?'#b8ebea':problemColor('#9bbbc0')}
+              fillOpacity={mix(mix(.26+(i%4)*.12,.22,settle),.95,toolEmphasis(tool))} stroke={toolEmphasis(tool) > 0 ? "#ffe0b8" : problemColor("#b1d3d7")} strokeWidth={1.8 + 2 * toolEmphasis(tool)}/>
           </g>
         })}
         <g transform={bottom.matrix}>
-          {filament('M642 616 L925 780.6',phase(p,.34,.48),'#bbf4f0',3)}
-          {[0,1,2,3,4].map(i=><g key={i}>{filament(`M${698.725+i*56.57} ${649.127+i*32.87} l226.28 -131.47`,phase(p,.37+i*.017,.50+i*.017),'#a2d9de',2.5)}</g>)}
+          {filament('M642 616 L925 780.6',phase(p,.56,.62),'#bbf4f0',3)}
+          {[0,1,2,3,4].map(i=><g key={i}>{filament(`M${698.725+i*56.57} ${649.127+i*32.87} l226.28 -131.47`,phase(p,.58+i*.008,.64+i*.008),'#a2d9de',2.5)}</g>)}
         </g>
         <use href={planes+'#objects'} transform={middle.matrix} opacity={phase(tiers,.38,.65)}/>
         {tools.map((tool,i)=>{
@@ -383,7 +387,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             const words = tool.name.split(' ')
             const width = Math.max(...words.map(word => word.length)) * size * .61 + size
             return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${dot.x} ${dot.y - 4}) matrix(.866019 -.500011 0 1 0 0)`}>
-              <rect x={-width / 2} y={-size * (words.length + .35)} width={width} height={size * (words.length + .35)} fill="#a9edef"/>
+              <rect x={-width / 2} y={-size * (words.length + .35)} width={width} height={size * (words.length + .35)} fill={problemColor("#a9edef")}/>
               <text textAnchor="middle" fill="#18353d" fontFamily="ui-monospace, monospace" fontWeight={500} fontSize={size}>
                 {words.map((word,i) => <tspan key={word} x="0" y={-size * (words.length - i - .72)}>{word}</tspan>)}
               </text>
