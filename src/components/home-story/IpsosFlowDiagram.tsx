@@ -61,8 +61,9 @@ const narration = [
   { start: .87, text: 'In Ipsos Flow, a project carries its data from quote to delivery. Teams can pick up the work where their colleagues left off.' },
 ]
 const quoteSources = tools.filter(tool => tool.shared === 'Quote')
+const signFace = 'matrix(.866019 -.500011 0 1 0 0)'
 const rotationStep = 45
-const stops = [0, 0.45, 0.76, 1]
+const stops = [0, 0.45, 0.65, 0.76, 1]
 const diagramBounds = (el: HTMLElement) => {
   const stage = el.firstElementChild as HTMLElement
   const inset = parseFloat(getComputedStyle(stage).top) || 0
@@ -134,7 +135,7 @@ function DiagramLabels({ labels, scale, before, after, fraction }: {
     const ink = kind === 'tool' ? '#ffdec3' : '#a9edef'
     return <g key={name} opacity={opacity} data-flow-label={kind}>
       <path d={`M${anchor.x} ${anchor.y} L${stemX} ${stemY}`} stroke={ink} strokeWidth={1 / scale}/>
-      <g transform={`translate(${left} ${bottom}) matrix(.866019 -.500011 0 1 0 0)`}>
+      <g transform={`translate(${left} ${bottom}) ${signFace}`}>
         <rect y={-height} width={faceWidth} height={height} fill={ink}/>
         <text x={size / 2} y={-size * .38} fill="#18353d" fontSize={size}
           fontFamily="ui-monospace, monospace" fontWeight={500}>{name}</text>
@@ -150,38 +151,49 @@ const handoffs = [
     detail:'The quote already specifies the sample size. A field coordinator has to enter that number again before setting up the study.' },
 ]
 
-function GridHandoff({example, from, to, scale, paused, still, inspect}: {
+function GridHandoff({example, from, to, scale, paused, still, inspect, transfer}: {
   example: typeof handoffs[number]; from: Point; to: Point; scale: number
-  paused: boolean; still: boolean; inspect: (hovered:boolean) => void
+  transfer?: number; paused: boolean; still: boolean; inspect: (hovered:boolean) => void
 }) {
   // Draw in screen pixels at both nodes. The flight vector uses that same unit.
   const dx = (to.x-from.x)*scale, dy = (to.y-from.y)*scale
   const side = dx >= 0 ? 1 : -1
-  const left = side > 0 ? 0 : -90
-  return <g data-grid-handoff={example.field} data-paused={paused} data-still-example={still}
+  const left = side > 0 ? 7 : -109
+  const fieldLeft = left+6
+  const connected = transfer !== undefined
+  const ink = connected ? '#a9efdc' : '#ffb1a6'
+  const surface = connected ? '#c1eeeb' : '#ffd1c8'
+  const flight = transfer ?? 0
+  const tagLeft = side > 0 ? -54 : 0
+  // Project the field edge (collision) and the first glyph (successful transfer)
+  // through the sign face so both animations meet the tilted input exactly.
+  const landing = connected ? fieldLeft+6-(tagLeft+5) : side>0 ? fieldLeft : fieldLeft+90
+  const flightX = dx+.866019*landing, flightY = dy-.500011*landing
+  const flightTransform = `translate(${flightX*flight} ${flightY*flight})`
+  return <g data-grid-handoff={example.field} data-mode={connected ? 'connected' : 'manual'} data-paused={paused} data-still-example={still}
     className={styles.gridHandoff} onPointerEnter={e=>{if(e.pointerType==='mouse')inspect(true)}}
     onPointerLeave={()=>inspect(false)}>
-    <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke="#ffb1a6" strokeDasharray="3 4" vectorEffect="non-scaling-stroke"/>
+    <path d={`M${from.x} ${from.y} L${to.x} ${to.y}`} stroke={ink} strokeDasharray={connected ? undefined : "3 4"} vectorEffect="non-scaling-stroke"/>
     <g data-handoff-source="" transform={`translate(${from.x} ${from.y}) scale(${1/scale})`}>
-      <circle r="3" fill="#ffd1c8"/>
-      <text x={-5*side} y="13" textAnchor={side>0?'end':'start'} className={styles.sourceName}>{example.source}</text>
+      <circle r="3.5" fill={ink} stroke="#24434d" strokeWidth="1"/>
+      <text transform={signFace} x={-7*side} y="7" textAnchor={side>0?'end':'start'} className={styles.sourceName}>{example.source}</text>
     </g>
     <g data-handoff-target="" transform={`translate(${to.x} ${to.y}) scale(${1/scale})`}>
-      <circle r="3" fill="#ffd1c8"/>
-      <g className={styles.formArrival}>
-        <rect x={left} y="-39" width="90" height="50" rx="3" fill="#f5f4ed"/>
-        <text x={left+5} y="-24" className={styles.targetName}>{example.target}</text>
-        <text x={left+5} y="-11">{example.field}</text>
-        <rect className={styles.fieldImpact} x={left} y="-7" width="90" height="17" rx="2" fill="white" stroke="#b57970"/>
-        <text x={left+5} y="6" className={styles.value}>{Array.from(example.value,(c,i)=>
+      <circle r="3.5" fill={ink} stroke="#24434d" strokeWidth="1"/>
+      <g transform={signFace}><g className={connected ? undefined : styles.formArrival}>
+        <rect x={left} y="-48" width="102" height="65" rx="2" fill={surface}/>
+        <text x={left+8} y="-32" className={styles.targetName}>{example.target}</text>
+        <text x={left+8} y="-16">{example.field}</text>
+        <rect className={connected ? undefined : styles.fieldImpact} x={fieldLeft} y="-9" width="90" height="20" rx="1" fill="#fffaf6" stroke={connected ? "#267062" : "#b57970"}/>
+        <text x={fieldLeft+6} y="4" className={styles.value}>{connected ? (flight === 1 ? example.value : null) : Array.from(example.value,(c,i)=>
           <tspan key={i} className={styles.typed} style={{animationDelay:`${i*.16}s`}}>{c}</tspan>)}</text>
-      </g>
+      </g></g>
     </g>
     <g transform={`translate(${from.x} ${from.y}) scale(${1/scale})`} pointerEvents="none">
-      <g className={styles.flyingValue} style={{'--flight-x':`${dx}px`,'--flight-y':`${dy}px`,
-        '--recoil-x':`${dx*.78}px`,'--recoil-y':`${dy*.78}px`} as React.CSSProperties}>
-        <rect x={side>0?-49:0} y="-9" width="49" height="18" rx="2" fill="#ffb1a6"/>
-        <text x={side>0?-45:4} y="4" className={styles.value}>{example.value}</text>
+      <g className={connected ? undefined : styles.flyingValue} transform={connected ? flightTransform : undefined} opacity={connected && flight === 1 ? 0 : 1} style={{'--flight-x':`${flightX}px`,'--flight-y':`${flightY}px`,
+        '--recoil-x':`${flightX*.78}px`,'--recoil-y':`${flightY*.78}px`} as React.CSSProperties}>
+        <g transform={signFace}><rect x={tagLeft} y="-10" width="54" height="20" rx="1" fill={ink}/>
+        <text x={tagLeft+5} y="4" className={styles.value}>{example.value}</text></g>
       </g>
     </g>
   </g>
@@ -193,6 +205,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const [handoffDetails, setHandoffDetails] = useState(false)
   const [handoffHover, setHandoffHover] = useState(false)
   const [staticHandoff, setStaticHandoff] = useState(false)
+  const [staticConnected, setStaticConnected] = useState(false)
   const example = handoffs[handoffIndex]
   const figure = useRef<HTMLElement>(null)
   const [progress, setProgress] = useState(0)
@@ -277,10 +290,14 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     return (i === 0 ? 1 : phase(p,start,start+.035)) * (1-phase(p,next-.055,next))
   })
   const problem = phase(p,.36,.40) * (1-phase(p,.51,.56))
-  const handoffVisible = low ? staticHandoff : problem > .12
+  const connected = low ? staticHandoff && staticConnected : p >= .56 && p < .70
+  const handoffVisible = low ? staticHandoff : problem > .12 || connected
+  const transfer = connected ? (low ? 1 : phase(p,.573,.635)) : undefined
+  const connectedCopy = `The ${example.target === 'Quoting tool' ? 'quoting tool' : 'field team'} now receives ${example.value} directly. The ${example.field.toLowerCase()} fills in automatically.`
+  const connectedCaption = phase(p,.55,.568) * (1-phase(p,.669,.70))
   const problemColor = (base: string) => `color-mix(in srgb, ${base}, #ff9389 ${problem * 100}%)`
   const focus = phase(p,.09,.37) * (1 - phase(p,.55,.67))
-  const canRotate = p >= .4
+  const canRotate = p >= .67 && focus === 0
   const strokeScale = Math.min(viewport.width / mix(1254,960,focus), viewport.height / mix(900,570,focus))
   const gridNames = phase(p,.31,.40) * (1 - phase(p,.55,.62))
   const viewBox = [mix(298,445,focus), mix(50,364,focus), mix(1254,960,focus), mix(900,570,focus)].join(" ")
@@ -294,7 +311,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const compact = viewport.mobile
   const quoteStrength = active || low ? 0 : captionStrength[2]
   // Carry the Quote sources from the close-up into the narrated trace.
-  const quoteNames = active || low ? 0 : phase(p,.55,.62) * (1-phase(p,narration[3].start-.055,narration[3].start))
+  const quoteNames = active || low ? 0 : phase(p,.686,.718) * (1-phase(p,narration[3].start-.055,narration[3].start))
   const keyVisible = compact && quoteNames > 0
   const [quoteSource, setQuoteSource] = useState('')
   useEffect(() => {
@@ -420,7 +437,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
           const start=.40+objects.indexOf(obj)*.04
           return <g key={tool.name} data-tool-route={tool.name} opacity={toolVisibility(tool)}>
             {filament(connection(a,z),isolated === tool.name ? 1 : phase(tiers,start+(i%3)*.01,start+.18),active || toolEmphasis(tool) > 0 ? '#ffe0b8' : '#a5dddd',active ? 4 : 2 + 2.5 * toolEmphasis(tool))}
-            <circle cx={a.x} cy={a.y} r="4" fill="#d2edee" opacity={phase(p,.27,.42)}/>
+            <circle cx={a.x} cy={a.y} r="4" fill={handoffVisible && (tool.name===example.source || tool.name===example.target) ? (connected ? "#a9efdc" : "#ffb1a6") : "#d2edee"} opacity={phase(p,.27,.42)}/>
           </g>
         })}
         <use href={planes+'#platform'} transform={top.matrix} opacity={phase(tiers,.65,.84)}/>
@@ -438,7 +455,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             const words = tool.name.split(' ')
             const width = Math.max(...words.map(word => word.length)) * size * .61 + size
             if (handoffVisible && (tool.name===example.source || tool.name===example.target)) return null
-            return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${dot.x} ${dot.y - 4}) matrix(.866019 -.500011 0 1 0 0)`}>
+            return <g key={tool.name} opacity={toolVisibility(tool)} transform={`translate(${dot.x} ${dot.y - 4}) ${signFace}`}>
               <rect x={-width / 2} y={-size * (words.length + .35)} width={width} height={size * (words.length + .35)} fill={problemColor("#a9edef")}/>
               <text textAnchor="middle" fill="#18353d" fontFamily="ui-monospace, monospace" fontWeight={500} fontSize={size}>
                 {words.map((word,i) => <tspan key={word} x="0" y={-size * (words.length - i - .72)}>{word}</tspan>)}
@@ -463,7 +480,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {handoffVisible && <GridHandoff key={example.field} example={example} scale={strokeScale}
           from={bottom.point(tools.find(tool=>tool.name===example.source)!)}
           to={bottom.point(tools.find(tool=>tool.name===example.target)!)}
-          paused={handoffPaused} still={low} inspect={setHandoffHover}/>}
+          transfer={transfer} paused={handoffPaused} still={low} inspect={setHandoffHover}/>}
       </svg>
       {!low && captionStrength[0] > 0 && <p className={styles.intro} style={{
         opacity: captionStrength[0], '--intro-blur': `${(1-captionStrength[0])*5}px`,
@@ -472,8 +489,9 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
       <div className={styles.narration} data-flow-narration="">
         {handoffVisible && <div className={styles.handoffTools}>
           {handoffs.map((h,i)=><button type="button" key={h.field} aria-pressed={handoffIndex===i} onClick={()=>setHandoffIndex(i)}>{h.field}</button>)}
-          {!low && <button type="button" onClick={()=>setHandoffPaused(!handoffPaused)}>{handoffPaused?'Resume':'Pause'}</button>}
-          <button type="button" aria-expanded={handoffDetails} onClick={()=>setHandoffDetails(!handoffDetails)}>Details</button>
+          {!connected && !low && <button type="button" onClick={()=>setHandoffPaused(!handoffPaused)}>{handoffPaused?'Resume':'Pause'}</button>}
+          {low && <button type="button" aria-pressed={staticConnected} onClick={()=>setStaticConnected(!staticConnected)}>Connected tools</button>}
+          {!connected && <button type="button" aria-expanded={handoffDetails} onClick={()=>setHandoffDetails(!handoffDetails)}>Details</button>}
         </div>}
         {compact && !low && <ol className={styles.quoteKey} style={{opacity:quoteNames}} inert={!keyVisible} aria-hidden={!keyVisible}>
           {quoteSources.map((tool,i) => <li key={tool.name}>
@@ -483,9 +501,10 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
             </button>
           </li>)}
         </ol>}
+        {(!low || staticConnected && staticHandoff) && <p style={{opacity:low ? 1 : connectedCaption}}>{connectedCopy}</p>}
         {narration.map(({ start, text }, index) => {
           if (!low && index === 0) return null
-          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]}}>{handoffVisible && index===1 && (handoffDetails || handoffHover) ? example.detail : text}</p>
+          return <p key={start} style={{opacity:low ? 1 : captionStrength[index]*(index===1 ? 1-phase(p,.52,.55) : 1-connectedCaption)}}>{!connected && handoffVisible && index===1 && (handoffDetails || handoffHover) ? example.detail : text}</p>
         })}
       </div>
       <div className={styles.controls}>
