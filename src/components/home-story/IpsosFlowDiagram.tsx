@@ -89,7 +89,9 @@ function DiagramLabels({ labels, scale }: { labels: DiagramLabel[]; scale: numbe
     let left = baseX, bottom = baseY
     // Prefer a nearby sign on the same plane over lifting its name to the plane above.
     const candidates = []
-    for (const dy of [0, 1, -1, 2, -2, 3, -3]) {
+    // Reserve the outer Survey sign at its dot before placing the inner signs.
+    const fixed = kind === 'object' && name === 'Survey'
+    for (const dy of fixed ? [] : [0, 1, -1, 2, -2, 3, -3]) {
       for (const dx of [0, -.55, .55, -1, 1]) {
         const x = Math.min(1410 - width, Math.max(440, baseX + dx * width))
         const y = baseY + dy * (height + rise + 4 / scale)
@@ -234,7 +236,7 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     { name: sharedCaption, anchor: captionGap(315,sharedCaption.length), opacity: phase(tiers,.38,.60), kind:'layer' },
     { name: '1 platform', anchor: captionGap(140,10), opacity: phase(tiers,.68,.86), kind:'layer' },
     ...objects.map((obj,i): DiagramLabel => ({ name:obj.name, anchor:middle.point(obj), kind:'object',
-      opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })),
+      opacity:phase(tiers,.43+i*.04,.56+i*.04)*(active && active.shared !== obj.name ? .58 : 1) })).sort((a,b) => Number(b.name === 'Survey') - Number(a.name === 'Survey')),
   ]
   if (active) labels.push({name:active.name,anchor:bottom.point(active),kind:'tool',opacity:phase(p,.65,.72)})
   return <figure ref={figure} className={styles.track} data-still={low} aria-label="How 15 research tools became Ipsos Flow">
