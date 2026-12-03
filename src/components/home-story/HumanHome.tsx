@@ -383,9 +383,10 @@ function Work({ title, low, ready, selected, choose, view, chooseView, headline,
         </motion.div>
         {/* The insight appears above the preview once the layers open. */}
         {live && <motion.div ref={insight} data-story-insight aria-hidden={!insightShown} style={{ opacity: insightOpacity }} className="pointer-events-none absolute inset-x-0 bottom-3 pr-40">
-          <p className={cn('mb-2 mt-0', type.label)}>{detailInsight.eyebrow}</p>
-          <p className={cn('m-0 max-w-[40ch]', type.title)}>{detailInsight.statement}</p>
+          <p className={cn('mb-2 mt-0', type.label)}>{title ? item.audience : detailInsight.eyebrow}</p>
+          <p className={cn('m-0 max-w-[40ch]', type.title)}>{title ? item.situation : detailInsight.statement}</p>
         </motion.div>}
+        {title && live && insightShown && <a href={item.href} onClick={openCase} className={cn(link, type.label, 'absolute bottom-3 right-0 underline underline-offset-4')}>Read the case study</a>}
         <a href="#human" aria-hidden={!low && showExplore} tabIndex={low || !showExplore ? 0 : -1} onClick={event => { event.preventDefault(); jumpTo('human', low) }} className={cn(link, type.label, 'text-inherit hover:underline', low ? 'mb-3 ml-auto block w-fit' : 'absolute right-0 top-0', !low && showExplore && 'invisible')}>Choose another ↑</a>
       </motion.div>
       {aligned && <motion.div aria-hidden="true" style={{ height: previewGap }} className="shrink-0" />}
@@ -397,7 +398,7 @@ function Work({ title, low, ready, selected, choose, view, chooseView, headline,
         </a>
       </motion.div>
       {(low || !viewport.wide) && <TextLink href={item.href} className="mb-6 self-start">Read the case study</TextLink>}
-      {!live && <div data-story-insight className="mb-6"><p className={cn('mb-2 mt-0', type.label)}>{detailInsight.eyebrow}</p><p className={cn('m-0 max-w-[34ch]', type.title)}>{detailInsight.statement}</p></div>}
+      {!live && <div data-story-insight className="mb-6"><p className={cn('mb-2 mt-0', type.label)}>{title ? item.audience : detailInsight.eyebrow}</p><p className={cn('m-0 max-w-[34ch]', type.title)}>{title ? item.situation : detailInsight.statement}</p></div>}
       <ul id="work-actions" data-action-list className={cn('m-0 mb-5 list-none space-y-5 p-0 text-[18px] leading-snug', !low && !still && 'md:sr-only')}>{item.solutions.map((solution, index) => <li key={solution} className="border-l-4 border-secondary bg-white p-3"><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{emphasizeAnnotation(solution, item.emphasis[index])}</strong><span className="mt-2 block">{item.reasoning[index]}</span></li>)}</ul>
     </motion.div>
   </section>
