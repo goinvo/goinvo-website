@@ -76,10 +76,17 @@ svg{overflow:hidden}main{height:455svh}
 :host{display:block;position:relative}
 .stage{top:var(--spacing-header-height,50px);min-height:calc(100svh - var(--spacing-header-height,50px))}
 .top{justify-content:flex-end;border:0;padding:0}
+
+.editorial{position:relative}
+.editorial>#excerpt-slot{grid-area:1/1;position:relative;inset:auto;align-self:center;width:min(100%,44ch);padding:10px 40px 10px 16px;background:transparent;border:0;border-left:2px solid #ffbb83;box-shadow:none;opacity:0;visibility:hidden;transform:translateY(5px);transition:opacity 180ms ease,transform 180ms ease,visibility 0s 180ms}
+.editorial[data-reading]>#excerpt-slot{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.editorial>#hero,.editorial>.copy{transition:filter 160ms ease,visibility 0s}
+.editorial[data-reading]>#hero,.editorial[data-reading]>.copy{filter:opacity(0);visibility:hidden;transition:filter 140ms ease,visibility 0s 140ms}
+:host([data-story-low]) .editorial>#hero,:host([data-story-low]) .editorial>.copy,:host([data-story-low]) .editorial>#excerpt-slot{transition:none;transform:none}
 </style><main id="work"><section class="stage" aria-label="Three GoInvo projects"><div class="spread">
 <header class="top"><span class="controls"><button id="pause" aria-label="Pause opening sequence">Ⅱ</button></span></header>
 <div class="body"><div class="editorial"><div id="hero"><h1>Design is the backbone of better care.</h1><p class="hero-subheading">We help you choose the right product, then design and build it together.</p><figure class="endorsement"><blockquote>“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote><figcaption><strong>Eric Topol, MD</strong><br>Scripps Research Translational Institute</figcaption></figure></div><div class="copy" hidden><p class="project-name" id="project"></p><h2 id="title">Know what your product will ask a patient, and why.</h2><div class="caption"><p id="description"></p><a id="contact" hidden href="#contact">Discuss your product →</a><div id="result" hidden><span>Across the studio</span><strong></strong><small></small></div><aside id="proof" class="proof" hidden><span id="reach"></span><a id="proof-source"></a></aside></div></div>
-</div><div id="visual" tabindex="0" aria-label="Diagram. Show quote and project link" aria-controls="excerpt-slot"><svg viewBox="0 0 600 440" role="group" aria-labelledby="diagramTitle"><title id="diagramTitle">Digital health component layers</title><g id="art"></g></svg><div id="excerpt-slot" hidden><button id="dismiss" aria-label="Close excerpt">×</button><blockquote id="work-note"></blockquote><p id="credit"></p><a id="excerpt"></a></div></div></div>
+<div id="excerpt-slot" inert aria-hidden="true"><button id="dismiss" aria-label="Close excerpt">×</button><blockquote id="work-note"></blockquote><p id="credit"></p><a id="excerpt"></a></div></div><div id="visual" tabindex="0" aria-label="Diagram. Show quote and project link" aria-controls="excerpt-slot"><svg viewBox="0 0 600 440" role="group" aria-labelledby="diagramTitle"><title id="diagramTitle">Digital health component layers</title><g id="art"></g></svg></div></div>
 <button id="explore">Explore the work ↓</button><nav aria-label="Choose a project"><button><span class="long">Digital Health Components</span><span class="compact">Components</span></button><button aria-label="Determinants of Health"><span class="long">Determinants of Health</span><span class="compact">Determinants</span></button><button>hGraph</button></nav></div></section></main>
 <section class="coding-case" aria-labelledby="coding-title"><div><p>Client work · 3M / CodeRyte</p><h2 id="coding-title">Hospital coding at Memorial Hermann</h2><p>We designed a coding workspace with built-in automation for CodeRyte. Memorial Hermann Hospital saw a <strong>200% increase in coding efficiency and productivity.</strong></p><a href="https://www.goinvo.com/work/3m-coderyte/">Read the CodeRyte case study ↗</a></div></section>`;
 
@@ -249,8 +256,31 @@ const sources=[
 const excerpt=root.querySelector('#excerpt');
 const visual=root.querySelector('#visual'),panel=root.querySelector('#excerpt-slot');
 let excerptIndex=0, dismissed=false;
-function showPanel(){if(!dismissed){panel.hidden=false;held=true}}
-function hidePanel(){panel.hidden=true;held=false}
+const editorial=panel.parentElement;
+let closeTimer;
+function showPanel(){
+ clearTimeout(closeTimer);
+ if(dismissed)return;
+ editorial.setAttribute('data-reading','');
+ panel.inert=false;
+ panel.setAttribute('aria-hidden','false');
+}
+function hidePanel(){
+ clearTimeout(closeTimer);
+ editorial.removeAttribute('data-reading');
+ panel.inert=true;
+ panel.setAttribute('aria-hidden','true');
+}
+function scheduleClose(){
+ clearTimeout(closeTimer);
+ closeTimer=setTimeout(()=>{
+  if(!visual.matches(':hover,:focus-within')&&!panel.matches(':hover,:focus-within'))hidePanel();
+ },450);
+}
+panel.onpointerenter=()=>clearTimeout(closeTimer);
+panel.onpointerleave=scheduleClose;
+panel.onfocusout=scheduleClose;
+panel.onkeydown=e=>{if(e.key==='Escape'){dismissPanel();visual.focus({preventScroll:true})}};
 function dismissPanel(){hidePanel();dismissed=true}
 const route=element('path',{d:'M339 142 C388 165 349 200 300 220',pathLength:1,fill:'none',stroke:'#ffbb83','stroke-width':2.4,'stroke-linecap':'round'});
 
@@ -280,7 +310,7 @@ const openings=[
  ['Proteins to pixels','Bring the science into the tools people use.'],
  ['Make it real, faster','Test a working idea before funding a build.']
 ];
-let loopTime=0, lastTime=performance.now(), paused=false, held=false;
+let loopTime=0, lastTime=performance.now(), paused=false;
 const crossbars=element('g',{'pointer-events':'none'});
 art.prepend(crossbars);
 const rungs=Array.from({length:24},()=>element('path',{fill:'none','stroke-linecap':'round'},crossbars));
@@ -528,10 +558,12 @@ function draw(progress){
  const tag=question?'Intervention rules':['Eva chat','Ask about sleep','Review weight'][stage];
  excerptIndex=stage===0?Number(question):stage+1;
  const onDNA=blend<.5;
+ if(panel.inert){
  const [quote,source,link,href]=sources[onDNA?[0,2,3][stage]:excerptIndex];
  root.querySelector('#work-note').textContent='“'+quote+'”';
  root.querySelector('#credit').textContent=source;
  excerpt.textContent=link+' ↗';excerpt.href=href;
+ }
  spot.removeAttribute('href');spot.setAttribute('role','button');
  featureLabel.textContent=tag;
  spot.setAttribute('aria-label','Inspect '+tag+' in '+projects[stage][0]);
@@ -544,7 +576,7 @@ function progress(){return 2.24*clamp((scrollY-sectionOffset())/Math.max(1,exten
 function render(){if(inView)draw(progress())}
 function tick(now){if(!inView)return;
  const elapsed=Math.max(0,Math.min(now-lastTime,100));lastTime=now;
- if(inView&&progress()<=-.239&&!paused&&!held&&!reduced&&!document.hidden){
+ if(inView&&progress()<=-.239&&!paused&&!reduced&&!document.hidden){
   loopTime+=elapsed;
   if(elapsed>0)render();
  }
@@ -559,29 +591,29 @@ function pause(value){
 root.querySelector('#pause').onclick=()=>pause(!paused);
 root.querySelector('#explore').onclick=()=>goTo(.04);
 visual.onpointerenter=e=>{if(e.pointerType==='mouse'){dismissed=false;showPanel()}};
-visual.onpointerleave=()=>{if(!visual.contains(root.activeElement))hidePanel()};
+visual.onpointerleave=scheduleClose;
 visual.onfocusin=()=>showPanel();
-visual.onfocusout=e=>{if(!visual.contains(e.relatedTarget))hidePanel()};
+visual.onfocusout=scheduleClose;
 visual.onclick=e=>{
  if(panel.contains(e.target))return;
  e.preventDefault();dismissed=false;showPanel();
 };
 visual.onkeydown=e=>{
  if(e.key==='Escape'){dismissPanel();visual.focus({preventScroll:true})}
- if((e.key==='Enter'||e.key===' ')&&!panel.contains(e.target)){e.preventDefault();dismissed=false;showPanel()}
+ if((e.key==='Enter'||e.key===' ')&&!panel.contains(e.target)){e.preventDefault();dismissed=false;showPanel();excerpt.focus({preventScroll:true})}
 };
 root.querySelector('#dismiss').onclick=()=>{dismissPanel();visual.focus({preventScroll:true})};
-document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(visual))dismissPanel()},{signal});
+document.addEventListener('pointerdown',e=>{if(!e.composedPath().includes(visual)&&!e.composedPath().includes(panel))dismissPanel()},{signal});
 nav.forEach((b,i)=>b.onclick=()=>{
  if(progress()<=-.239){loopTime=i*6500;pause(true);render()}
  else goTo([0,1.07,1.69][i]);
 });
-function setMotion(v){if(v)loopTime=Math.round(loopTime/6500)*6500;reduced=v;render()}
+function setMotion(v){host.toggleAttribute('data-story-low',v);if(v)loopTime=Math.round(loopTime/6500)*6500;reduced=v;render()}
 
 
 window.addEventListener('scroll',()=>{if(!inView)return;dismissPanel();cancelAnimationFrame(frame);frame=requestAnimationFrame(render)},{passive:true,signal});
 window.addEventListener('resize',render,{signal});
 root.querySelector('#contact').onclick=e=>{e.preventDefault();document.getElementById('contact')?.scrollIntoView({behavior:reduced?'instant':'smooth'})};
 setMotion(low);
-return {setMotion,dispose(){controller.abort();observer.disconnect();cancelAnimationFrame(clockFrame);cancelAnimationFrame(frame);root.replaceChildren()}};
+return {setMotion,dispose(){clearTimeout(closeTimer);controller.abort();observer.disconnect();cancelAnimationFrame(clockFrame);cancelAnimationFrame(frame);root.replaceChildren()}};
 }
