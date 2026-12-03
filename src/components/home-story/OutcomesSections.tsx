@@ -31,7 +31,7 @@ const collage = [
 
 const outcomesQuotes = {
   moon: { quote: 'We needed to make sure we could do this. Invo proved we could. We needed to make sure we could sell this. Invo gave us the tools to do that, too.', name: 'George Moon', role: 'VP of Product, CodeRyte Inc.', source: 'https://www.goinvo.com/work/3m-coderyte/' },
-  chen: { quote: "GoInvo’s deep understanding of healthcare distinguishes them from conventional designers.", name: "Su Chen, MD", role: "Clinical Science Principal, MITRE", source: undefined },
+  quina: { quote: "GoInvo has been instrumental in transforming our vision into something tangible and impactful, helping us navigate the complexities of healthcare while elevating both our internal strategy and external reputation through exceptional design.", name: "Andre Quina", role: "Arcadia Health", source: undefined },
   gershfang: { quote: 'Invo beautifully helped shape our next generation clinician and patient experience.', name: 'Igor Gershfang', role: 'Emerging Tech Director, Walgreens', source: 'https://www.goinvo.com/work/' },
   topol: { quote: 'The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space. Not only are their ideas, designs, and graphics remarkable, but I haven’t yet figured out how they know so much about medicine and its future.', name: 'Eric Topol, MD', role: 'Scripps Research Translational Institute', source: 'https://www.goinvo.com/open-source-health-design/' },
 }
