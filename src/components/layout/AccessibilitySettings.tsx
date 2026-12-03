@@ -3,12 +3,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { MotionConfig } from 'framer-motion'
 import { cn } from '@/lib/utils'
-import { ACCESS_DEFAULTS, type AccessPrefs } from '@/lib/accessPrefs'
+import { ACCESS_DEFAULTS, SCROLL_MULTIPLIERS, type AccessPrefs } from '@/lib/accessPrefs'
 import { setAccessPrefs, useAccessPrefs } from '@/lib/useAccessPrefs'
 
 const control = 'flex min-h-12 min-w-12 cursor-pointer items-center justify-center bg-transparent text-black hover:bg-tertiary-lightest focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-primary'
 
-const settings: { key: Exclude<keyof AccessPrefs, 'motion'>; label: string; hint: string }[] = [
+const settings: { key: Exclude<keyof AccessPrefs, 'motion' | 'scrollMultiplier'>; label: string; hint: string }[] = [
   { key: 'text', label: 'Larger text', hint: 'Body text about an eighth larger.' },
   { key: 'contrast', label: 'Higher contrast', hint: 'Darker grey text, borders and links.' },
   { key: 'links', label: 'Underline links', hint: 'Links in text and menus are underlined.' },
@@ -45,7 +45,29 @@ export function AccessibilitySettings() {
     return () => media.removeEventListener('change', sync)
   }, [])
   const low = prefs.motion ? prefs.motion === 'low' : systemLow
-  const changed = prefs.motion !== null || settings.some(setting => prefs[setting.key])
+  useEffect(() => {
+    if (prefs.scrollMultiplier === 1) return
+    function onWheel(event: WheelEvent) {
+      if (!event.cancelable || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || !event.deltaY || event.deltaX) return
+      const page = document.scrollingElement
+      if (!page || document.querySelector('dialog[open], [aria-modal="true"]') ||
+          [document.body, page].some(el => ['hidden', 'clip'].includes(getComputedStyle(el).overflowY))) return
+      // Leave controls and nested scrolling areas to the browser.
+      for (const el of event.composedPath()) {
+        if (el === page || el === document.body) break
+        if (!(el instanceof Element)) continue
+        if (el.matches('input, select, textarea, [contenteditable]:not([contenteditable="false"])')) return
+        if (el.scrollHeight > el.clientHeight && /^(auto|scroll|overlay)$/.test(getComputedStyle(el).overflowY)) return
+      }
+      const unit = event.deltaMode === WheelEvent.DOM_DELTA_PAGE ? page.clientHeight :
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE ? parseFloat(getComputedStyle(page).lineHeight) || 16 : 1
+      event.preventDefault()
+      window.scrollBy({ top: event.deltaY * unit * prefs.scrollMultiplier, behavior: 'instant' })
+    }
+    window.addEventListener('wheel', onWheel, { passive: false })
+    return () => window.removeEventListener('wheel', onWheel)
+  }, [prefs.scrollMultiplier])
+  const changed = prefs.scrollMultiplier !== 1 || prefs.motion !== null || settings.some(setting => prefs[setting.key])
 
   function toggleMotion() {
     const motion = low ? 'full' : 'low'
@@ -72,6 +94,14 @@ export function AccessibilitySettings() {
       <p className="mb-4 mt-0 shrink-0 text-sm text-gray">Your choices are saved in this browser and apply to every page.</p>
       <div data-access-list className="flex min-h-0 flex-col gap-1 overflow-auto">
         <Switch name="motion" label="Low motion" hint="Stops scroll effects and page transitions." on={low} toggle={toggleMotion} />
+        <label className="flex min-h-12 items-center justify-between gap-3 px-3 py-2 text-base">
+          Mouse wheel speed
+          <select data-access-setting="scrollMultiplier" value={prefs.scrollMultiplier}
+            onChange={event => setAccessPrefs({ scrollMultiplier: SCROLL_MULTIPLIERS.find(speed => String(speed) === event.target.value) ?? 1 })}
+            className="min-h-11 rounded border border-gray bg-white px-2 text-black">
+            {SCROLL_MULTIPLIERS.map(speed => <option key={speed} value={speed}>{speed}&times;{speed === 1 ? ' (default)' : ''}</option>)}
+          </select>
+        </label>
         {settings.map(setting => <Switch key={setting.key} name={setting.key} label={setting.label} hint={setting.hint} on={prefs[setting.key]} toggle={() => setAccessPrefs({ [setting.key]: !prefs[setting.key] })} />)}
       </div>
       <button type="button" data-access-reset disabled={!changed} onClick={reset} className={cn(control, 'mt-4 w-full shrink-0 border border-black px-3 text-base disabled:cursor-default disabled:opacity-40')}>Reset to defaults</button>

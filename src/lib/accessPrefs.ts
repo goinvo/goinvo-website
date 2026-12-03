@@ -15,10 +15,12 @@
  *
  * `?motion=low|full` overrides the stored motion choice for that visit (review links).
  */
-export type AccessPrefs = { motion: 'low' | 'full' | null; text: boolean; contrast: boolean; links: boolean; spacing: boolean }
+export const SCROLL_MULTIPLIERS = [1, 1.5, 2, 3] as const
+type ScrollMultiplier = typeof SCROLL_MULTIPLIERS[number]
+export type AccessPrefs = { scrollMultiplier: ScrollMultiplier; motion: 'low' | 'full' | null; text: boolean; contrast: boolean; links: boolean; spacing: boolean }
 
 export const ACCESS_KEY = 'goinvo-access'
-export const ACCESS_DEFAULTS: AccessPrefs = { motion: null, text: false, contrast: false, links: false, spacing: false }
+export const ACCESS_DEFAULTS: AccessPrefs = { scrollMultiplier: 1, motion: null, text: false, contrast: false, links: false, spacing: false }
 
 /** The attribute each setting writes, and the value it writes when on. */
 export const ACCESS_ATTRIBUTES = {
@@ -53,6 +55,7 @@ export function readStored(storage: Store, search = ''): AccessPrefs {
   const motion = asked === 'low' || asked === 'full' ? asked : stored.motion
   return {
     motion: motion === 'low' || motion === 'full' ? motion : null,
+    scrollMultiplier: SCROLL_MULTIPLIERS.find(speed => speed === stored.scrollMultiplier) ?? 1,
     text: stored.text === true,
     contrast: stored.contrast === true,
     links: stored.links === true,
