@@ -78,7 +78,7 @@ svg{overflow:hidden}main{height:455svh}
 .top{justify-content:flex-end;border:0;padding:0}
 </style><main id="work"><section class="stage" aria-label="Three GoInvo projects"><div class="spread">
 <header class="top"><span class="controls"><button id="pause" aria-label="Pause opening sequence">Ⅱ</button></span></header>
-<div class="body"><div class="editorial"><div id="hero"><h1>Design is the backbone of better care.</h1><p class="hero-subheading">We untangle complexity so care teams can see what matters and decide what to do next.</p><figure class="endorsement"><blockquote>“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote><figcaption><strong>Eric Topol, MD</strong><br>Scripps Research Translational Institute</figcaption></figure></div><div class="copy" hidden><p class="project-name" id="project"></p><h2 id="title">We build trust by making reasoning easy to follow.</h2><div class="caption"><p id="description"></p><a id="contact" hidden href="#contact">Discuss your product →</a><div id="result" hidden><span>Across the studio</span><strong></strong><small></small></div><aside id="proof" class="proof" hidden><span id="reach"></span><a id="proof-source"></a></aside></div></div>
+<div class="body"><div class="editorial"><div id="hero"><h1>Design is the backbone of better care.</h1><p class="hero-subheading">We untangle complex systems so care teams can act with confidence.</p><figure class="endorsement"><blockquote>“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote><figcaption><strong>Eric Topol, MD</strong><br>Scripps Research Translational Institute</figcaption></figure></div><div class="copy" hidden><p class="project-name" id="project"></p><h2 id="title">Know what your product will ask a patient, and why.</h2><div class="caption"><p id="description"></p><a id="contact" hidden href="#contact">Discuss your product →</a><div id="result" hidden><span>Across the studio</span><strong></strong><small></small></div><aside id="proof" class="proof" hidden><span id="reach"></span><a id="proof-source"></a></aside></div></div>
 </div><div id="visual" tabindex="0" aria-label="Diagram. Show quote and project link" aria-controls="excerpt-slot"><svg viewBox="0 0 600 440" role="group" aria-labelledby="diagramTitle"><title id="diagramTitle">Digital health component layers</title><g id="art"></g></svg><div id="excerpt-slot" hidden><button id="dismiss" aria-label="Close excerpt">×</button><blockquote id="work-note"></blockquote><p id="credit"></p><a id="excerpt"></a></div></div></div>
 <button id="explore">Explore the work ↓</button><nav aria-label="Choose a project"><button><span class="long">Digital Health Components</span><span class="compact">Components</span></button><button aria-label="Determinants of Health"><span class="long">Determinants of Health</span><span class="compact">Determinants</span></button><button>hGraph</button></nav></div></section></main>
 <section class="coding-case" aria-labelledby="coding-title"><div><p>Client work · 3M / CodeRyte</p><h2 id="coding-title">Hospital coding at Memorial Hermann</h2><p>We designed a coding workspace with built-in automation for CodeRyte. Memorial Hermann Hospital saw a <strong>200% increase in coding efficiency and productivity.</strong></p><a href="https://www.goinvo.com/work/3m-coderyte/">Read the CodeRyte case study ↗</a></div></section>`;
@@ -101,19 +101,17 @@ const projects=[
  ['hGraph','Read the hGraph case study','https://www.goinvo.com/work/hgraph/']
 ];
 const narrativeHeadings=[
- 'We build trust by making reasoning easy to follow.',
- 'What should we ask at the next check-in?',
- 'Where should we start the review?'
+ 'Know what your product will ask a patient, and why.',
+ 'Make a short visit count.',
+ 'See what needs attention before the visit.'
 ];
 const story=[
- [0,narrativeHeadings[0],'What should happen when a patient reports a headache? We mapped the conversation in Eva and the rules underneath it. Product and engineering teams can point to the same map when deciding what a release needs.'],
- [.13,narrativeHeadings[0],'Eva asks whether this headache feels like last week’s. The patient answers “No.”'],
- [.42,narrativeHeadings[0],'That “No” leads to a follow-up about pain. Trace it down one layer and you can see the rule that selected the question.'],
- [.62,narrativeHeadings[0],'Before release, a clinician can review whether that follow-up makes sense. An engineer can use the same patient reply to test it.'],
- [.96,narrativeHeadings[1],'Suppose a patient says, “I keep waking up.” A team planning a short check-in has room for one follow-up. Which part of daily life should they ask about?'],
- [1.17,narrativeHeadings[1],'Our map puts sleep alongside activity and mood. With the patient’s own words in mind, the team can set the other topics aside and ask, “What usually wakes you?”'],
- [1.54,narrativeHeadings[2],'Now picture a clinician preparing for a visit. Weight and exercise are both on the record. Which one warrants a closer look before the patient arrives?'],
- [1.78,narrativeHeadings[2],'We designed hGraph to put different measures in the context of their own ranges. In this example, exercise is within range and weight is outside it. The clinician has a reason to open the weight history first.']
+ [0,narrativeHeadings[0],'A different answer can send a patient down a different path.'],
+ [.42,narrativeHeadings[0],'We put the prompt and its rule on one map. Clinicians can challenge the logic before engineers ship it.'],
+ [.96,narrativeHeadings[1],'A patient mentions poor sleep. What might a routine check-in miss?'],
+ [1.17,narrativeHeadings[1],'Our map brings daily life into the conversation. The team can ask what keeps this patient awake.'],
+ [1.54,narrativeHeadings[2],'A list of readings leaves the clinician to work out which one matters.'],
+ [1.78,narrativeHeadings[2],'hGraph shows each measure against its own range. Weight stands out for review while the rest of the record stays in sight.']
 ];
 const NS='http://www.w3.org/2000/svg', art=root.querySelector('#art');
 function element(tag,attrs,parent=art){const el=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,v);parent.append(el);return el}
@@ -278,9 +276,9 @@ function goTo(value){scrollTo({top:sectionOffset()+(.24+value)*extent()/2.24,beh
 const nav=[...root.querySelectorAll('nav button')],media=matchMedia('(prefers-reduced-motion: reduce)');
 let reduced=media.matches,active=-1,frame;
 const openings=[
- ['Make the right thing','Turn scientific and technical advances into commercial opportunities.'],
- ['Proteins to pixels','Deep expertise across biotech, medical devices, clinical intelligence, and healthcare software.'],
- ['Make it real, faster','Decades of product experience amplified by AI-assisted design and engineering.']
+ ['Make the right thing','Find where your science can change care.'],
+ ['Proteins to pixels','Bring the science into the tools people use.'],
+ ['Make it real, faster','Test a working idea before funding a build.']
 ];
 let loopTime=0, lastTime=performance.now(), paused=false, held=false;
 const crossbars=element('g',{'pointer-events':'none'});
