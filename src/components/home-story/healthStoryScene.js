@@ -52,7 +52,7 @@ svg{overflow:hidden}main{height:455svh}
 
 #point h2{display:none}#point{min-height:4em}#visual{isolation:isolate}#visual:focus-visible{outline:1px solid #a9edef}
 #excerpt-slot{position:absolute;z-index:3;right:2%;bottom:1%;display:block;text-align:left;background:#18353d;color:#dbefee;border-left:2px solid #ffbb83;padding:14px 32px 14px 16px;max-width:min(370px,94%);box-shadow:0 6px 20px #142f3655}#excerpt-slot blockquote{font-size:20px;margin:0 0 6px}#credit{font-size:12px;margin:0 0 5px}#dismiss{position:absolute;right:3px;top:0;width:28px;font-size:20px}
-#explore{border-bottom:1px solid #a9edef;color:#dbefee}#dna-labels [role=button]{cursor:pointer}
+#explore{border-bottom:1px solid #a9edef;color:#dbefee}#dna-labels a{cursor:pointer;text-decoration:none}#dna-labels a:hover h2,#dna-labels a:focus-visible h2{text-decoration:underline;text-underline-offset:.12em}
 @media(max-width:720px){#visual svg{height:clamp(220px,42svh,400px)}#excerpt-slot blockquote{font-size:16px}}
 
 #excerpt-slot{display:flex;flex-direction:column;align-items:flex-start;justify-content:start;width:min(370px,96%);max-width:none;right:0;bottom:0;padding:20px 22px;border:1px solid #527078;border-top:2px solid #ffbb83;box-shadow:0 10px 24px #132e3440;text-align:left}
@@ -86,7 +86,7 @@ svg{overflow:hidden}main{height:455svh}
 </style><main id="work"><section class="stage" aria-label="Three GoInvo projects"><div class="spread">
 <header class="top"><span class="controls"><button id="pause" aria-label="Pause opening sequence">Ⅱ</button></span></header>
 <div class="body"><div class="editorial"><div id="hero"><h1>Design is the backbone of better care.</h1><p class="hero-subheading">We help you choose the right product, then design and build it together.</p><figure class="endorsement"><blockquote>“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote><figcaption><strong>Eric Topol, MD</strong><br>Scripps Research Translational Institute</figcaption></figure></div><div class="copy" hidden><p class="project-name" id="project"></p><h2 id="title">Know what your product will ask a patient, and why.</h2><div class="caption"><p id="description"></p><a id="contact" hidden href="#contact">Discuss your product →</a><div id="result" hidden><span>Across the studio</span><strong></strong><small></small></div><aside id="proof" class="proof" hidden><span id="reach"></span><a id="proof-source"></a></aside></div></div>
-<div id="excerpt-slot" inert aria-hidden="true"><button id="dismiss" aria-label="Close excerpt">×</button><blockquote id="work-note"></blockquote><p id="credit"></p><a id="excerpt"></a></div></div><div id="visual" tabindex="0" aria-label="Diagram. Show quote and project link" aria-controls="excerpt-slot"><svg viewBox="0 0 600 440" role="group" aria-labelledby="diagramTitle"><title id="diagramTitle">Digital health component layers</title><g id="art"></g></svg></div></div>
+<div id="excerpt-slot" inert aria-hidden="true"><button id="dismiss" aria-label="Close excerpt">×</button><blockquote id="work-note"></blockquote><p id="credit"></p><a id="excerpt"></a></div></div><div id="visual" tabindex="0" aria-label="Diagram. Show quote and project link" aria-controls="excerpt-slot"><svg viewBox="0 0 600 440" role="group" aria-label="Digital health component layers"><g id="art"></g></svg></div></div>
 <button id="explore">Explore the work ↓</button><nav aria-label="Choose a project"><button><span class="long">Digital Health Components</span><span class="compact">Components</span></button><button aria-label="Determinants of Health"><span class="long">Determinants of Health</span><span class="compact">Determinants</span></button><button>hGraph</button></nav></div></section></main>
 <section class="coding-case" aria-labelledby="coding-title"><div><p>Client work · 3M / CodeRyte</p><h2 id="coding-title">Hospital coding at Memorial Hermann</h2><p>We designed a coding workspace with built-in automation for CodeRyte. Memorial Hermann Hospital saw a <strong>200% increase in coding efficiency and productivity.</strong></p><a href="https://www.goinvo.com/work/3m-coderyte/">Read the CodeRyte case study ↗</a></div></section>`;
 
@@ -324,6 +324,17 @@ const openings=[
  ['Proteins to pixels','Bring the science into the tools people use.'],
  ['Make it real, faster','Test a working idea before funding a build.']
 ];
+const openingLinks=[
+ ['Explore product strategy and research','/services/'],
+ ['See the WuXi NextCODE case study','/work/wuxi-nextcode-familycode/'],
+ ['See the Ipsos Facto case study','/work/ipsos-facto/']
+];
+function setOpeningExcerpt(chapter){
+ const [label,path]=openingLinks[chapter];
+ root.querySelector('#work-note').textContent=openings[chapter][0];
+ root.querySelector('#credit').textContent='';
+ excerpt.textContent=label+' ↗';excerpt.href='https://www.goinvo.com'+path;
+}
 let loopTime=0, lastTime=performance.now(), paused=false;
 const crossbars=element('g',{'pointer-events':'none'});
 art.prepend(crossbars);
@@ -332,7 +343,7 @@ const sixth=element('path',{'pointer-events':'none',stroke:'#ffbb83'});
 const dnaLabels=element('g',{id:'dna-labels'});
 const labelOrder=[0,2,1];
 const labels=labelOrder.map((chapter,section)=>{
- const g=element('g',{role:'button',tabindex:0,'aria-label':openings[chapter][0]},dnaLabels);
+ const g=element('a',{href:'https://www.goinvo.com'+openingLinks[chapter][1],tabindex:0,'aria-label':openings[chapter][0]+'. '+openingLinks[chapter][0]},dnaLabels);
  const line=element('path',{fill:'none',stroke:'#a9edef','stroke-width':1},g);
  const dot=element('circle',{r:3,fill:'#ffdec3'},g);
  const flag=element('foreignObject',{},g);
@@ -341,8 +352,8 @@ const labels=labelOrder.map((chapter,section)=>{
  const heading=document.createElement('h2'), sub=document.createElement('p');
  heading.textContent=openings[chapter][0];sub.textContent=openings[chapter][1];
  copy.append(heading,sub);flag.append(copy);
- function select(){loopTime=section*6500;pause(true);render();dismissed=false;showPanel()}
- g.onclick=select;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select()}};
+ function previewLink(){setOpeningExcerpt(chapter);dismissed=false;showPanel()}
+ g.onpointerenter=previewLink;g.onfocus=previewLink;
  return {line,dot,flag,copy,chapter};
 });
 function helix(section,strand,q,angle){
@@ -397,7 +408,7 @@ function draw(progress){
  root.querySelector('#pause').disabled=progress>-.235||reduced;
  const beat=story.filter(([start])=>value>=start).at(-1);
  root.querySelector('#project').textContent=projects[stage][0];
- root.querySelector('#diagramTitle').textContent=projects[stage][0]+'. '+beat[2];
+ art.ownerSVGElement.setAttribute('aria-label',blend<.5?'Three ways GoInvo helps product teams':projects[stage][0]+'. '+beat[2]);
  if(root.querySelector('#title').textContent!==beat[1])root.querySelector('#title').textContent=beat[1];
  const description=root.querySelector('#description');
  if(description.textContent!==beat[2])description.textContent=beat[2];
@@ -572,8 +583,9 @@ function draw(progress){
  const tag=question?'Intervention rules':['Eva chat','Ask about sleep','Review weight'][stage];
  excerptIndex=stage===0?Number(question):stage+1;
  const onDNA=blend<.5;
- if(panel.inert){
- const [quote,source,link,href]=sources[onDNA?[0,2,3][stage]:excerptIndex];
+ if(panel.inert&&onDNA)setOpeningExcerpt(chapter);
+ if(panel.inert&&!onDNA){
+ const [quote,source,link,href]=sources[excerptIndex];
  root.querySelector('#work-note').textContent='“'+quote+'”';
  root.querySelector('#credit').textContent=source;
  excerpt.textContent=link+' ↗';excerpt.href=href;
@@ -582,7 +594,7 @@ function draw(progress){
  featureLabel.textContent=tag;
  spot.setAttribute('aria-label','Inspect '+tag+' in '+projects[stage][0]);
  spot.style.visibility=(stage===1&&chooseSleep<.85)||(stage===2&&compare<.85)||blend<.97||(stage===0&&open>.4)||(t>0&&t<1)||(u>0&&u<1)?'hidden':'visible';
- if(stage!==active){active=stage;const [name,linkLabel,url]=projects[stage];root.querySelector('#diagramTitle').textContent=name+'. '+beat[1]+' '+beat[2];nav.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))}
+ if(stage!==active){active=stage;nav.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))}
 }
 function extent(){return root.querySelector('main').offsetHeight-root.querySelector('.stage').offsetHeight}
 function sectionOffset(){return Math.max(0,host.getBoundingClientRect().top+window.scrollY-50)}
@@ -609,10 +621,11 @@ visual.onpointerleave=scheduleClose;
 visual.onfocusin=()=>showPanel();
 visual.onfocusout=scheduleClose;
 visual.onclick=e=>{
- if(panel.contains(e.target))return;
+ if(panel.contains(e.target)||e.target.closest('#dna-labels a'))return;
  e.preventDefault();dismissed=false;showPanel();
 };
 visual.onkeydown=e=>{
+ if(e.target.closest('#dna-labels a')&&e.key!=='Escape')return;
  if(e.key==='Escape'){dismissPanel();visual.focus({preventScroll:true})}
  if((e.key==='Enter'||e.key===' ')&&!panel.contains(e.target)){e.preventDefault();dismissed=false;showPanel();excerpt.focus({preventScroll:true})}
 };
