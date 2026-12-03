@@ -23,7 +23,7 @@ export function HealthStoryLead({ low }: { low: boolean }) {
   return <section id="lead" ref={host} aria-label="Healthcare design at GoInvo" className="-mx-7 bg-tertiary text-white md:mx-0">
     <div className="mx-auto max-w-6xl px-7 py-28">
       <h1 className="font-serif text-6xl">Design is the backbone of better care.</h1>
-      <p>We help health product teams decide what’s worth building before they invest in it.</p>
+      <p>We help you decide what’s worth building, then design and build it with you.</p>
       <a href="#human">Explore the work ↓</a>
     </div>
   </section>
