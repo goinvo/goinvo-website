@@ -155,6 +155,7 @@ element('circle',{cx:300,cy:213,r:3,fill:'#24434d'},wheel);
 element('path',{d:'M295 223v-4q5-5 10 0v4 M298 219v11 M302 219v11',stroke:'#24434d','stroke-width':2.5,'stroke-linecap':'round',fill:'none'},wheel);
 
 const rings=[162,136,108,80,50], band=[144,120,118,117,116];
+const gridLineWidth=.7;
 const grids=[];
 const bubbles=[];
 const chatType={'font-family':'var(--font-sans, Open Sans, sans-serif)','font-weight':400,'font-style':'normal'};
@@ -174,7 +175,7 @@ const answer=replies[1];
 const motifs=[];
 const layers=tones.map((color,index)=>{
  const plane=element('path',{stroke:color,'stroke-width':1.35});
- grids.push(element('path',{fill:'none',stroke:color,'stroke-width':.7}));
+ grids.push(element('path',{fill:'none',stroke:color,'stroke-width':gridLineWidth}));
  // Place each drawing on its own plane, in the same back-to-front order as the stack.
  const motif=element('g',{stroke:color,'stroke-width':2,fill:'none','stroke-linejoin':'round'});
  motifs.push(motif);
@@ -200,7 +201,7 @@ const layers=tones.map((color,index)=>{
  }else{
   for(const [x,y,w,h] of [[-66,-36,88,52],[-8,-8,74,46]]){
    const group=element('a',{href:'https://github.com/goinvo/DigitalHealthServiceComponents/wiki/Terminology','aria-label':bubbles.length?'Patient reply. Read the project documentation.':'Eva chat. Read the project documentation.'},motif);
-   const box=element('rect',{fill:'#33555c','vector-effect':'non-scaling-stroke','stroke-width':1.15},group);
+   const box=element('rect',{fill:'#33555c','stroke-width':gridLineWidth},group);
    const preview=element('path',{d:'M'+(x+9)+' '+(y+13)+'h40m-40 10h26'},group);
    const words=element('g',{stroke:'none',fill:'#dbefee',...chatType},group);
    bubbles.push({group,box,preview,words,x,y,w,h});
@@ -219,7 +220,7 @@ const layers=tones.map((color,index)=>{
 });
 const choices=element('g',{'aria-hidden':'true',...chatType},motifs[4]);
 for(const reply of [replies[0],replies[2]]){
- element('rect',{x:reply.x,y:replyY,width:reply.width,height:replyHeight,rx:replyHeight/2,fill:'#24434d',stroke:'#b1d3d7','stroke-width':1,'vector-effect':'non-scaling-stroke'},choices);
+ element('rect',{x:reply.x,y:replyY,width:reply.width,height:replyHeight,rx:replyHeight/2,fill:'#24434d',stroke:'#b1d3d7','stroke-width':gridLineWidth},choices);
  element('text',{x:reply.cx,y:reply.cy,fill:'#dbefee',stroke:'none','font-size':14,'text-anchor':'middle','dominant-baseline':'central'},choices).textContent=reply.label;
 }
 const avatars=bubbles.map(({group},i)=>{
@@ -227,7 +228,7 @@ const avatars=bubbles.map(({group},i)=>{
  element('circle',{r:10},g);
  if(i){element('circle',{cy:-2,r:2.4},g);element('path',{d:'M-5 5q1-6 5-5q4 0 5 5',fill:'none'},g)}
  else{element('rect',{x:-5,y:-3,width:10,height:7,rx:2},g);element('path',{d:'M0 -6v3m-2 3v.5m4-.5v.5'},g)}
- for(const child of g.children){child.setAttribute('vector-effect','non-scaling-stroke');child.setAttribute('stroke-width','1.15')}
+ g.setAttribute('stroke-width',gridLineWidth);
  return g;
 });
 const gesture=element('g',{'aria-hidden':'true','pointer-events':'none'},motifs[4]);
