@@ -430,7 +430,7 @@ function draw(progress){
  const evidence=value>=1.78
   ? ['Adopted by Walgreens, Crossover Health, NextGen, and Citizen Health.','https://www.goinvo.com/work/hgraph/']
   : value>=1.17&&stage===1
-   ? ['The Royal Dutch Medical Association cites this map in its recommendations on health policy.','https://www.knmg.nl/download/verkiezingsboodschap-knmg']
+   ? ['Royal Dutch Medical Association citation (Dutch PDF, p. 1, note 1)','/sources/knmg-health-policy.pdf#page=1:~:text=Determinantsofhealth.org']
    : null;
  const figures=[
   ['1B prescriptions','Through software designed by GoInvo.'],
