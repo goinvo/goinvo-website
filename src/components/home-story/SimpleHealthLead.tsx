@@ -33,7 +33,7 @@ function ProjectDrawing({ index, progress, pointerY, low }: { index: number; pro
   const id=useId()
   const svg=useRef<SVGSVGElement>(null)
   const matrix=pointerY!==null ? svg.current?.getScreenCTM() : null
-  const sliceY=matrix && pointerY!==null ? (pointerY-matrix.f)/matrix.d : index===0 ? 74 : -200
+  const sliceY=matrix && pointerY!==null ? (pointerY-matrix.f)/matrix.d : -200
   const sliceHeight=54
   const sliceTop=sliceY-sliceHeight/2
   const opening=1-progress
@@ -53,18 +53,6 @@ function ProjectDrawing({ index, progress, pointerY, low }: { index: number; pro
         <rect width="240" height="144" fill="white"/><rect width="240" y={sliceTop} height={sliceHeight} fill="black" opacity={opening}/>
       </mask>
     </defs>
-    <g opacity={opening} transform={`rotate(${[-7,5,-4][index]} 120 72)`}>
-      <g className={low ? undefined : styles.print} style={{animationDelay:`${-index*1.4}s`}}>
-        <rect x="49" y="30" width="142" height="84" rx="2" fill="#eff4ec"/>
-        <image href={projects[index].image} x="49" y="30" width="142" height="84" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}-print)`}/>
-      </g>
-    </g>
-    <g clipPath={`url(#${id}-slice)`} opacity={opening} data-project-slice>
-      <rect x="4" y={sliceTop} width="232" height={sliceHeight} fill="#24434d"/>
-      <use href={'#'+id+'-details'}/>
-      {[0,1].map(strand=><path key={strand} stroke={stroke} d={Array.from({length:61},(_,i)=>(i?'L':'M')+diagramPoint(index,strand,i/60).join(' ')).join(' ')}/>)}
-      <path d={`M35 ${sliceTop+.5}h170 M35 ${sliceTop+sliceHeight-.5}h170`} stroke={stroke} strokeWidth=".8"/>
-    </g>
     <g opacity={1-progress} mask={`url(#${id}-strand)`}>{Array.from({length:10},(_,i)=>{
       const t=(i+.5)/10, a=dna(t,0), b=dna(t,1)
       return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#a9edef" />
@@ -81,6 +69,18 @@ function ProjectDrawing({ index, progress, pointerY, low }: { index: number; pro
       }).join(' ')
       return <path key={strand} mask={`url(#${id}-strand)`} d={d} stroke={strand?stroke:'#b1d3d7'} strokeWidth={1.5+(1-progress)*2} fill={progress===1&&index===2&&strand?'#a9edef22':'none'} />
     })}
+    <g opacity={opening} transform={`rotate(${[-7,5,-4][index]} 120 72)`}>
+      <g className={low ? undefined : styles.print} style={{animationDelay:`${-index*1.4}s`}}>
+        <rect x="49" y="30" width="142" height="84" rx="2" fill="#eff4ec"/>
+        <image href={projects[index].image} x="49" y="30" width="142" height="84" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}-print)`}/>
+      </g>
+    </g>
+    <g clipPath={`url(#${id}-slice)`} opacity={opening} data-project-slice>
+      <rect x="4" y={sliceTop} width="232" height={sliceHeight} fill="#24434d"/>
+      <use href={'#'+id+'-details'}/>
+      {[0,1].map(strand=><path key={strand} stroke={stroke} d={Array.from({length:61},(_,i)=>(i?'L':'M')+diagramPoint(index,strand,i/60).join(' ')).join(' ')}/>)}
+      <path d={`M35 ${sliceTop+.5}h170 M35 ${sliceTop+sliceHeight-.5}h170`} stroke={stroke} strokeWidth=".8"/>
+    </g>
   </svg>
 }
 
