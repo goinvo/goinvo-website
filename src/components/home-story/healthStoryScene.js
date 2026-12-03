@@ -83,6 +83,9 @@ svg{overflow:hidden}main{height:455svh}
 .editorial>#hero,.editorial>.copy{transition:filter 160ms ease,visibility 0s}
 .editorial[data-reading]>#hero,.editorial[data-reading]>.copy{filter:opacity(0);visibility:hidden;transition:filter 140ms ease,visibility 0s 140ms}
 :host([data-story-low]) .editorial>#hero,:host([data-story-low]) .editorial>.copy,:host([data-story-low]) .editorial>#excerpt-slot{transition:none;transform:none}
+@media(pointer:coarse){
+ main{--pin-height:calc(100svh - var(--spacing-header-height,50px));height:calc(var(--pin-height) + (455svh - var(--pin-height)) / var(--story-speed,1))}
+}
 </style><main id="work"><section class="stage" aria-label="Three GoInvo projects"><div class="spread">
 <header class="top"><span class="controls"><button id="pause" aria-label="Pause opening sequence">Ⅱ</button></span></header>
 <div class="body"><div class="editorial"><div id="hero"><h1>Design is the backbone of better care.</h1><p class="hero-subheading">We help you choose the right product, then design and build it together.</p><figure class="endorsement"><blockquote>“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote><figcaption><strong>Eric Topol, MD</strong><br>Scripps Research Translational Institute</figcaption></figure></div><div class="copy" hidden><p class="project-name" id="project"></p><h2 id="title">Know what your product will ask a patient, and why.</h2><div class="caption"><p id="description"></p><a id="contact" hidden href="#contact">Discuss your product →</a><div id="result" hidden><span></span><strong></strong><small></small></div><aside id="proof" class="proof" hidden><span id="reach"></span><a id="proof-source"></a></aside></div></div>

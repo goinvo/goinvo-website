@@ -3,7 +3,7 @@
 import { sublineFor, taglineFor, type Subline, type Tagline } from '@/components/home-story/taglines'
 import { taglinePickerEnabled } from '@/components/home-story/TaglinePicker'
 import { publishHeadlineControl } from '@/components/review/headlineBridge'
-import { useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from 'react'
 import { usePageTransition } from '@/context/PageTransitionContext'
 import { prototypeHeaderById } from '@/lib/prototypeHeaders'
 import { useRouter, useSearchParams } from 'next/navigation'
@@ -363,7 +363,7 @@ function Work({ title, low, ready, selected, choose, view, chooseView, headline,
     return () => { observer.disconnect(); removeEventListener('resize', measure); settle() }
   }, [live, item.id, progress, scrollProgress, restTop, restBottom, leftGap, rightGap, zoneRest])
   const panelStyle = !viewport.measured ? undefined : live ? { marginLeft, width } : { marginLeft: viewport.wide ? `${openingShare}%` : '0%', width: viewport.wide ? `${100 - openingShare}%` : '100%' }
-  return <section ref={section} id="human" data-scene="component-assembly" data-story-live={live} aria-labelledby="human-title" className={cn('scene relative bg-white', live ? 'is-live h-[185svh]' : 'is-rest min-[1100px]:min-h-svh')}>
+  return <section ref={section} id="human" data-scene="component-assembly" data-story-live={live} aria-labelledby="human-title" className={cn('scene relative bg-white', live ? 'is-live h-[185svh] [@media(pointer:coarse)]:h-[calc(100svh+85svh/var(--story-speed,1))]' : 'is-rest min-[1100px]:min-h-svh')}>
     {live && <span id="work-result" aria-hidden="true" className="absolute left-0 top-[80svh]" />}
     <Opening title={title} headline={headline} subline={subline} review={review} low={low} ready={ready} selected={selected} choose={select} view={view} chooseView={selectView} progress={progress} live={live} openingRef={opening} top={aligned ? restTop : undefined} spacerRef={leftSpacer} gap={aligned ? leftGap : undefined} />
     <motion.div ref={panel} id="work" role="region" aria-labelledby="work-title" style={{ ...panelStyle, ...(aligned ? { paddingTop: panelTop, paddingBottom: panelBottom } : {}) }} className={cn('relative ml-0 flex w-full flex-col px-5 pb-24 pt-8 md:px-[4vw] min-[1100px]:ml-[31%] min-[1100px]:w-[69%] min-[1100px]:pt-24', low || !viewport.wide ? 'min-h-svh' : 'h-svh min-h-[680px]', live && 'sticky top-0')}>
@@ -656,7 +656,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
 
   return (
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
-      <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper }} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
+      <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper, '--story-speed': prefs.scrollMultiplier } as CSSProperties} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
             <HealthStoryLead low={low} />

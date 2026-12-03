@@ -95,7 +95,7 @@ export function AccessibilitySettings() {
       <div data-access-list className="flex min-h-0 flex-col gap-1 overflow-auto">
         <Switch name="motion" label="Low motion" hint="Stops scroll effects and page transitions." on={low} toggle={toggleMotion} />
         <label className="flex min-h-12 items-center justify-between gap-3 px-3 py-2 text-base">
-          Mouse wheel speed
+          <span>Scroll speed<span className="block text-sm text-gray">Faster wheel scrolling and fewer swipes through animations.</span></span>
           <select data-access-setting="scrollMultiplier" value={prefs.scrollMultiplier}
             onChange={event => setAccessPrefs({ scrollMultiplier: SCROLL_MULTIPLIERS.find(speed => String(speed) === event.target.value) ?? 1 })}
             className="min-h-11 rounded border border-gray bg-white px-2 text-black">

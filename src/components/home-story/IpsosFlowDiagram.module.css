@@ -1,4 +1,7 @@
 .track { position:relative; margin:0; height:390svh; }
+@media (pointer:coarse) {
+ .track[data-still=false] { --fixed-space:calc(100svh - var(--spacing-header-height,72px) + 16vh);height:calc(var(--fixed-space) + (390svh - var(--fixed-space)) / var(--story-speed,1)); }
+}
 .stage { --cue-inset:max(1.5rem,env(safe-area-inset-bottom)); position:sticky; top:var(--spacing-header-height,72px); height:calc(100svh - var(--spacing-header-height,72px)); display:grid; grid-template-areas:"art" "caption" "cue";grid-template-rows:minmax(0,1fr) auto calc(44px + var(--cue-inset)); grid-template-columns:minmax(0,1fr); align-items:center; }
 .art { grid-area:art; display:block; width:100%; height:100%; touch-action:pan-y; cursor:auto; }
 .scene {grid-area:art;position:relative;width:100%;height:100%;min-height:0;}
