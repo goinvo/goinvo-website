@@ -85,7 +85,7 @@ svg{overflow:hidden}main{height:455svh}
 :host([data-story-low]) .editorial>#hero,:host([data-story-low]) .editorial>.copy,:host([data-story-low]) .editorial>#excerpt-slot{transition:none;transform:none}
 </style><main id="work"><section class="stage" aria-label="Three GoInvo projects"><div class="spread">
 <header class="top"><span class="controls"><button id="pause" aria-label="Pause opening sequence">Ⅱ</button></span></header>
-<div class="body"><div class="editorial"><div id="hero"><h1>Design is the backbone of better care.</h1><p class="hero-subheading">We help you choose the right product, then design and build it together.</p><figure class="endorsement"><blockquote>“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote><figcaption><strong>Eric Topol, MD</strong><br>Scripps Research Translational Institute</figcaption></figure></div><div class="copy" hidden><p class="project-name" id="project"></p><h2 id="title">Know what your product will ask a patient, and why.</h2><div class="caption"><p id="description"></p><a id="contact" hidden href="#contact">Discuss your product →</a><div id="result" hidden><span>Across the studio</span><strong></strong><small></small></div><aside id="proof" class="proof" hidden><span id="reach"></span><a id="proof-source"></a></aside></div></div>
+<div class="body"><div class="editorial"><div id="hero"><h1>Design is the backbone of better care.</h1><p class="hero-subheading">We help you choose the right product, then design and build it together.</p><figure class="endorsement"><blockquote>“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote><figcaption><strong>Eric Topol, MD</strong><br>Scripps Research Translational Institute</figcaption></figure></div><div class="copy" hidden><p class="project-name" id="project"></p><h2 id="title">Know what your product will ask a patient, and why.</h2><div class="caption"><p id="description"></p><a id="contact" hidden href="#contact">Discuss your product →</a><div id="result" hidden><span></span><strong></strong><small></small></div><aside id="proof" class="proof" hidden><span id="reach"></span><a id="proof-source"></a></aside></div></div>
 <div id="excerpt-slot" inert aria-hidden="true"><button id="dismiss" aria-label="Close excerpt">×</button><blockquote id="work-note"></blockquote><p id="credit"></p><a id="excerpt"></a></div></div><div id="visual" tabindex="0" aria-label="Diagram. Show quote and project link" aria-controls="excerpt-slot"><svg viewBox="0 0 600 440" role="group" aria-label="Digital health component layers"><g id="art"></g></svg></div></div>
 <button id="explore">Explore the work ↓</button><nav aria-label="Choose a project"><button><span class="long">Digital Health Components</span><span class="compact">Components</span></button><button aria-label="Determinants of Health"><span class="long">Determinants of Health</span><span class="compact">Determinants</span></button><button>hGraph</button></nav></div></section></main>
 <section class="coding-case" aria-labelledby="coding-title"><div><p>Client work · 3M / CodeRyte</p><h2 id="coding-title">Hospital coding at Memorial Hermann</h2><p>We designed a coding workspace with built-in automation for CodeRyte. Memorial Hermann Hospital saw a <strong>200% increase in coding efficiency and productivity.</strong></p><a href="https://www.goinvo.com/work/3m-coderyte/">Read the CodeRyte case study ↗</a></div></section>`;
@@ -434,13 +434,13 @@ function draw(progress){
    : null;
  const figures=[
   ['1B prescriptions','Through software designed by GoInvo.'],
-  ['160M patients','Across clinical analytics, care planning, and risk adjustment systems we designed.'],
+  ['160M patients','Across clinical analytics, care planning, and risk adjustment systems we designed.','Our work has been used by'],
   ['92% repeat clients','The share of GoInvo clients who return for more work.']
  ];
  const figure=value<.13?figures[0]:value>=1.54&&value<1.78?figures[1]:value>=1.92?figures[2]:null;
  const result=root.querySelector('#result');
  result.hidden=!figure;
- if(figure){result.querySelector('strong').textContent=figure[0];result.querySelector('small').textContent=figure[1]}
+ if(figure){result.querySelector('span').textContent=figure[2]??'Across the studio';result.querySelector('strong').textContent=figure[0];result.querySelector('small').textContent=figure[1]}
  const proof=root.querySelector('#proof');
  proof.hidden=!evidence;
  if(evidence){root.querySelector('#reach').textContent=stage===1?'GoInvo has tracked 2,174 citations. ':'';const link=root.querySelector('#proof-source');link.textContent=evidence[0];link.href=evidence[1]}
