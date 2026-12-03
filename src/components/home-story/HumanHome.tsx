@@ -396,6 +396,7 @@ function Work({ title, low, ready, selected, choose, view, chooseView, headline,
           {!low && <span ref={cue} data-case-cue className={cn('pointer-events-none absolute left-0 top-0 w-max items-center gap-3 bg-white px-3 py-2 text-base leading-snug text-black opacity-0 transition-opacity duration-300 group-focus-visible:opacity-100', cuePlaced && 'group-hover:opacity-100', ' motion-reduce:transition-none', live && insightShown ? 'hidden' : 'inline-flex')} style={{ transform: 'translate(16px, 16px)' }}>Read the case study <Arrow /></span>}
         </a>
       </motion.div>
+      {(low || !viewport.wide) && <TextLink href={item.href} className="mb-6 self-start">Read the case study</TextLink>}
       {!live && <div data-story-insight className="mb-6"><p className={cn('mb-2 mt-0', type.label)}>{detailInsight.eyebrow}</p><p className={cn('m-0 max-w-[34ch]', type.title)}>{detailInsight.statement}</p></div>}
       <ul id="work-actions" data-action-list className={cn('m-0 mb-5 list-none space-y-5 p-0 text-[18px] leading-snug', !low && !still && 'md:sr-only')}>{item.solutions.map((solution, index) => <li key={solution} className="border-l-4 border-secondary bg-white p-3"><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{emphasizeAnnotation(solution, item.emphasis[index])}</strong><span className="mt-2 block">{item.reasoning[index]}</span></li>)}</ul>
     </motion.div>
@@ -520,7 +521,7 @@ function Trust({ low }: { low: boolean }) {
 
 /** Big organizations, told the same way as the rest of the page: the person
  * the system lost, then what changed once the work fit them. */
-function EvidenceRow({ scene, index, low, showQuote }: { showQuote: boolean; scene: typeof humanEvidence[number]; index: number; low: boolean }) {
+function EvidenceRow({ scene, index, low }: { scene: typeof humanEvidence[number]; index: number; low: boolean }) {
   const row = useRef<HTMLLIElement>(null)
   const { scrollYProgress } = useScroll({ target: row, offset: ['start 0.95', 'start 0.45'], trackContentSize: true })
   const crop = useTransform(scrollYProgress, [0, 1], ['inset(14% 0 14% 0)', 'inset(0% 0 0% 0)'])
@@ -536,7 +537,6 @@ function EvidenceRow({ scene, index, low, showQuote }: { showQuote: boolean; sce
       <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
       <p className={cn('mb-4 mt-3 max-w-[40ch]', type.body)}>{scene.result}</p>
       <TextLink href={`https://www.goinvo.com${scene.href}/`}>Read the case study</TextLink>
-      {showQuote && scene.id === 'coderyte' && <div className="mt-8"><WorkQuote speaker="moon" /></div>}
     </div>
   </li>
 }
@@ -549,7 +549,7 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
   facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
 }
 
-function Evidence({ low, selected, heading, lead, showQuotes = false }: { showQuotes?: boolean; low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
+function Evidence({ low, selected, heading, lead }: { low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
   const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead !== undefined ? { lead } : {}) }
   const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
   return <Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
@@ -557,7 +557,7 @@ function Evidence({ low, selected, heading, lead, showQuotes = false }: { showQu
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
-    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} showQuote={showQuotes} />)}</ul>
+    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
     <div className="flex flex-col gap-4 border-t border-black/15 pt-10 md:flex-row md:items-end md:justify-between">
       <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
       <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>
@@ -659,8 +659,11 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
             <Lead />
+            <section aria-labelledby="human-title">
             <Work title={'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
-            <Evidence showQuotes low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
+            <div className="mx-auto max-w-4xl px-5 py-12 md:px-12 md:py-20"><WorkQuote speaker="moon" /></div>
+            </section>
+            <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
             <Disappear low={low} />
             <Imagine />
           </div>

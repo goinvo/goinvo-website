@@ -63,10 +63,10 @@ export function Lead() {
 export function WorkQuote({ speaker }: { speaker: keyof typeof outcomesQuotes }) {
   const { quote, name, role, source } = outcomesQuotes[speaker]
   const featured = speaker === 'topol'
-  return <figure className="relative m-0 max-w-[54ch] pl-7 md:pl-9">
+  return <figure className={cn("relative m-0 pl-7 md:pl-9", speaker !== "moon" && "max-w-[54ch]")}>
     <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 select-none font-serif text-[3rem] leading-[.86] text-secondary md:text-[3.5rem]">“</span>
     <blockquote cite={source} className={cn('m-0 text-pretty font-serif font-normal leading-[1.23] text-tertiary',
-      featured ? 'max-w-[36ch] text-[clamp(1.5rem,2.2vw,2rem)]' : 'max-w-[41ch] text-[clamp(1.25rem,1.6vw,1.55rem)]')}>{quote}”</blockquote>
+      speaker === 'moon' ? 'max-w-[34ch] text-[clamp(1.75rem,3.4vw,3.25rem)]' : featured ? 'max-w-[36ch] text-[clamp(1.5rem,2.2vw,2rem)]' : 'max-w-[41ch] text-[clamp(1.25rem,1.6vw,1.55rem)]')}>{quote}”</blockquote>
     <figcaption className="mt-4 flex items-center gap-3 text-sm leading-snug">
       {featured && <Image src={`${imageBase}/eric-topol.jpg`} width={44} height={44} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />}
       <span><strong className="block font-semibold">{name}</strong><span className="block text-gray">{role}</span></span>
