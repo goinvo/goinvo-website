@@ -154,6 +154,7 @@ element('path',{d:'M295 223v-4q5-5 10 0v4 M298 219v11 M302 219v11',stroke:'#2443
 const rings=[162,136,108,80,50], band=[144,120,118,117,116];
 const grids=[];
 const bubbles=[];
+const chatType={'font-family':'open-sans, sans-serif','font-weight':400,'font-style':'normal'};
 const prompt={x:-86,y:-50,width:188,padding:13,lineHeight:17};
 const promptHeight=2*prompt.padding+11+5+2*prompt.lineHeight;
 const replyHeight=28,replyGap=7;
@@ -197,7 +198,7 @@ const layers=tones.map((color,index)=>{
    const group=element('a',{href:'https://github.com/goinvo/DigitalHealthServiceComponents/wiki/Terminology','aria-label':bubbles.length?'Patient reply. Read the project documentation.':'Eva chat. Read the project documentation.'},motif);
    const box=element('path',{fill:'#33555c','vector-effect':'non-scaling-stroke','stroke-width':1.15},group);
    const preview=element('path',{d:'M'+(x+9)+' '+(y+13)+'h40m-40 10h26'},group);
-   const words=element('g',{stroke:'none',fill:'#dbefee','font-family':'open-sans, sans-serif'},group);
+   const words=element('g',{stroke:'none',fill:'#dbefee',...chatType},group);
    bubbles.push({group,box,preview,words,x,y,w,h});
   }
   function say(bubble,x,y,text,size,color,anchor='start'){
@@ -221,7 +222,7 @@ function bubbleOutline(x,y,w,h,r,tail,right){
  return 'M'+(x+r)+' '+y+'H'+(end-r)+arc+r+' '+r+'V'+(b-r)+arc+(-r)+' '+r+notch+
   'H'+(x+r)+arc+(-r)+' '+(-r)+'V'+(y+r)+arc+r+' '+(-r)+'Z';
 }
-const choices=element('g',{'aria-hidden':'true'},motifs[4]);
+const choices=element('g',{'aria-hidden':'true',...chatType},motifs[4]);
 for(const reply of [replies[0],replies[2]]){
  element('rect',{x:reply.x,y:replyY,width:reply.width,height:replyHeight,rx:replyHeight/2,fill:'#24434d',stroke:'#b1d3d7','stroke-width':1,'vector-effect':'non-scaling-stroke'},choices);
  element('text',{x:reply.cx,y:reply.cy,fill:'#dbefee',stroke:'none','font-size':14,'text-anchor':'middle','dominant-baseline':'central'},choices).textContent=reply.label;
@@ -298,10 +299,10 @@ function dismissPanel(){hidePanel();dismissed=true}
 const answerStart={x:300+answer.cx,y:106+answer.cy};
 const route=element('path',{d:'M'+answerStart.x+' '+answerStart.y+' C388 165 349 200 300 220',pathLength:1,fill:'none',stroke:'#ffbb83','stroke-width':2.4,'stroke-linecap':'round'});
 
-const ruleCard=element('a',{href:'https://github.com/goinvo/DigitalHealthServiceComponents','aria-label':'Read about the intervention engine'});
+const ruleCard=element('a',{...chatType,href:'https://github.com/goinvo/DigitalHealthServiceComponents','aria-label':'Read about the intervention engine'});
 element('rect',{x:146,y:234,width:181,height:57,rx:2,fill:'#18353d',stroke:'#ffbb83'},ruleCard);
 element('path',{d:'M300 220v14',stroke:'#ffbb83'},ruleCard);
-element('text',{x:155,y:250,fill:'#ffdec3','font-size':11,'font-family':'monospace'},ruleCard).textContent='If the reply is “No”';
+element('text',{x:155,y:250,fill:'#ffdec3','font-size':10},ruleCard).textContent='If the reply is “No”';
 element('text',{x:155,y:271,fill:'white','font-size':14},ruleCard).textContent='How painful, from 1 to 10?';
 const routeLength=route.getTotalLength();
 function reveal(value,start,inEnd,outStart,end){
