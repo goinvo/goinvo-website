@@ -154,6 +154,18 @@ element('path',{d:'M295 223v-4q5-5 10 0v4 M298 219v11 M302 219v11',stroke:'#2443
 const rings=[162,136,108,80,50], band=[144,120,118,117,116];
 const grids=[];
 const bubbles=[];
+const prompt={x:-86,y:-50,width:188,padding:13,lineHeight:17};
+const promptHeight=2*prompt.padding+11+5+2*prompt.lineHeight;
+const replyHeight=28,replyGap=7;
+const replyY=prompt.y+promptHeight+9;
+const replyWidths=[44,40,62];
+let replyX=prompt.x+prompt.width-replyWidths.reduce((sum,w)=>sum+w,0)-2*replyGap;
+const replies=['Yes','No','Unsure'].map((label,i)=>{
+ const width=replyWidths[i],x=replyX;
+ replyX+=width+replyGap;
+ return {label,x,width,cx:x+width/2,cy:replyY+replyHeight/2};
+});
+const answer=replies[1];
 const motifs=[];
 const layers=tones.map((color,index)=>{
  const plane=element('path',{stroke:color,'stroke-width':1.35});
@@ -188,13 +200,14 @@ const layers=tones.map((color,index)=>{
    const words=element('g',{stroke:'none',fill:'#dbefee','font-family':'open-sans, sans-serif'},group);
    bubbles.push({group,box,preview,words,x,y,w,h});
   }
-  function say(bubble,x,y,text,size,color){
-   element('text',{x,y,fill:color,'font-size':size},bubble.words).textContent=text;
+  function say(bubble,x,y,text,size,color,anchor='start'){
+   element('text',{x,y,fill:color,'font-size':size,'text-anchor':anchor,'dominant-baseline':'central'},bubble.words).textContent=text;
   }
-  say(bubbles[0],-73,-24,'Eva',10,'#a9edef');
-  say(bubbles[0],-77,-5,'Is it similar to the one',14,'#fff');
-  say(bubbles[0],-77,12,'you had a week ago?',14,'#fff');
-  say(bubbles[1],31,40,'No',14,'currentColor');
+  const left=prompt.x+prompt.padding,top=prompt.y+prompt.padding;
+  say(bubbles[0],left,top+5.5,'Eva',10,'#a9edef');
+  say(bubbles[0],left,top+16+prompt.lineHeight/2,'Is it similar to the one',14,'#fff');
+  say(bubbles[0],left,top+16+1.5*prompt.lineHeight,'you had a week ago?',14,'#fff');
+  say(bubbles[1],answer.cx,answer.cy,answer.label,14,'currentColor','middle');
 
  }
  return plane;
@@ -202,19 +215,19 @@ const layers=tones.map((color,index)=>{
 // A continuous outline lets the tile corners soften and the tail grow out of the edge.
 function bubbleOutline(x,y,w,h,r,tail,right){
  const b=y+h, end=x+w;
- const tip=right?end-9:x+9;
- return 'M'+(x+r)+' '+y+'H'+(end-r)+'Q'+end+' '+y+' '+end+' '+(y+r)+
-  'V'+(b-r)+'Q'+end+' '+b+' '+(end-r)+' '+b+'H'+(tip+4*tail)+
-  'l'+((right?4:-12)*tail)+' '+(7*tail)+'L'+(tip-4*tail)+' '+b+
-  'H'+(x+r)+'Q'+x+' '+b+' '+x+' '+(b-r)+'V'+(y+r)+'Q'+x+' '+y+' '+(x+r)+' '+y+'Z';
+ const base=right?end-r-6:x+r+6;
+ const notch=tail>0?'H'+(base+4*tail)+'l'+((right?3:-10)*tail)+' '+(6*tail)+'L'+(base-4*tail)+' '+b:'';
+ const arc='a'+r+' '+r+' 0 0 1 ';
+ return 'M'+(x+r)+' '+y+'H'+(end-r)+arc+r+' '+r+'V'+(b-r)+arc+(-r)+' '+r+notch+
+  'H'+(x+r)+arc+(-r)+' '+(-r)+'V'+(y+r)+arc+r+' '+(-r)+'Z';
 }
 const choices=element('g',{'aria-hidden':'true'},motifs[4]);
-for(const [label,x,w] of [['Yes',-38,43],['Unsure',72,64]]){
- element('rect',{x,y:22,width:w,height:28,rx:14,fill:'#24434d',stroke:'#b1d3d7','stroke-width':1,'vector-effect':'non-scaling-stroke'},choices);
- element('text',{x:x+w/2,y:40,fill:'#dbefee',stroke:'none','font-size':14,'text-anchor':'middle'},choices).textContent=label;
+for(const reply of [replies[0],replies[2]]){
+ element('rect',{x:reply.x,y:replyY,width:reply.width,height:replyHeight,rx:replyHeight/2,fill:'#24434d',stroke:'#b1d3d7','stroke-width':1,'vector-effect':'non-scaling-stroke'},choices);
+ element('text',{x:reply.cx,y:reply.cy,fill:'#dbefee',stroke:'none','font-size':14,'text-anchor':'middle','dominant-baseline':'central'},choices).textContent=reply.label;
 }
 const avatars=bubbles.map(({group},i)=>{
- const g=element('g',{transform:i?'translate(76 46)':'translate(-106 17)',fill:'#24434d',stroke:i?'#ffdec3':'#a9edef','stroke-linecap':'round'},group);
+ const g=element('g',{transform:i?'translate('+(answer.x+answer.width+15)+' '+answer.cy+')':'translate('+(prompt.x-15)+' '+(prompt.y+promptHeight-9)+')',fill:'#24434d',stroke:i?'#ffdec3':'#a9edef','stroke-linecap':'round'},group);
  element('circle',{r:10},g);
  if(i){element('circle',{cy:-2,r:2.4},g);element('path',{d:'M-5 5q1-6 5-5q4 0 5 5',fill:'none'},g)}
  else{element('rect',{x:-5,y:-3,width:10,height:7,rx:2},g);element('path',{d:'M0 -6v3m-2 3v.5m4-.5v.5'},g)}
@@ -222,7 +235,7 @@ const avatars=bubbles.map(({group},i)=>{
  return g;
 });
 const gesture=element('g',{'aria-hidden':'true','pointer-events':'none'},motifs[4]);
-const tapRing=element('circle',{cx:46,cy:38,fill:'none',stroke:'#fff','stroke-width':1.2,'vector-effect':'non-scaling-stroke'},gesture);
+const tapRing=element('circle',{cx:answer.cx,cy:answer.cy,fill:'none',stroke:'#fff','stroke-width':1.2,'vector-effect':'non-scaling-stroke'},gesture);
 const cursor=element('path',{d:'M0 0l3 15 3.4-5 5.6-1.6Z',fill:'#fff',stroke:'#18353d','stroke-width':1,'vector-effect':'non-scaling-stroke'},gesture);
 function point(layer,a,r,t,u){
  const cosine=Math.cos(a),sine=Math.sin(a),square=154*r/Math.max(Math.abs(cosine),Math.abs(sine));
@@ -282,7 +295,8 @@ panel.onpointerleave=scheduleClose;
 panel.onfocusout=scheduleClose;
 panel.onkeydown=e=>{if(e.key==='Escape'){dismissPanel();visual.focus({preventScroll:true})}};
 function dismissPanel(){hidePanel();dismissed=true}
-const route=element('path',{d:'M339 142 C388 165 349 200 300 220',pathLength:1,fill:'none',stroke:'#ffbb83','stroke-width':2.4,'stroke-linecap':'round'});
+const answerStart={x:300+answer.cx,y:106+answer.cy};
+const route=element('path',{d:'M'+answerStart.x+' '+answerStart.y+' C388 165 349 200 300 220',pathLength:1,fill:'none',stroke:'#ffbb83','stroke-width':2.4,'stroke-linecap':'round'});
 
 const ruleCard=element('a',{href:'https://github.com/goinvo/DigitalHealthServiceComponents','aria-label':'Read about the intervention engine'});
 element('rect',{x:146,y:234,width:181,height:57,rx:2,fill:'#18353d',stroke:'#ffbb83'},ruleCard);
@@ -447,12 +461,12 @@ function draw(progress){
  choices.setAttribute('opacity',optionsIn*(1-optionsOut));
  gesture.setAttribute('opacity',reduced?0:reveal(scene,.23,.25,.303,.329));
  const approach=ease((scene-.23)/.048);
- cursor.setAttribute('transform','translate('+mix(70,46,approach)+' '+mix(67,38,approach)+')');
+ cursor.setAttribute('transform','translate('+mix(answer.cx+24,answer.cx,approach)+' '+mix(answer.cy+28,answer.cy,approach)+')');
  tapRing.setAttribute('r',4+10*selected);tapRing.setAttribute('opacity',selected*(1-selected)*4);
  bubbles.forEach(({group,box,preview,words,x,y,w,h},i)=>{
-  const target=i===0?[-86,-40,181,57]:[19,22,40,28];
+  const target=i===0?[prompt.x,prompt.y,prompt.width,promptHeight]:[answer.x,replyY,answer.width,replyHeight];
   const bounds=[x,y,w,h].map((v,j)=>mix(v,target[j],open));
-  box.setAttribute('d',bubbleOutline(...bounds,mix(1,i?14-6*selected:9,open),open*(i?selected:1),i===1));
+  box.setAttribute('d',bubbleOutline(...bounds,mix(1,i?replyHeight/2-3*selected:13,open),open*(i?selected:1),i===1));
   const isReply=i===1&&selected>.5;
   box.setAttribute('fill',isReply?'#ffdec3':'#24434d');
   box.setAttribute('stroke',i===0?'#a9edef':isReply?'#ffdec3':'#b1d3d7');
@@ -461,7 +475,7 @@ function draw(progress){
   const visible=i===0?ease((open-.7)/.3):optionsIn;
   words.setAttribute('opacity',visible);
   avatars[i].setAttribute('opacity',visible*(i?optionsOut:1));
-  const dx=i===1?location.x-339:0,dy=i===1?location.y-142:0;
+  const dx=i===1?location.x-answerStart.x:0,dy=i===1?location.y-answerStart.y:0;
   group.setAttribute('transform','translate('+dx+' '+dy+')');
   group.setAttribute('opacity',i===0?1-.87*travel:1-open+optionsIn);
  });
