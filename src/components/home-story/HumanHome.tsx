@@ -25,7 +25,8 @@ import { detailInsight, prototypeScenes, sceneView } from './prototypeContent'
 import { ContactFormEmbed } from '@/components/forms/ContactFormEmbed'
 import { projectNoteHref } from '@/lib/contactPrefill'
 import { HomeSearch } from './HomeSearch'
-import { Disappear, Imagine, Lead, WorkQuote } from './OutcomesSections'
+import { HealthStoryLead } from './HealthStoryLead'
+import { Disappear, Imagine, WorkQuote } from './OutcomesSections'
 import { ease } from '@/lib/motion'
 
 const ink = 'var(--color-black)'
@@ -657,7 +658,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper }} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
-            <Lead />
+            <HealthStoryLead low={low} />
             <section aria-labelledby="human-title">
             <Work title={'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
             <div className="mx-auto max-w-4xl px-5 py-12 md:px-12 md:py-20"><WorkQuote speaker="moon" /></div>
