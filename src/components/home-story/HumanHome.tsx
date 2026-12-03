@@ -552,6 +552,10 @@ function Evidence({ low, selected, heading, lead }: { low: boolean; selected: Pr
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
+    {heading && <div className="mt-8 grid items-start gap-8 md:mt-12 md:grid-cols-2 md:gap-12">
+      <div><WorkQuote speaker="gershfang" /><TextLink href="https://www.goinvo.com/work/hgraph/" className="ml-7 mt-3 md:ml-9">Explore hGraph</TextLink></div>
+      <div><WorkQuote speaker="chen" /><TextLink href="https://www.goinvo.com/work/mitre-shr/" className="ml-7 mt-3 md:ml-9">Explore MITRE’s health data standard</TextLink></div>
+    </div>}
     <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
     <div className="flex flex-col gap-4 border-t border-black/15 pt-10 md:flex-row md:items-end md:justify-between">
       <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>

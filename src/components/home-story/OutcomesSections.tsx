@@ -31,6 +31,7 @@ const collage = [
 
 const outcomesQuotes = {
   moon: { quote: 'We needed to make sure we could do this. Invo proved we could. We needed to make sure we could sell this. Invo gave us the tools to do that, too.', name: 'George Moon', role: 'VP of Product, CodeRyte Inc.', source: 'https://www.goinvo.com/work/3m-coderyte/' },
+  chen: { quote: "GoInvo’s deep understanding of healthcare distinguishes them from conventional designers.", name: "Su Chen, MD", role: "Clinical Science Principal, MITRE", source: undefined },
   gershfang: { quote: 'Invo beautifully helped shape our next generation clinician and patient experience.', name: 'Igor Gershfang', role: 'Emerging Tech Director, Walgreens', source: 'https://www.goinvo.com/work/' },
   topol: { quote: 'The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space. Not only are their ideas, designs, and graphics remarkable, but I haven’t yet figured out how they know so much about medicine and its future.', name: 'Eric Topol, MD', role: 'Scripps Research Translational Institute', source: 'https://www.goinvo.com/open-source-health-design/' },
 }
@@ -110,7 +111,6 @@ export function Imagine() {
         <span className={cn('mt-2 block group-hover:underline', type.title)}>{item.title}</span>
         <span className={cn('mt-2 block text-gray', type.body)}>{item.cite}</span>
       </a>
-      {item.href === '/work/hgraph' && <div className="mt-6"><WorkQuote speaker="gershfang" /></div>}
     </li>)}</ul>
   </Section>
 }
