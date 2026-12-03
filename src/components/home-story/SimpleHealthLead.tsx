@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 
 import styles from './SimpleHealthLead.module.css'
@@ -30,7 +30,7 @@ function diagramPoint(project: number, strand: number, t: number) {
   return [120 + radius*Math.cos(angle), 72 + radius*Math.sin(angle)]
 }
 
-function ProjectDrawing({ index, progress, selected, low }: { index: number; progress: number; selected: boolean; low: boolean }) {
+function ProjectDrawing({ index, progress, imageOpacity }: { index: number; progress: number; imageOpacity: number }) {
   const id=useId()
   const stroke = index === 0 ? '#ffbb83' : '#a9edef'
   // Frame each finished drawing by its own bounds while keeping the full strand visible at the start.
@@ -45,7 +45,7 @@ function ProjectDrawing({ index, progress, selected, low }: { index: number; pro
       {index===1 && <>{[40,17].map(r=><circle key={r} cx="120" cy="72" r={r}/>)}{[0,.36,.60,.82,.93].map(t=><path key={t} d={`M${120+17*Math.sin(t*tau)} ${72-17*Math.cos(t*tau)}L${120+51*Math.sin(t*tau)} ${72-51*Math.cos(t*tau)}`}/>)}</>}
       {index===2 && <><circle cx="120" cy="72" r="40" strokeWidth="10" opacity=".23"/>{values.map((v,i)=><circle key={i} cx={120+49*v*Math.sin(i*tau/12)} cy={72-49*v*Math.cos(i*tau/12)} r="2.8" fill={v>1?'#ffbb83':stroke}/>)}</>}
     </g></g>
-    <g data-project-image="" opacity={selected ? 1-progress : 0} transform={`rotate(${[-7,5,-4][index]} 120 72)`}>
+    <g data-project-image="" opacity={imageOpacity} transform={`rotate(${[-7,5,-4][index]} 120 72)`}>
       <g>
         <rect x="49" y="30" width="142" height="84" rx="2" fill="#eff4ec"/>
         <image href={projects[index].image} x="49" y="30" width="142" height="84" preserveAspectRatio="xMidYMid slice" clipPath={`url(#${id}-print)`}/>
@@ -54,9 +54,8 @@ function ProjectDrawing({ index, progress, selected, low }: { index: number; pro
   </svg>
 }
 
-// One coordinate system spans the row gaps. At rest the three sections meet at
-// identical points on both rails; scrolling pulls each section into its diagram.
-function ProjectHelix({ progress, low }: { progress: number; low: boolean }) {
+// Adjacent sections share the same endpoints and rotation phase when they join.
+function ProjectHelix({ progress, low }: { progress: number[]; low: boolean }) {
   const svg = useRef<SVGSVGElement>(null)
   const phase = useRef(0)
   useEffect(() => {
@@ -64,7 +63,7 @@ function ProjectHelix({ progress, low }: { progress: number; low: boolean }) {
     const container = canvas.parentElement!
     const drawings = Array.from(container.querySelectorAll<SVGSVGElement>('li svg'))
     const rails = canvas.querySelectorAll<SVGPathElement>('[data-rail]')
-    const rungs = canvas.querySelector<SVGPathElement>('[data-rungs]')!
+    const rungs = canvas.querySelectorAll<SVGPathElement>('[data-rungs]')
     let frame = 0, previous = 0
     let active = true
     let origins: { x: number; y: number; scale: number; top: number; bottom: number }[] = []
@@ -84,7 +83,7 @@ function ProjectHelix({ progress, low }: { progress: number; low: boolean }) {
       previous = time
       const first=origins[0], last=origins[origins.length-1]
       const top=first.top+2, bottom=last.bottom-2
-      const center=first.x+120*first.scale, radius=34*first.scale
+      const center=first.x+120*first.scale, radius=34*Math.min(drawings[0].clientWidth/154,drawings[0].clientHeight/144)
       function helix(y: number, rail: number) {
         const angle=(y-top)/(bottom-top)*tau*2.4+phase.current+rail*Math.PI
         return [center+radius*Math.sin(angle),y]
@@ -95,18 +94,20 @@ function ProjectHelix({ progress, low }: { progress: number; low: boolean }) {
         for(let rail=0;rail<2;rail++){
           const points=Array.from({length:61},(_,i)=>{
             const t=i/60, a=helix(start+(end-start)*t,rail), b=diagramPoint(index,rail,t)
-            const x=a[0]+(origin.x+origin.scale*b[0]-a[0])*progress
-            const y=a[1]+(origin.y+origin.scale*b[1]-a[1])*progress
+            const x=a[0]+(origin.x+origin.scale*b[0]-a[0])*progress[index]
+            const y=a[1]+(origin.y+origin.scale*b[1]-a[1])*progress[index]
             return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
           })
           rails[index*2+rail].setAttribute('d',points.join(' '))
         }
+        const bars=[]
+        for(let i=0;i<32;i++){
+          const y=top+(bottom-top)*(i+.5)/32
+          if(y>=start && y<end)bars.push('M'+helix(y,0).join(' ')+'L'+helix(y,1).join(' '))
+        }
+        rungs[index].setAttribute('d',bars.join(' '))
       })
-      rungs.setAttribute('d', Array.from({length:32},(_,i)=>{
-        const y=top+(bottom-top)*(i+.5)/32
-        return 'M'+helix(y,0).join(' ')+'L'+helix(y,1).join(' ')
-      }).join(' '))
-      if (active && !low && progress<1 && !document.hidden) frame=requestAnimationFrame(render)
+      if (active && !low && progress.some(value=>value<1) && !document.hidden) frame=requestAnimationFrame(render)
     }
     const resize=new ResizeObserver(measure)
     resize.observe(container);drawings.forEach(drawing=>resize.observe(drawing))
@@ -117,8 +118,8 @@ function ProjectHelix({ progress, low }: { progress: number; low: boolean }) {
     return ()=>{cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
   },[progress,low])
   return <svg ref={svg} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <path data-rungs="" stroke="#a9edef" opacity={1-progress}/>
-    {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" stroke={rail?(index===0?'#ffbb83':'#a9edef'):'#b1d3d7'} strokeWidth={1.8+(1-progress)*1.5}/>))}
+    {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="#a9edef" opacity={1-progress[index]}/>)}
+    {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" stroke={rail?(index===0?'#ffbb83':'#a9edef'):'#b1d3d7'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
   </svg>
 }
 
@@ -147,27 +148,26 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
   const [focused,setFocused]=useState<number|null>(null)
   const [pinned,setPinned]=useState<number|null>(null)
   const selected=hovered ?? pinned ?? focused
-  const lastProject=useRef<number|null>(null)
-  useEffect(()=>{if(selected!==null)lastProject.current=selected},[selected])
-  const target=selected===null?1:0
-  const [progress,setProgress]=useState(1)
-  const current=useRef(1)
+  const [progress,setProgress]=useState(()=>projects.map(()=>1))
+  const current=useRef(progress)
   useEffect(()=>{
-    if(low){current.current=target;setProgress(target);return}
-    const from=current.current, start=performance.now()
-    if(from===target)return
+    const targets=projects.map((_,index)=>selected===index?0:1)
+    const from=current.current
+    if(from.every((value,index)=>value===targets[index]))return
+    if(low){current.current=targets;setProgress(targets);return}
+    const start=performance.now()
     let frame=0
     function advance(now:number){
       const t=Math.min(1,(now-start)/360)
-      current.current=from+(target-from)*t*t*(3-2*t)
+      current.current=t===1?targets:from.map((value,index)=>value+(targets[index]-value)*t*t*(3-2*t))
       setProgress(current.current)
       if(t<1)frame=requestAnimationFrame(advance)
     }
     frame=requestAnimationFrame(advance)
     return ()=>cancelAnimationFrame(frame)
-  },[target,low])
+  },[selected,low])
   function clear(){setPinned(null);setHovered(null);setFocused(null)}
-  const diagramProgress=progress*(1-scroll)
+  const diagramProgress=useMemo(()=>progress.map(value=>value*(1-scroll)),[progress,scroll])
   const proofOpacity=Math.min(1,Math.max(0,(scroll-.45)/.55))
   const introOpacity=Math.max(0,1-scroll/.5)
   return <section ref={track} id="lead"  data-simple-health onKeyDown={e=>{if(e.key==='Escape')clear()}}
@@ -191,7 +191,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
           onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} className="grid grid-cols-[45%_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-x-5">
           <button type="button" className="w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`Preview ${project.name} artwork`} aria-pressed={pinned===i}
             onClick={()=>{setFocused(null);setPinned(pinned===i?null:i)}}>
-            <ProjectDrawing index={i} progress={diagramProgress} selected={(selected ?? lastProject.current)===i} low={low}/>
+            <ProjectDrawing index={i} progress={diagramProgress[i]} imageOpacity={1-progress[i]}/>
           </button>
           <div className="min-w-0 py-1">
             <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight"><a className="text-inherit underline decoration-1 underline-offset-4" href={project.url}>{project.name}</a></h2>
