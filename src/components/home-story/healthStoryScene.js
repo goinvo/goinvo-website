@@ -154,7 +154,7 @@ element('path',{d:'M295 223v-4q5-5 10 0v4 M298 219v11 M302 219v11',stroke:'#2443
 const rings=[162,136,108,80,50], band=[144,120,118,117,116];
 const grids=[];
 const bubbles=[];
-const chatType={'font-family':'open-sans, sans-serif','font-weight':400,'font-style':'normal'};
+const chatType={'font-family':'var(--font-sans, Open Sans, sans-serif)','font-weight':400,'font-style':'normal'};
 const prompt={x:-86,y:-50,width:188,padding:13,lineHeight:17};
 const promptHeight=2*prompt.padding+11+5+2*prompt.lineHeight;
 const replyHeight=28,replyGap=7;
@@ -300,7 +300,7 @@ const answerStart={x:300+answer.cx,y:106+answer.cy};
 const route=element('path',{d:'M'+answerStart.x+' '+answerStart.y+' C388 165 349 200 300 220',pathLength:1,fill:'none',stroke:'#ffbb83','stroke-width':2.4,'stroke-linecap':'round'});
 
 const ruleCard=element('a',{...chatType,href:'https://github.com/goinvo/DigitalHealthServiceComponents','aria-label':'Read about the intervention engine'});
-element('rect',{x:146,y:234,width:181,height:57,rx:2,fill:'#18353d',stroke:'#ffbb83'},ruleCard);
+element('rect',{x:146,y:234,width:196,height:57,rx:2,fill:'#18353d',stroke:'#ffbb83'},ruleCard);
 element('path',{d:'M300 220v14',stroke:'#ffbb83'},ruleCard);
 element('text',{x:155,y:250,fill:'#ffdec3','font-size':10},ruleCard).textContent='If the reply is “No”';
 element('text',{x:155,y:271,fill:'white','font-size':14},ruleCard).textContent='How painful, from 1 to 10?';
