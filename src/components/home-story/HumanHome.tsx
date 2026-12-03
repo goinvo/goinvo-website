@@ -659,7 +659,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper, '--story-speed': prefs.scrollMultiplier } as CSSProperties} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
-            <HealthStoryLead low={low} />
+            <HealthStoryLead low={low} simple={params.get('hero') === 'simple'} />
             <section aria-labelledby="human-title">
             <Work title={'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
             <div className="mx-auto max-w-4xl px-5 py-12 md:px-12 md:py-20"><WorkQuote speaker="moon" /></div>

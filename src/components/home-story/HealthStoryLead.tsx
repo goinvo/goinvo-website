@@ -1,9 +1,14 @@
 "use client"
 
 import { useEffect, useRef } from 'react'
+import { SimpleHealthLead } from './SimpleHealthLead'
 import { mountHealthStory } from './healthStoryScene'
 
-export function HealthStoryLead({ low }: { low: boolean }) {
+export function HealthStoryLead({ low, simple }: { low: boolean; simple?: boolean }) {
+  return simple ? <SimpleHealthLead low={low} /> : <NarratedLead low={low} />
+}
+
+function NarratedLead({ low }: { low: boolean }) {
   const host = useRef<HTMLElement>(null)
   const scene = useRef<ReturnType<typeof mountHealthStory> | null>(null)
   const initialMotion = useRef(low)
