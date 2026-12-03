@@ -73,7 +73,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
     return ()=>{observer.disconnect();window.removeEventListener('scroll',schedule);cancelAnimationFrame(frame)}
   },[])
   const progress=low?1:p
-  return <section ref={track} id="lead" data-simple-health className="-mx-7 bg-tertiary text-white md:mx-0" style={{paddingBottom:low?0:'calc(55svh / var(--story-speed, 1))'}}>
+  return <section ref={track} id="lead" data-simple-health className="-mx-7 bg-tertiary text-white md:mx-0">
     <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-6xl flex-col justify-center px-5 py-5 md:px-10 md:py-10">
       <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.4rem,5.7vw,5rem)] font-normal leading-none">Design is the backbone of better care.</h1>
       <p className="mb-4 mt-3 max-w-[48ch] text-base md:text-xl">We help you choose the right product, then design and build it together.</p>
@@ -88,5 +88,6 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       </ul>
       {!low && <button type="button" aria-hidden={progress>=1} tabIndex={progress>=1?-1:0} style={{visibility:progress>=1?'hidden':'visible'}} className="mt-4 min-h-11 w-fit cursor-pointer bg-transparent text-left text-white underline underline-offset-4" onClick={()=>{const host=track.current!,panel=stage.current!;window.scrollBy({top:host.getBoundingClientRect().top-(parseFloat(getComputedStyle(panel).top)||0)+(host.offsetHeight-panel.offsetHeight)*.81,behavior:'smooth'})}}>Explore the three projects ↓</button>}
     </div>
+    {!low && <div aria-hidden="true" style={{height:'calc(55svh / var(--story-speed, 1))'}} />}
   </section>
 }
