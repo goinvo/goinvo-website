@@ -158,12 +158,13 @@ const rings=[162,136,108,80,50], band=[144,120,118,117,116];
 const grids=[];
 const bubbles=[];
 const chatType={'font-family':'var(--font-sans, Open Sans, sans-serif)','font-weight':400,'font-style':'normal'};
-const prompt={x:-86,y:-50,width:188,padding:13,lineHeight:17};
+const prompt={x:-86,y:-50,width:170,padding:13,lineHeight:18};
 const promptHeight=2*prompt.padding+11+5+2*prompt.lineHeight;
 const replyHeight=28,replyGap=7;
-const replyY=prompt.y+promptHeight+9;
-const replyWidths=[44,40,62];
-let replyX=prompt.x+prompt.width-replyWidths.reduce((sum,w)=>sum+w,0)-2*replyGap;
+const replyY=prompt.y+promptHeight+replyGap;
+const shortReplyWidth=44;
+const replyWidths=[shortReplyWidth,shortReplyWidth,prompt.width-2*(shortReplyWidth+replyGap)];
+let replyX=prompt.x;
 const replies=['Yes','No','Unsure'].map((label,i)=>{
  const width=replyWidths[i],x=replyX;
  replyX+=width+replyGap;
@@ -199,7 +200,7 @@ const layers=tones.map((color,index)=>{
  }else{
   for(const [x,y,w,h] of [[-66,-36,88,52],[-8,-8,74,46]]){
    const group=element('a',{href:'https://github.com/goinvo/DigitalHealthServiceComponents/wiki/Terminology','aria-label':bubbles.length?'Patient reply. Read the project documentation.':'Eva chat. Read the project documentation.'},motif);
-   const box=element('path',{fill:'#33555c','vector-effect':'non-scaling-stroke','stroke-width':1.15},group);
+   const box=element('rect',{fill:'#33555c','vector-effect':'non-scaling-stroke','stroke-width':1.15},group);
    const preview=element('path',{d:'M'+(x+9)+' '+(y+13)+'h40m-40 10h26'},group);
    const words=element('g',{stroke:'none',fill:'#dbefee',...chatType},group);
    bubbles.push({group,box,preview,words,x,y,w,h});
@@ -216,15 +217,6 @@ const layers=tones.map((color,index)=>{
  }
  return plane;
 });
-// A continuous outline lets the tile corners soften and the tail grow out of the edge.
-function bubbleOutline(x,y,w,h,r,tail,right){
- const b=y+h, end=x+w;
- const base=right?end-r-6:x+r+6;
- const notch=tail>0?'H'+(base+4*tail)+'l'+((right?3:-10)*tail)+' '+(6*tail)+'L'+(base-4*tail)+' '+b:'';
- const arc='a'+r+' '+r+' 0 0 1 ';
- return 'M'+(x+r)+' '+y+'H'+(end-r)+arc+r+' '+r+'V'+(b-r)+arc+(-r)+' '+r+notch+
-  'H'+(x+r)+arc+(-r)+' '+(-r)+'V'+(y+r)+arc+r+' '+(-r)+'Z';
-}
 const choices=element('g',{'aria-hidden':'true',...chatType},motifs[4]);
 for(const reply of [replies[0],replies[2]]){
  element('rect',{x:reply.x,y:replyY,width:reply.width,height:replyHeight,rx:replyHeight/2,fill:'#24434d',stroke:'#b1d3d7','stroke-width':1,'vector-effect':'non-scaling-stroke'},choices);
@@ -482,7 +474,10 @@ function draw(progress){
  bubbles.forEach(({group,box,preview,words,x,y,w,h},i)=>{
   const target=i===0?[prompt.x,prompt.y,prompt.width,promptHeight]:[answer.x,replyY,answer.width,replyHeight];
   const bounds=[x,y,w,h].map((v,j)=>mix(v,target[j],open));
-  box.setAttribute('d',bubbleOutline(...bounds,mix(1,i?replyHeight/2-3*selected:13,open),open*(i?selected:1),i===1));
+  const [left,top,width,height]=bounds;
+  box.setAttribute('x',left);box.setAttribute('y',top);
+  box.setAttribute('width',width);box.setAttribute('height',height);
+  box.setAttribute('rx',mix(1,i?replyHeight/2:13,open));
   const isReply=i===1&&selected>.5;
   box.setAttribute('fill',isReply?'#ffdec3':'#24434d');
   box.setAttribute('stroke',i===0?'#a9edef':isReply?'#ffdec3':'#b1d3d7');
