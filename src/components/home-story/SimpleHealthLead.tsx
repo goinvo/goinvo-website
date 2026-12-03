@@ -123,6 +123,26 @@ function ProjectHelix({ progress, low }: { progress: number; low: boolean }) {
 }
 
 export function SimpleHealthLead({ low }: { low:boolean }) {
+  const track=useRef<HTMLElement>(null)
+  const stage=useRef<HTMLDivElement>(null)
+  const [scroll,setScroll]=useState(0)
+  useEffect(()=>{
+    const host=track.current!, panel=stage.current!
+    let frame=0
+    function measure(){
+      frame=0
+      const inset=parseFloat(getComputedStyle(panel).top)||0
+      const start=Math.max(0,host.getBoundingClientRect().top+window.scrollY-inset)
+      const raw=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,host.offsetHeight-panel.offsetHeight)))
+      const t=Math.max(0,Math.min(1,(raw-.08)/.68))
+      setScroll(low?Number(t>=.5):t*t*(3-2*t))
+    }
+    function schedule(){if(!frame)frame=requestAnimationFrame(measure)}
+    const observer=new ResizeObserver(schedule)
+    observer.observe(host);observer.observe(panel)
+    window.addEventListener('scroll',schedule,{passive:true});measure()
+    return ()=>{observer.disconnect();window.removeEventListener('scroll',schedule);cancelAnimationFrame(frame)}
+  },[low])
   const [hovered,setHovered]=useState<number|null>(null)
   const [focused,setFocused]=useState<number|null>(null)
   const [pinned,setPinned]=useState<number|null>(null)
@@ -147,22 +167,31 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
     return ()=>cancelAnimationFrame(frame)
   },[target,low])
   function clear(){setPinned(null);setHovered(null);setFocused(null)}
-  return <section id="lead" data-simple-health onKeyDown={e=>{if(e.key==='Escape')clear()}}
+  const diagramProgress=progress*(1-scroll)
+  const proofOpacity=Math.min(1,Math.max(0,(scroll-.45)/.55))
+  const introOpacity=Math.max(0,1-scroll/.5)
+  return <section ref={track} id="lead"  data-simple-health onKeyDown={e=>{if(e.key==='Escape')clear()}}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))clear()}}
     className="-mx-7 bg-tertiary text-white md:mx-0">
-    <div className=" mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.35fr)] md:items-center md:content-center md:gap-x-[4vw] md:px-[4vw] md:py-6">
-      <div className="md:self-center">
+    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.35fr)] md:items-center md:content-center md:gap-x-[4vw] md:px-[4vw] md:py-6">
+      <div className="grid md:self-center">
+      <div className="col-start-1 row-start-1 self-center" aria-hidden={scroll>=.5} style={{opacity:introOpacity}}>
       <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.3rem,4.8vw,4.3rem)] font-normal leading-none">Design is the backbone of better care.</h1>
       <p className="mb-4 mt-3 max-w-[48ch] text-base md:text-xl">We help you choose the right product, then design and build it together.</p>
       </div>
+      <figure data-studio-quote aria-hidden={scroll<.5} className="col-start-1 row-start-1 m-0 self-center border-l-2 border-[#ffbb83] pl-4 md:pl-6" style={{opacity:proofOpacity}}>
+        <blockquote cite="https://www.goinvo.com/open-source-health-design/" className="m-0 max-w-[28ch] font-serif text-[clamp(1.45rem,3.2vw,3.1rem)] leading-[1.12]">“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote>
+        <figcaption className="mt-3 text-sm"><strong>Eric Topol, MD</strong><br/>Scripps Research Translational Institute</figcaption>
+      </figure>
+      </div>
       <div className="relative md:row-start-1 md:col-start-2">
-      <ProjectHelix progress={progress} low={low}/>
-      <ul className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
+      <ProjectHelix progress={diagramProgress} low={low}/>
+      <ul inert={scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
         {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse'){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
           onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} className="grid grid-cols-[45%_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-x-5">
           <button type="button" className="w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`Preview ${project.name} artwork`} aria-pressed={pinned===i}
             onClick={()=>{setFocused(null);setPinned(pinned===i?null:i)}}>
-            <ProjectDrawing index={i} progress={progress} selected={(selected ?? lastProject.current)===i} low={low}/>
+            <ProjectDrawing index={i} progress={diagramProgress} selected={(selected ?? lastProject.current)===i} low={low}/>
           </button>
           <div className="min-w-0 py-1">
             <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight"><a className="text-inherit underline decoration-1 underline-offset-4" href={project.url}>{project.name}</a></h2>
@@ -170,7 +199,15 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
           </div>
         </li>)}
       </ul>
+      <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(55%-0.75rem)] grid-rows-3 items-center md:w-[calc((100%-1.25rem)/2.15)]">
+        {[
+          ['Our work has been used by','160M patients'],
+          ['Prescriptions through software we designed','1B'],
+          ['Clients who return for more work','92%'],
+        ].map(([label,value])=><div key={label}><dt className="max-w-[28ch] text-sm leading-snug text-[#c2dfe1]">{label}</dt><dd className="m-0 mt-1 font-serif text-[clamp(2rem,3.6vw,4rem)] leading-none text-[#ffdec3]">{value}</dd></div>)}
+      </dl>
       </div>
     </div>
+    <div aria-hidden="true" style={{height:'calc(90svh / var(--story-speed, 1))'}}/>
   </section>
 }
