@@ -262,10 +262,10 @@ const readings=['Weight','Exercise'].map((text,i)=>({label:diagramLabel(text),in
 const weightHalo=element('circle',{fill:'none',stroke:'#ffbb83','stroke-width':1.5},detailLabels);
 const focuses=[[300,106],[300,220],sleepBranch.end,[315,172]];
 const sources=[
- ['tailored health education, prompts, and decision support','Digital Health Service Components · project terminology','Read the project documentation','https://github.com/goinvo/DigitalHealthServiceComponents/wiki/Terminology'],
- ['We need to see the major components of a digital health service from data to data use to decision-making.','Digital Health Service Components · project overview','Read the project overview','https://github.com/goinvo/DigitalHealthServiceComponents'],
- ['Smoking habits, sleep and exercise patterns, sexual activity, and mood levels are all examples of individual behavior','Determinants of Health · Individual Behavior','Explore the full map',projects[1][2]],
- ['swiftly spot problem areas while retaining context of rest of the patient’s health','hGraph · case study','Read the hGraph case study',projects[2][2]]
+ ['tailored health education, prompts, and decision support','Digital Health Service Components · project terminology','Eva terminology','https://github.com/goinvo/DigitalHealthServiceComponents/wiki/Terminology'],
+ ['We need to see the major components of a digital health service from data to data use to decision-making.','Digital Health Service Components · project overview','Digital Health Components overview','https://github.com/goinvo/DigitalHealthServiceComponents'],
+ ['Smoking habits, sleep and exercise patterns, sexual activity, and mood levels are all examples of individual behavior','Determinants of Health · Individual Behavior','Determinants of Health map',projects[1][2]],
+ ['swiftly spot problem areas while retaining context of rest of the patient’s health','hGraph · case study','hGraph case study',projects[2][2]]
 ];
 const excerpt=root.querySelector('#excerpt');
 const visual=root.querySelector('#visual'),panel=root.querySelector('#excerpt-slot');
@@ -313,10 +313,11 @@ const hit=element('circle',{r:26,fill:'transparent'},spot);
 const leader=element('path',{stroke:'#a9edef','stroke-width':1.2,fill:'none'},spot);
 const halo=element('circle',{r:5,fill:'#ffdec3',stroke:'#24434d','stroke-width':1},spot);
 const pill=element('g',{},spot);
-element('rect',{x:-4,y:-28,width:164,height:62,fill:'transparent'},pill);
-element('rect',{class:'tag',x:0,y:-16,width:156,height:27,fill:'#a9edef'},pill);
-const featureLabel=element('text',{x:7,y:3,fill:'#18353d','font-family':'ui-monospace, monospace','font-size':13},pill);
-element('path',{d:'M136 3l9 -9m-7 0h7v7',stroke:'#18353d','stroke-width':1.8},pill);
+const tagWidth=224;
+element('rect',{x:-4,y:-28,width:tagWidth+8,height:62,fill:'transparent'},pill);
+element('rect',{class:'tag',x:0,y:-16,width:tagWidth,height:27,fill:'#a9edef'},pill);
+const featureLabel=element('text',{x:7,y:3,fill:'#18353d',...chatType,'font-size':12},pill);
+element('path',{d:'M'+(tagWidth-20)+' 3l9 -9m-7 0h7v7',stroke:'#18353d','stroke-width':1.8},pill);
 function goTo(value){scrollTo({top:sectionOffset()+(.24+value)*extent()/2.24,behavior:reduced?'instant':'smooth'})}
 const nav=[...root.querySelectorAll('nav button')],media=matchMedia('(prefers-reduced-motion: reduce)');
 let reduced=media.matches,active=-1,frame;
@@ -409,7 +410,7 @@ function draw(progress){
  root.querySelector('#pause').disabled=progress>-.235||reduced;
  const beat=story.filter(([start])=>value>=start).at(-1);
  root.querySelector('#project').textContent=projects[stage][0];
- art.ownerSVGElement.setAttribute('aria-label',blend<.5?'Three ways GoInvo helps product teams':projects[stage][0]+'. '+beat[2]);
+ art.ownerSVGElement.setAttribute('aria-label',blend<.5?'Three ways GoInvo helps product teams':projects[stage][0]+' diagram');
  if(root.querySelector('#title').textContent!==beat[1])root.querySelector('#title').textContent=beat[1];
  const description=root.querySelector('#description');
  if(description.textContent!==beat[2])description.textContent=beat[2];
@@ -575,13 +576,12 @@ function draw(progress){
  weightHalo.setAttribute('r',7+4*compare);weightHalo.setAttribute('opacity',compare*reviewVisibility);
  const anchor=[question?[300,220]:point(4,-Math.PI/4,.30,t,u),sleepBranch.end,coords[0]][stage];
  const [x,y]=anchor;
- const labelX=stage===2?x-174:Math.min(435,x+18),labelY=stage===2?y+98:stage===0?Math.max(98,y-4):Math.max(24,y-19);
+ const labelX=stage===2?Math.max(8,x-tagWidth-18):Math.min(592-tagWidth,x+18),labelY=stage===2?y+tagWidth*.577+8:Math.max(tagWidth*.577+24,stage===0?y-4:y-19);
  hit.setAttribute('cx',x);hit.setAttribute('cy',y);
- const labelEdge=stage===2?[labelX+156,labelY-90]:[labelX,labelY];
+ const labelEdge=stage===2?[labelX+tagWidth,labelY-tagWidth*.577]:[labelX,labelY];
  leader.setAttribute('d',path([anchor,labelEdge]));
  halo.setAttribute('cx',x);halo.setAttribute('cy',y);
  pill.setAttribute('transform','translate('+labelX+' '+labelY+') skewY(-30)');
- const tag=question?'Intervention rules':['Eva chat','Ask about sleep','Review weight'][stage];
  excerptIndex=stage===0?Number(question):stage+1;
  const onDNA=blend<.5;
  if(panel.inert&&onDNA)setOpeningExcerpt(chapter);
@@ -591,9 +591,10 @@ function draw(progress){
  root.querySelector('#credit').textContent=source;
  excerpt.textContent=link+' ↗';excerpt.href=href;
  }
- spot.removeAttribute('href');spot.setAttribute('role','button');
- featureLabel.textContent=tag;
- spot.setAttribute('aria-label','Inspect '+tag+' in '+projects[stage][0]);
+ const [, ,destination,url]=sources[excerptIndex];
+ spot.setAttribute('href',url);
+ featureLabel.textContent=destination;
+ spot.setAttribute('aria-label',destination);
  spot.style.visibility=(stage===1&&chooseSleep<.85)||(stage===2&&compare<.85)||blend<.97||(stage===0&&open>.4)||(t>0&&t<1)||(u>0&&u<1)?'hidden':'visible';
  if(stage!==active){active=stage;nav.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===stage)))}
 }
@@ -622,11 +623,11 @@ visual.onpointerleave=scheduleClose;
 visual.onfocusin=()=>showPanel();
 visual.onfocusout=scheduleClose;
 visual.onclick=e=>{
- if(panel.contains(e.target)||e.target.closest('#dna-labels a'))return;
+ if(panel.contains(e.target)||e.target.closest('a[href]'))return;
  e.preventDefault();dismissed=false;showPanel();
 };
 visual.onkeydown=e=>{
- if(e.target.closest('#dna-labels a')&&e.key!=='Escape')return;
+ if(e.target.closest('a[href]')&&e.key!=='Escape')return;
  if(e.key==='Escape'){dismissPanel();visual.focus({preventScroll:true})}
  if((e.key==='Enter'||e.key===' ')&&!panel.contains(e.target)){e.preventDefault();dismissed=false;showPanel();excerpt.focus({preventScroll:true})}
 };
