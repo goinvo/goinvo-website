@@ -421,7 +421,7 @@ const PROMPT_REACH = 120
 /** Without the search section, the opening's prompt goes straight on to the services. */
 /** The same prompt for the outcomes structure (five sections, then contact). */
 const outcomesSteps = [
-  { after: 'lead', target: 'human', text: 'See how we work' },
+
   { after: 'human', target: 'evidence', text: 'See the results' },
   { after: 'evidence', target: 'disappear', text: 'What good software feels like' },
   { after: 'disappear', target: 'imagine', text: 'Where it could go' },
@@ -432,7 +432,7 @@ const nextStepsWithoutSearch = nextSteps.filter(next => next.after !== 'ask').ma
 
 function NextPrompt({ low, search, outcomes }: { low: boolean; search: boolean; outcomes?: boolean }) {
   const steps = outcomes ? outcomesSteps : search ? nextSteps : nextStepsWithoutSearch
-  const [step, setStep] = useState(0)
+  const [step, setStep] = useState(outcomes ? -1 : 0)
   const [opening, setOpening] = useState(true)
   const [near, setNear] = useState(false)
   const [focused, setFocused] = useState(false)
@@ -440,7 +440,7 @@ function NextPrompt({ low, search, outcomes }: { low: boolean; search: boolean; 
     let frame = 0
     const measure = () => {
       frame = 0
-      let current = 0
+      let current = outcomes ? -1 : 0
       steps.forEach((next, index) => { const el = document.getElementById(next.after); if (el && el.getBoundingClientRect().top <= innerHeight * 0.4) current = index })
       const contact = document.getElementById('contact')
       if (contact && contact.getBoundingClientRect().top <= innerHeight * 0.85) current = -1
@@ -457,9 +457,10 @@ function NextPrompt({ low, search, outcomes }: { low: boolean; search: boolean; 
     const observer = new ResizeObserver(schedule)
     observer.observe(document.body)
     return () => { cancelAnimationFrame(frame); observer.disconnect(); removeEventListener('scroll', schedule); removeEventListener('resize', schedule); removeEventListener('pointermove', pointer); document.documentElement.removeEventListener('pointerleave', away) }
-  }, [low, steps])
+  }, [low, steps, outcomes])
   const next = step >= 0 ? steps[step] : null
   const shown = opening || near || focused
+  if (!next) return null
   return <nav aria-label="Next section" data-prompt-shown={shown} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} className={cn('pointer-events-none fixed inset-x-0 bottom-5 z-40 flex justify-center transition-[opacity,translate] duration-300 ease-standard motion-reduce:transition-none', shown ? 'opacity-100' : 'translate-y-3 opacity-0')}>
     <AnimatePresence mode="popLayout" initial={false}>
       {next && <motion.a key={next.target} href={`#${next.target}`} data-explore-link initial={{ y: 28, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -28, opacity: 0 }} transition={{ duration: 0.45, ease: easing }} onClick={event => { event.preventDefault(); jumpTo(next.target, low) }} className={cn(link, type.lead, 'whitespace-nowrap bg-white px-4 text-inherit hover:underline', shown && 'pointer-events-auto')}>{next.text} <Arrow direction="down" /></motion.a>}
