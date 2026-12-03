@@ -27,13 +27,16 @@ function diagramPoint(project: number, strand: number, t: number) {
   return [120 + radius*Math.cos(angle), 72 + radius*Math.sin(angle)]
 }
 
-function ProjectDrawing({ index, progress, narrow }: { index: number; progress: number; narrow: boolean }) {
+function ProjectDrawing({ index, progress }: { index: number; progress: number }) {
   const dna = (t: number, strand: number) => {
     const offset = 29*Math.sin(tau*(index+t)*.8 + strand*Math.PI + progress*.7)
-    return narrow ? [120+offset, 3+t*138] : [3+t*234,72+offset]
+    return [120+offset, 3+t*138]
   }
   const stroke = index === 0 ? '#ffbb83' : '#a9edef'
-  return <svg aria-hidden="true" viewBox="0 0 240 144" className="block w-full" fill="none" strokeWidth="1.5" strokeLinejoin="round">
+  // Frame each finished drawing by its own bounds while keeping the full strand visible at the start.
+  const width = 154 + ((index === 0 ? 192 : 116) - 154) * progress
+  const height = 144 + ((index === 0 ? 120 : 116) - 144) * progress
+  return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} className="block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,22svh,230px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
     <g opacity={1-progress}>{Array.from({length:10},(_,i)=>{
       const t=(i+.5)/10, a=dna(t,0), b=dna(t,1)
       return <line key={i} x1={a[0]} y1={a[1]} x2={b[0]} y2={b[1]} stroke="#a9edef" />
@@ -55,13 +58,12 @@ function ProjectDrawing({ index, progress, narrow }: { index: number; progress: 
 
 export function SimpleHealthLead({ low }: { low:boolean }) {
   const track=useRef<HTMLElement>(null), stage=useRef<HTMLDivElement>(null)
-  const [p,setP]=useState(0), [narrow,setNarrow]=useState(false)
+  const [p,setP]=useState(0)
   useEffect(()=>{
     const host=track.current!, panel=stage.current!
     let frame=0
     function measure(){
       frame=0
-      setNarrow(matchMedia('(max-width: 767px)').matches)
       const inset=parseFloat(getComputedStyle(panel).top)||0
       const raw=Math.max(0,Math.min(1,(inset-host.getBoundingClientRect().top)/Math.max(1,host.offsetHeight-panel.offsetHeight)*1.25))
       setP(raw*raw*(3-2*raw))
@@ -74,19 +76,22 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
   },[])
   const progress=low?1:p
   return <section ref={track} id="lead" data-simple-health className="-mx-7 bg-tertiary text-white md:mx-0">
-    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-6xl flex-col justify-center px-5 py-5 md:px-10 md:py-10">
-      <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.4rem,5.7vw,5rem)] font-normal leading-none">Design is the backbone of better care.</h1>
+    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-rows-[1fr_1fr] md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.35fr)] md:items-center md:content-center md:gap-x-[4vw] md:px-[4vw] md:py-6">
+      <div className="md:self-end">
+      <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.3rem,4.8vw,4.3rem)] font-normal leading-none">Design is the backbone of better care.</h1>
       <p className="mb-4 mt-3 max-w-[48ch] text-base md:text-xl">We help you choose the right product, then design and build it together.</p>
-      <ul className="m-0 grid list-none p-0 md:grid-cols-3">
-        {projects.map((project,i)=><li key={project.name} className="grid grid-cols-[32%_1fr] items-center md:block">
-          <ProjectDrawing index={i} progress={progress} narrow={narrow}/>
-          <div className="py-2 pl-2 md:pr-7" style={{opacity:Math.max(0,(progress-.35)/.65),visibility:progress<=.35?'hidden':'visible'}}>
+      </div>
+      <ul className="m-0 grid list-none gap-y-2 p-0 md:row-span-2 md:row-start-1 md:col-start-2 md:gap-y-4">
+        {projects.map((project,i)=><li key={project.name} className="grid grid-cols-[45%_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-x-5">
+          <ProjectDrawing index={i} progress={progress}/>
+          <div className="min-w-0 py-1" style={{opacity:Math.max(0,(progress-.35)/.65),visibility:progress<=.35?'hidden':'visible'}}>
             <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight"><a className="text-inherit underline decoration-1 underline-offset-4" href={project.url}>{project.name}</a></h2>
             <p className="mb-0 mt-1 max-w-[32ch] text-sm leading-snug md:text-base">{project.problem}</p>
           </div>
         </li>)}
       </ul>
-      {!low && <button type="button" aria-hidden={progress>=1} tabIndex={progress>=1?-1:0} style={{visibility:progress>=1?'hidden':'visible'}} className="mt-4 min-h-11 w-fit cursor-pointer bg-transparent text-left text-white underline underline-offset-4" onClick={()=>{const host=track.current!,panel=stage.current!;window.scrollBy({top:host.getBoundingClientRect().top-(parseFloat(getComputedStyle(panel).top)||0)+(host.offsetHeight-panel.offsetHeight)*.81,behavior:'smooth'})}}>Explore the three projects ↓</button>}
+      {!low && <button type="button" aria-hidden={progress>=1} tabIndex={progress>=1?-1:0} style={{visibility:progress>=1?'hidden':'visible'}} className="mt-2 min-h-11 md:col-start-1 md:row-start-2 md:self-start w-fit cursor-pointer bg-transparent text-left text-white underline underline-offset-4" onClick={()=>{const host=track.current!,panel=stage.current!;window.scrollBy({top:host.getBoundingClientRect().top-(parseFloat(getComputedStyle(panel).top)||0)+(host.offsetHeight-panel.offsetHeight)*.81,behavior:'smooth'})}}>Explore the three projects ↓</button>}
+
     </div>
     {!low && <div aria-hidden="true" style={{height:'calc(55svh / var(--story-speed, 1))'}} />}
   </section>
