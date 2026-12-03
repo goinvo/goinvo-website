@@ -43,12 +43,6 @@ function jumpTo(id: string, low: boolean) {
   history.replaceState(null, '', `#${id}`)
 }
 
-function emphasizeAnnotation(text: string, phrase: string) {
-  const start = text.indexOf(phrase)
-  if (start < 0) return text
-  return <>{text.slice(0, start)}<em style={{ fontFamily: 'inherit', fontSize: 'inherit', fontWeight: 'inherit' }}>{phrase}</em>{text.slice(start + phrase.length)}</>
-}
-
 // Headline and subline candidates live in taglines.tsx; TaglinePicker steps through them.
 type Headline = Tagline
 
@@ -158,7 +152,7 @@ function PrototypeComposition({ item, low, spread: amount, annotationOpacity, sh
     </div>
     {!low && <>
       <motion.svg aria-hidden="true" style={annotationOpacity ? { opacity: annotationOpacity } : undefined} className={cn('pointer-events-none absolute inset-0 hidden h-full w-full md:block', compact && !showAnnotations && 'opacity-0')} viewBox={`0 0 ${geometry.width} ${geometry.height}`} fill="none" stroke="currentColor" strokeWidth={compact ? 2 : 2.5} strokeLinecap="round" strokeLinejoin="round"><defs><marker id={marker} data-connector-dot viewBox="0 0 8 8" refX="4" refY="4" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse"><circle cx="4" cy="4" r="3" fill="currentColor" stroke={paper} strokeWidth="1.5" /></marker></defs>{item.targets.map((target, index) => geometry.labels[index]?.width > 0 && <FragmentArrow key={`${item.id}-${index}`} target={target} label={geometry.labels[index]} spread={spread} geometry={geometry} dimensions={dimensions} marker={marker} />)}</motion.svg>
-      {item.solutions.map((solution, index) => <motion.p ref={node => { labels.current[index] = node }} key={solution} data-annotation-cell={index} aria-hidden="true" style={{ gridColumn: `${cells[index].column} / span ${cells[index].span}`, gridRow: `${cells[index].row} / span 3`, opacity }} data-annotation-beside={beside || undefined} className={cn('pointer-events-none z-10 m-0 hidden bg-white font-medium leading-[1.25] md:block', featured ? 'w-[calc(100%+24px)] max-w-none border-l-4 border-secondary p-3' : '', beside && cells[index].column > 6 && '-ml-6', featured ? '' : 'w-fit max-w-full p-1', cells[index].align === 'start' ? 'self-start' : cells[index].align === 'end' ? 'self-end' : 'self-center', featured ? 'text-[clamp(18px,2.2cqw,24px)]' : compact ? 'text-[18px] xl:text-[20px]' : 'text-[20px] xl:text-[24px]')}><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{emphasizeAnnotation(solution, item.emphasis[index])}</strong><span className="mt-2 block text-[18px] font-normal leading-snug">{item.reasoning[index]}</span></motion.p>)}
+      {item.solutions.map((solution, index) => <motion.p ref={node => { labels.current[index] = node }} key={solution} data-annotation-cell={index} aria-hidden="true" style={{ gridColumn: `${cells[index].column} / span ${cells[index].span}`, gridRow: `${cells[index].row} / span 3`, opacity }} data-annotation-beside={beside || undefined} className={cn('pointer-events-none z-10 m-0 hidden bg-white font-medium leading-[1.25] md:block', featured ? 'w-[calc(100%+24px)] max-w-none border-l-4 border-secondary p-3' : '', beside && cells[index].column > 6 && '-ml-6', featured ? '' : 'w-fit max-w-full p-1', cells[index].align === 'start' ? 'self-start' : cells[index].align === 'end' ? 'self-end' : 'self-center', featured ? 'text-[clamp(18px,2.2cqw,24px)]' : compact ? 'text-[18px] xl:text-[20px]' : 'text-[20px] xl:text-[24px]')}><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{solution}</strong><span className="mt-2 block text-[18px] font-normal leading-snug">{item.reasoning[index]}</span></motion.p>)}
     </>}
   </div>
 }
@@ -399,7 +393,7 @@ function Work({ title, low, ready, selected, choose, view, chooseView, headline,
       </motion.div>
       {(low || !viewport.wide) && <TextLink href={item.href} className="mb-6 self-start">Read the case study</TextLink>}
       {!live && <div data-story-insight className="mb-6"><p className={cn('mb-2 mt-0', type.label)}>{title ? item.audience : detailInsight.eyebrow}</p><p className={cn('m-0 max-w-[34ch]', type.title)}>{title ? item.situation : detailInsight.statement}</p></div>}
-      <ul id="work-actions" data-action-list className={cn('m-0 mb-5 list-none space-y-5 p-0 text-[18px] leading-snug', !low && !still && 'md:sr-only')}>{item.solutions.map((solution, index) => <li key={solution} className="border-l-4 border-secondary bg-white p-3"><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{emphasizeAnnotation(solution, item.emphasis[index])}</strong><span className="mt-2 block">{item.reasoning[index]}</span></li>)}</ul>
+      <ul id="work-actions" data-action-list className={cn('m-0 mb-5 list-none space-y-5 p-0 text-[18px] leading-snug', !low && !still && 'md:sr-only')}>{item.solutions.map((solution, index) => <li key={solution} className="border-l-4 border-secondary bg-white p-3"><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{solution}</strong><span className="mt-2 block">{item.reasoning[index]}</span></li>)}</ul>
     </motion.div>
   </section>
 }
