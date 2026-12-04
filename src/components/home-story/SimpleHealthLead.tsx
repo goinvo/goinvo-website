@@ -6,9 +6,9 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 
 const projects = [
-  { name: 'Digital Health Components', image: '/images/experiments/home-2026/dhc-receipt-concept.webp', problem: 'Product teams need to see which clinical rule drives each patient prompt.', url: 'https://goinvo.github.io/DigitalHealthServiceComponents/' },
-  { name: 'Determinants of Health', image: '/images/experiments/home-2026/determinantsofhealth.jpg', problem: 'A medical record can miss the living conditions shaping a patient’s health.', url: 'https://www.goinvo.com/vision/determinants-of-health/' },
-  { name: 'hGraph', image: '/images/clients/hgraph/hgraph-labs-health-metrics.jpg', problem: 'A long list of lab results makes it hard to spot what needs attention first.', url: 'https://www.goinvo.com/work/hgraph/' },
+  { name: 'Digital Health Components', detail: 'Eva’s conversation sits above the decision rules and data layers.', image: '/images/experiments/home-2026/dhc-receipt-concept.webp', problem: 'Product teams need to see which clinical rule drives each patient prompt.', url: 'https://goinvo.github.io/DigitalHealthServiceComponents/' },
+  { name: 'Determinants of Health', detail: 'Sleep is highlighted within individual behavior.', image: '/images/experiments/home-2026/determinantsofhealth.jpg', problem: 'A medical record can miss the living conditions shaping a patient’s health.', url: 'https://www.goinvo.com/vision/determinants-of-health/' },
+  { name: 'hGraph', detail: 'Weight is highlighted outside the reference band.', image: '/images/clients/hgraph/hgraph-labs-health-metrics.jpg', problem: 'A long list of lab results makes it hard to spot what needs attention first.', url: 'https://www.goinvo.com/work/hgraph/' },
 ]
 
 // The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
@@ -27,9 +27,9 @@ const values = [1.1, .84, .67, .96, .94, .75, 1.03, .9, .82, .97, .85, .88]
 function diagramPoint(project: number, strand: number, t: number) {
   const angle = tau * t - Math.PI / 2
   if (project === 0) {
-    const corners = [[120,17],[211,60],[120,103],[29,60],[120,17]]
+    const corners = [[120,18.2],[203.7,38],[120,57.8],[36.3,38],[120,18.2]]
     const side = Math.min(3, Math.floor(t * 4)), f = t * 4 - side
-    return corners[side].map((v, axis) => v + (corners[side+1][axis] - v) * f + (axis === 1 ? 25 * strand : 0))
+    return corners[side].map((v, axis) => v + (corners[side+1][axis] - v) * f + (axis === 1 ? 64 * strand : 0))
   }
   let radius = strand ? 30 : 51
   if (project === 2 && strand) {
@@ -40,20 +40,63 @@ function diagramPoint(project: number, strand: number, t: number) {
   return [120 + radius*Math.cos(angle), 72 + radius*Math.sin(angle)]
 }
 
+const factors = [
+  { share: 36, icon: 'individual-behavior' }, { share: 24, icon: 'social-circumstances' },
+  { share: 22, icon: 'genetics-biology' }, { share: 11, icon: 'medical-care' },
+  { share: 7, icon: 'environment' },
+]
+function radialPoint(radius: number, turn: number) {
+  return [120+radius*Math.sin(turn*tau),72-radius*Math.cos(turn*tau)]
+}
+function ProjectDetail({index}:{index:number}){
+  const highlight='#ffbb83'
+  if(index===0)return <>
+    {[0,1,2].map(level=><g key={level} transform={`matrix(.93 .22 -.93 .22 120 ${102-level*32})`} strokeWidth="1.3">
+      <path d="M-45 -45H45V45H-45Z" fill={level===2?'#40565a':'#30515a'} stroke={level===2?highlight:'#89bec4'}/>
+      {[-22,0,22].map(t=><path key={t} d={`M${t} -45V45 M-45 ${t}H45`} opacity=".22"/>)}
+      {level===0 && Array.from({length:15},(_,i)=><rect key={i} x={-26+i%5*11} y={-14+Math.floor(i/5)*11} width="8" height="8" fill={i%4?'#9fd9db':'#42646a'} stroke="none"/>)}
+      {level===1 && <><path d="M-31 6L-13 -15 5 7 26 -13 M5 7L22 21"/>{[[-31,6],[-13,-15],[5,7],[26,-13],[22,21]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3" fill="#a9edef"/>)}</>}
+      {level===2 && <g fill="#24434d" stroke={highlight}><path d="M-33 -22H9V0H-18L-25 6V0H-33Z"/><path d="M-8 4H28V22H22V27L14 22H-8Z"/><path d="M-26 -15H2M-26 -9H-7M-2 11H18" /></g>}
+    </g>)}
+    <path d="M151 38L162 33H188" stroke={highlight}/><text x="191" y="36" fill={highlight} stroke="none" fontSize="10">Eva</text>
+  </>
+  if(index===1){
+    let total=0
+    return <>{factors.map(({share,icon},i)=>{
+      const start=total/100
+      total+=share
+      const stop=total/100, mid=(start+stop)/2
+      const [x,y]=radialPoint(39,mid)
+      return <g key={icon}><path d={`M120 72L${radialPoint(51,start)}A51 51 0 0 1 ${radialPoint(51,stop)}Z`} strokeWidth=".7" fill={i===0?'#655d51':'#34565f'}/>
+        {i!==0 && <image href={`/images/vision/determinants-of-health/${icon}.svg`} x={x-5.5} y={y-5.5} width="11" height="11"/>}</g>
+    })}
+    {[19,32,44].map(r=><circle key={r} cx="120" cy="72" r={r} strokeWidth=".6" opacity=".55"/>)}
+    {[.035,.105,.18,.25,.325].map((turn,i)=><path key={turn} d={`M120 72Q126 66 ${radialPoint(21,.17)}Q${radialPoint(33,turn)} ${radialPoint(48,turn)}`} stroke={highlight} strokeWidth={i===2?2.6:.8}/>)}
+    <circle cx="120" cy="72" r="5" fill="#a9edef"/><circle cx={radialPoint(48,.18)[0]} cy={radialPoint(48,.18)[1]} r="3" fill={highlight}/>
+    <path d={`M${radialPoint(48,.18)}l8 -8h6`} stroke={highlight}/><text x="177" y="45" fill={highlight} stroke="none" fontSize="10">Sleep</text>
+    </>
+  }
+  return <><circle cx="120" cy="72" r="41" strokeWidth="10" opacity=".26"/>
+    {[24,36,46].map(r=><circle key={r} cx="120" cy="72" r={r} strokeWidth=".6" opacity=".5"/>)}
+    {values.map((_,i)=><path key={i} d={`M${radialPoint(17,i/12)}L${radialPoint(51,i/12)}`} strokeWidth=".65" opacity=".44"/>)}
+    <polygon points={values.map((v,i)=>radialPoint(49*v,i/12).join(',')).join(' ')} fill="#a9edef" fillOpacity=".15" strokeWidth="1.4"/>
+    {values.map((v,i)=><circle key={i} cx={radialPoint(49*v,i/12)[0]} cy={radialPoint(49*v,i/12)[1]} r={i===0?3.5:2.2} stroke="#24434d" strokeWidth=".8" fill={v>1?highlight:'#bdebed'}/>)}
+    <circle cx="120" cy="18.1" r="6" stroke={highlight} strokeWidth=".8"/><path d="M126 18h8l6 5h7" stroke={highlight} strokeWidth="1"/><text x="150" y="26" fontSize="10" fill={highlight} stroke="none">Weight</text>
+  </>
+}
+
 function ProjectDrawing({ index, progress, imageOpacity }: { index: number; progress: number; imageOpacity: number }) {
   const id=useId()
   const stroke = index === 0 ? '#ffbb83' : '#a9edef'
   // Frame each finished drawing by its own bounds while keeping the full strand visible at the start.
-  const width = 154 + ((index === 0 ? 192 : 116) - 154) * progress
-  const height = 144 + ((index === 0 ? 120 : 116) - 144) * progress
-  return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} className="block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,22svh,230px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
+  const width = 154 + ((index === 0 ? 198 : 174) - 154) * progress
+  const height = 144 + ((index === 0 ? 126 : 122) - 144) * progress
+  return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} className="block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,24svh,244px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
     <defs>
       <clipPath id={id+'-print'}><rect x="49" y="30" width="142" height="84" rx="2"/></clipPath>
     </defs>
     <g opacity={progress}><g id={id+'-details'} stroke={stroke}>
-      {index===0 && <><path d="M29 72l91-43 91 43-91 43z" fill="#34575e"/><g transform="matrix(.85 .4 -.85 .4 120 38)"><rect width="48" height="48" fill="#f0e3cc"/><image href="/images/experiments/home-2026/dhc-biometric.svg" x="5" y="5" width="38" height="38"/></g></>}
-      {index===1 && <>{[40,17].map(r=><circle key={r} cx="120" cy="72" r={r}/>)}{[0,.36,.60,.82,.93].map(t=><path key={t} d={`M${120+17*Math.sin(t*tau)} ${72-17*Math.cos(t*tau)}L${120+51*Math.sin(t*tau)} ${72-51*Math.cos(t*tau)}`}/>)}</>}
-      {index===2 && <><circle cx="120" cy="72" r="40" strokeWidth="10" opacity=".23"/>{values.map((v,i)=><circle key={i} cx={120+49*v*Math.sin(i*tau/12)} cy={72-49*v*Math.cos(i*tau/12)} r="2.8" fill={v>1?'#ffbb83':stroke}/>)}</>}
+      <ProjectDetail index={index}/>
     </g></g>
     <g data-project-image="" opacity={imageOpacity} transform={`rotate(${[-7,5,-4][index]} 120 72)`}>
       <g>
@@ -341,7 +384,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
   return <section ref={track} id="lead"  data-simple-health onKeyDown={e=>{if(e.key==='Escape')clear()}}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))clear()}}
     className="-mx-7 bg-tertiary text-white md:mx-0">
-    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,0.8fr)_minmax(0,1.35fr)] md:items-center md:content-center md:gap-x-[4vw] md:px-[4vw] md:py-6">
+    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,.72fr)_minmax(0,1.5fr)] md:items-center md:content-center md:gap-x-[4vw] md:px-[4vw] md:py-6">
       <div className="grid md:self-center">
       <div className="col-start-1 row-start-1 self-center" aria-hidden={scroll>=.5} style={{opacity:introOpacity}}>
       <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.3rem,4.8vw,4.3rem)] font-normal leading-none">Design is the backbone of better care.</h1>
@@ -356,8 +399,8 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       <ProjectHelix progress={diagramProgress} scroll={scroll} low={low}/>
       <ul inert={scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
         {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse'){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
-          onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} className="grid grid-cols-[45%_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-x-5">
-          <button type="button" className="w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`Preview ${project.name} artwork`} aria-pressed={pinned===i}
+          onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} className="grid border-t border-white/15 grid-cols-[50%_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-x-5">
+          <button type="button" className="w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`Preview ${project.name} artwork`} aria-description={project.detail} aria-pressed={pinned===i}
             onClick={()=>{setFocused(null);setPinned(pinned===i?null:i)}}>
             <ProjectDrawing index={i} progress={diagramProgress[i]} imageOpacity={1-progress[i]}/>
           </button>
@@ -368,7 +411,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
         </li>)}
       </ul>
       <span className="sr-only" aria-hidden={scroll<.5}>Selected clients include {clientMarks.map(mark=>mark.name).join(', ')}.</span>
-      <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(55%-0.75rem)] grid-rows-3 items-center md:w-[calc((100%-1.25rem)/2.15)]">
+      <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(50%-0.75rem)] grid-rows-3 items-center md:w-[calc((100%-1.25rem)/2.35)]">
         {[
           ['Our work has been used by','160M patients'],
           ['Prescriptions through software we designed','1B'],
