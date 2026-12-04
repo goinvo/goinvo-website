@@ -50,7 +50,23 @@ function scatterTiles(count: number) {
     }
     poses.push({ ...candidate, spin: random() * 140 - 70, pitch: 24 + random() * 51, roll: random() * 160 - 80 })
   }
-  return poses
+  // Center the visible silhouette, including the corners of the tilted tiles.
+  const corners = poses.flatMap(pose => {
+    const radians = Math.PI / 180
+    const spin = pose.spin * radians, roll = pose.roll * radians
+    return [-32, 32].flatMap(x => [-32, 32].map(y => {
+      const u = x * Math.cos(spin) - y * Math.sin(spin)
+      const v = (x * Math.sin(spin) + y * Math.cos(spin)) * Math.cos(pose.pitch * radians)
+      return { x: pose.x + u * Math.cos(roll) - v * Math.sin(roll),
+        y: pose.y + u * Math.sin(roll) + v * Math.cos(roll) }
+    }))
+  })
+  const midpoint = (axis: 'x' | 'y') => {
+    const coordinates = corners.map(corner => corner[axis])
+    return (Math.min(...coordinates) + Math.max(...coordinates)) / 2
+  }
+  const cx = midpoint('x'), cy = midpoint('y')
+  return poses.map(pose => ({ ...pose, x: pose.x - cx, y: pose.y - cy }))
 }
 const scattered = scatterTiles(tools.length)
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -340,7 +356,10 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const gridNames = phase(p,.24,.31) * (1 - phase(p,.55,.62))
   // Keep the original signs at their dots while the form opens and the camera pulls back.
   const endpointNames = low ? Number(staticHandoff) : phase(p,.31,.40)*(1-phase(p,.69,.72))
-  const viewBox = [mix(viewport.mobile ? 298 : -35,445,focus), mix(50,364,focus), mix(fullWidth,960,focus), mix(900,570,focus)].join(" ")
+  const openingLeft = viewport.mobile ? 298 : -35
+  const openingTop = 50
+  const openingHeight = 900
+  const viewBox = [mix(openingLeft,445,focus), mix(openingTop,364,focus), mix(fullWidth,960,focus), mix(openingHeight,570,focus)].join(" ")
   // Play the upper-tier sequence only after the close-up has pulled back.
   const tiers = .38 + Math.max(0, (p - .67) / .33) * .62
   const bottom = projection(angle, heights.tools)
@@ -425,8 +444,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         {tools.map((tool,i)=>{
           const settle=phase(p,.015*(i%5),.26+.012*(i%5))
           const end=bottom.point(tool)
-          const x=mix(scattered[i].x,end.x,settle)
-          const y=mix(scattered[i].y,end.y,settle)
+          const x=mix(openingLeft + fullWidth / 2 + scattered[i].x,end.x,settle)
+          const y=mix(openingTop + openingHeight / 2 + scattered[i].y,end.y,settle)
           const spin=mix(scattered[i].spin,45+angle,settle)
           const roll = scattered[i].roll * (1 - settle)
           const pitch = mix(scattered[i].pitch, Math.acos(slope) * 180 / Math.PI, settle)
