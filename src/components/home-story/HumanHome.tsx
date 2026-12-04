@@ -542,7 +542,7 @@ function EvidenceRow({ scene, index, low, comparison, participants, convergence 
         <div data-efficiency-bars role="img" aria-label="Coding efficiency after implementation was three times the baseline." className="relative order-first md:order-none h-[clamp(84px,9vw,148px)] w-[clamp(96px,10vw,160px)] shrink-0">
           {['Before','After'].map((label,i)=><div key={label} className="absolute bottom-0 w-1/2 text-center" style={{left:i?'50%':0,height:'100%'}}>
             {low && <span className="absolute bottom-0 left-1/2 w-[40%] -translate-x-1/2" style={{height:i?'100%':'33.333333%',background:i?'#007385':'#74979c'}}/>}
-            <span aria-hidden="true" className="absolute left-0 top-full w-full pt-1.5 text-[clamp(13px,1.05vw,17px)] font-semibold leading-none" style={{opacity:'var(--efficiency-labels)'}}>{label}</span>
+            <span aria-hidden="true" className="absolute left-0 top-full w-full pt-1.5 text-[clamp(13px,1.05vw,17px)] font-semibold leading-none" style={{opacity:low?1:'var(--efficiency-labels)',transform:low?undefined:`translateX(var(--${i?'after':'before'}-shift, 0px))`}}>{label}</span>
           </div>)}
         </div>
       </div> : <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>}

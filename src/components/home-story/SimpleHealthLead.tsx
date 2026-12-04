@@ -89,7 +89,7 @@ function ProjectDrawing({ index, progress }: { index: number; progress: number }
   // Frame each finished drawing by its own bounds while keeping the full strand visible at the start.
   const width = 154 + ((index === 0 ? 180 : 122) - 154) * progress
   const height = 144 + ((index === 0 ? 126 : 122) - 144) * progress
-  return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} className="block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,24svh,244px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
+  return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} style={{maxWidth:index===0?undefined:"23svh"}} className="mx-auto block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,24svh,244px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
     <g opacity={progress} stroke={stroke}><ProjectDetail index={index}/></g>
   </svg>
 }
@@ -240,7 +240,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         if(peopleBox)peopleMorph*=peopleBox.top>chart.top?following:preceding
         if(ipsosBox)split*=ipsosBox.top>chart.top?following:preceding
         statistic.style.setProperty('--efficiency-fill',(100*(1-growth))+'%')
-        statistic.style.setProperty('--efficiency-labels',String(slide))
+        statistic.style.setProperty('--efficiency-labels',String(smooth((slide-.65)/.35)))
       }
       if(fork)fork.style.opacity=String(low?1:split*smooth(merge/.55))
       const content=rows[0]?.getBoundingClientRect()
@@ -263,12 +263,23 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
           geometryKey=geometry
         }
       }
-      if(morph && chart && spine.length){
+      if((traveling || low) && chart && barSlot && spine.length){
         // Shorten each rail along the measured outer curve, anchored level with the chart.
         const baseline=chart.bottom-evidenceTop
         const anchorPoint=spine.reduce((nearest,p)=>Math.abs(p.y-baseline)<Math.abs(nearest.y-baseline)?p:nearest)
         baseDistance=anchorPoint.distance
         outsideX=anchorPoint.x-canvasLeft
+        // Keep the comparison near the outside strand, with room for both captions.
+        const inset=12
+        const left=anchorPoint.x<viewportWidth/2?inset:viewportWidth-inset-chart.width
+        const lastShift=parseFloat(barSlot.style.left)||0
+        barSlot.style.left=(left-chart.left+lastShift)+'px'
+        chart=barSlot.getBoundingClientRect()
+        for(const rail of [0,1]){
+          const start=anchorPoint.x+Math.min(outerMargin*.24,viewportWidth<768?8:13)*(rail?1:-1)
+          const finish=chart.left+chart.width*(rail?.75:.25)
+          barSlot.style.setProperty(rail?'--after-shift':'--before-shift',((start-finish)*(low?0:1-slide))+'px')
+        }
       }
       header=parseFloat(getComputedStyle(panel).top)||0
       origins = drawings.map(drawing => {
@@ -582,7 +593,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       <ul inert={scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
         {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse'){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
           onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} style={{opacity:selected!==null && selected!==i ? .45 : 1,transition:low?undefined:'opacity 180ms ease'}} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-1.5 md:grid-cols-[minmax(0,1.47fr)_minmax(0,1fr)] md:gap-x-3">
-          <button type="button" style={{maxWidth:i===0?"31svh":"23svh"}} className="ml-auto w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`About ${project.name}`} aria-controls={`project-story-${i}`} aria-expanded={selected===i} aria-pressed={pinned===i}
+          <button type="button" style={{maxWidth:"31svh"}} className="ml-auto w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`About ${project.name}`} aria-controls={`project-story-${i}`} aria-expanded={selected===i} aria-pressed={pinned===i}
             onClick={()=>{setFocused(null);setPinned(pinned===i?null:i)}}>
             <ProjectDrawing index={i} progress={diagramProgress[i]}/>
           </button>
