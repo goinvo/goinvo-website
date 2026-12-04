@@ -252,7 +252,8 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
           if(endY<=evidenceTop)sample(endY)
           const seamAngle=(evidenceTop-header)/h*tau*2.4+phase.current
           // Partition by path order: an S-curve can cross the same screen height twice.
-          const from=spine.findIndex(point=>evidenceTop+point.y>=startY)
+          // A band entirely above the seam ends on the hero; appending spine[0] draws a chord across it.
+          const from=endY<=evidenceTop?-1:spine.findIndex(point=>evidenceTop+point.y>=startY)
           let to=spine.findIndex(point=>evidenceTop+point.y>=endY)
           if(index===2){
             for(let i=spine.length-1;i>=0;i--){
@@ -260,6 +261,12 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             }
           }
           if(to<0)to=spine.length-1
+          const seamLocal=top+(evidenceTop-header)/h*(bottom-top)
+          const joins=[0,1].map(rail=>{
+            const [x,y]=helix(seamLocal,rail)
+            const offset=radius*1.18*Math.sin(seamAngle+rail*Math.PI)
+            return [x-(spine[0].x+spine[0].nx*offset-canvasLeft),y-(evidenceTop+spine[0].ny*offset-canvasTop)]
+          })
           for(let i=from;i>=0 && i<=to;i++){
             const point=spine[i]
             const y=evidenceTop+point.y
@@ -269,7 +276,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             const unwind=smooth((y-nextTop+viewportHeight*.3)/(viewportHeight*.65))
             const pair=[0,1].map(rail=>{
               const offset=width*(Math.sin(angle+rail*Math.PI)*(1-unwind)+(rail?1:-1)*unwind)
-              return [point.x+point.nx*offset-canvasLeft,y+point.ny*offset-canvasTop]
+              return [point.x+point.nx*offset-canvasLeft+joins[rail][0]*(1-taper),y+point.ny*offset-canvasTop+joins[rail][1]*(1-taper)]
             })
             samples.push({rails:pair,distance:point.distance,y})
           }
