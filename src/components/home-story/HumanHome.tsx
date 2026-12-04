@@ -666,7 +666,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper, '--story-speed': prefs.scrollMultiplier } as CSSProperties} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
-          ? <div id="human-main" data-structure="outcomes">
+          ? <div id="human-main" data-structure="outcomes" className={simple ? "[&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
             <HealthStoryLead low={low} simple={simple} />
             {simple && evidence}
             <section aria-labelledby="human-title">

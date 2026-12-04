@@ -11,6 +11,13 @@ const projects = [
   { name: 'hGraph', image: '/images/clients/hgraph/hgraph-labs-health-metrics.jpg', problem: 'A long list of lab results makes it hard to spot what needs attention first.', url: 'https://www.goinvo.com/work/hgraph/' },
 ]
 
+// The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
+const clientMarks = [
+  { name: '3M', file: 'logo-3m.svg', crop: '112 33 90 48', width: 40, height: 22 },
+  { name: 'NIH', file: 'logo-nih.svg', crop: '41 34 249 40', width: 106, height: 18 },
+  { name: 'Ipsos', file: 'logo-ipsos.svg', crop: '118 9 91 93', width: 36, height: 37 },
+]
+
 const tau = Math.PI * 2
 const values = [1.1, .84, .67, .96, .94, .75, 1.03, .9, .82, .97, .85, .88]
 
@@ -60,6 +67,39 @@ function smooth(value: number) {
   return t*t*(3-2*t)
 }
 
+// Sample the spine by distance so the helix keeps its pitch through horizontal sweeps.
+function strandSpine(axis: number, width: number, margin: number, seams: number[], end: number, mobile: boolean) {
+  const inset=Math.min(margin*.52, mobile?22:46)
+  let side=mobile?inset:width-inset
+  let y=mobile?130:320
+  let path=`M ${axis} 0 C ${axis} ${y*.54} ${side} ${y*.36} ${side} ${y}`
+  for(const seam of seams){
+    const reach=mobile?86:150
+    const other=width-side, middle=width/2, delta=other-side
+    path+=` L ${side} ${seam-reach}`
+    path+=` C ${side} ${seam-reach*.08} ${middle-delta*.22} ${seam+reach*.74} ${middle} ${seam}`
+    path+=` S ${other} ${seam+reach*.08} ${other} ${seam+reach}`
+    side=other
+    y=seam+reach
+  }
+  path+=` L ${side} ${Math.max(y+1,end)}`
+  const curve=document.createElementNS('http://www.w3.org/2000/svg','path')
+  curve.setAttribute('d',path)
+  const length=curve.getTotalLength(), count=Math.ceil(length/5)
+  const points=Array.from({length:count+1},(_,i)=>{
+    const distance=length*i/count
+    const {x,y}=curve.getPointAtLength(distance)
+    return {x,y,distance,nx:1,ny:0}
+  })
+  points.forEach((point,i)=>{
+    const a=points[Math.max(0,i-1)], b=points[Math.min(count,i+1)]
+    const dx=b.x-a.x, dy=b.y-a.y, scale=Math.hypot(dx,dy)||1
+    point.nx=dy/scale
+    point.ny=-dx/scale
+  })
+  return points
+}
+
 function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: number; low: boolean }) {
   const anchor=useRef<HTMLSpanElement>(null)
   const traveling=scroll===1 && !low
@@ -73,12 +113,14 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
     const panel=container.closest('.sticky')!
     let viewportHeight=0, viewportWidth=0, canvasTop=0, canvasLeft=0, evidenceTop=0, nextTop=0, header=0
     const rows=Array.from(outcomes.querySelectorAll<HTMLElement>('[data-evidence-row]'))
-    let crossings: number[]=[]
+    let spine: ReturnType<typeof strandSpine>=[]
+    let geometryKey=""
     let outerMargin=0
     let scrollFrame=0
     const drawings = Array.from(container.querySelectorAll<SVGSVGElement>('li svg'))
     const rails = canvas.querySelectorAll<SVGPathElement>('[data-rail]')
     const rungs = canvas.querySelectorAll<SVGPathElement>('[data-rungs]')
+    const marks=canvas.querySelectorAll<SVGGElement>('[data-client-mark]')
     let frame = 0, previous = 0
     let active = true
     let origins: { x: number; y: number; scale: number; top: number; bottom: number }[] = []
@@ -92,7 +134,16 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
       nextTop=next.getBoundingClientRect().top
       const content=rows[0]?.getBoundingClientRect()
       outerMargin=content?Math.min(content.left,viewportWidth-content.right):32
-      crossings=rows.slice(1).map(row=>row.getBoundingClientRect().top-evidenceTop)
+      if(traveling){
+        const axis=drawings[0].getBoundingClientRect()
+        const seams=rows.slice(1).map(row=>row.getBoundingClientRect().top-evidenceTop)
+        const end=nextTop-evidenceTop+viewportHeight*2
+        const geometry=[axis.left+axis.width/2,viewportWidth,outerMargin,...seams,end].map(Math.round).join(',')
+        if(geometry!==geometryKey){
+          spine=strandSpine(axis.left+axis.width/2,viewportWidth,outerMargin,seams,end,viewportWidth<768)
+          geometryKey=geometry
+        }
+      }
       header=parseFloat(getComputedStyle(panel).top)||0
       origins = drawings.map(drawing => {
         const m = drawing.getScreenCTM()!
@@ -123,26 +174,23 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
         const quoteGutter=mobile?smooth((first.top+canvasTop+Math.max(0,viewportHeight-evidenceTop)-screenY)/90)*zoom:0
         const axis=center+canvasLeft
         const heroX=axis+(15-axis)*quoteGutter
-        const depth=screenY-evidenceTop
-        const edge=traveling?smooth(depth/(mobile?100:190)):0
-        const unwind=traveling?smooth((screenY-nextTop+viewportHeight*.3)/(viewportHeight*.65)):0
-        const wave=Math.sin(depth/(mobile?130:215))
-        const gutter=Math.min(outerMargin*.5,mobile?14+4*wave:28+12*wave)
-        let side=mobile?0:1
-        // Travel across the white space between stories, then curl down the opposite edge.
-        const clearance=mobile?35:46
-        for(const boundary of crossings){
-          const turn=smooth((depth-boundary+clearance)/(2*clearance))
-          side+=(1-2*side)*turn
-        }
-        const outerX=gutter+side*(viewportWidth-2*gutter)
-        const mid=heroX+(outerX-heroX)*edge
+        const angle=fraction*tau*2.4+phase.current+rail*Math.PI
         const span=radius*(1+.18*zoom)*(1-.9*quoteGutter)
-        const width=span+(Math.min(outerMargin*.23,mobile?6:11)-span)*edge
-        const angle=fraction*tau*2.4+phase.current+rail*Math.PI+edge*depth/180
-        const twist=Math.sin(angle)*(1-unwind)+(rail?1:-1)*unwind
-        return [mid+width*twist-canvasLeft,screenY-canvasTop]
+        return [heroX+span*Math.sin(angle)-canvasLeft,screenY-canvasTop]
       }
+      marks.forEach((mark,index)=>{
+        const mobile=viewportWidth<768
+        // Keep the phone marks beside the figures, below the quotation.
+        const fraction=mobile && !low ? .56+.15*index : .21+.29*index
+        const y=top+(bottom-top)*fraction
+        const rail=index%2
+        const [x,py]=helix(y,rail)
+        const [nextX,nextY]=helix(y+1,rail)
+        const tilt=Math.atan2(nextX-x,nextY-py)*180/Math.PI
+        const visibility=smooth((scroll-.65)/.32)*(traveling?smooth((evidenceTop-py-canvasTop-16)/65):1)
+        mark.setAttribute('opacity',String(visibility))
+        mark.setAttribute('transform',`translate(${x} ${py}) rotate(${-tilt*.34}) scale(${mobile?.66:1})`)
+      })
       if(traveling){
         const ink=smooth((viewportHeight-evidenceTop)/(viewportHeight*.8))
         canvas.style.opacity=String(1-smooth((viewportHeight*.45-nextTop)/(viewportHeight*.85)))
@@ -152,6 +200,46 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
       origins.forEach((origin,index)=>{
         const start=index ? (origins[index-1].bottom+origin.top)/2 : top
         const end=index+1<origins.length ? (origin.bottom+origins[index+1].top)/2 : bottom
+        if(traveling && evidenceTop<viewportHeight){
+          const h=viewportHeight-header
+          const startY=header+h*(start-top)/(bottom-top)
+          const endY=header+h*(end-top)/(bottom-top)
+          const samples: {rails:number[][]; distance:number; y:number}[]=[]
+          const sample=(y:number)=>{
+            const local=top+(y-header)/h*(bottom-top)
+            samples.push({rails:[helix(local,0),helix(local,1)],distance:y-evidenceTop,y})
+          }
+          for(let y=startY;y<Math.min(endY,evidenceTop);y+=5)sample(y)
+          if(endY<=evidenceTop)sample(endY)
+          const seamAngle=(evidenceTop-header)/h*tau*2.4+phase.current
+          // Partition by path order: an S-curve can cross the same screen height twice.
+          const from=spine.findIndex(point=>evidenceTop+point.y>=startY)
+          let to=spine.findIndex(point=>evidenceTop+point.y>=endY)
+          if(index===2){
+            for(let i=spine.length-1;i>=0;i--){
+              if(evidenceTop+spine[i].y<=endY){to=Math.min(i+1,spine.length-1);break}
+            }
+          }
+          if(to<0)to=spine.length-1
+          for(let i=from;i>=0 && i<=to;i++){
+            const point=spine[i]
+            const y=evidenceTop+point.y
+            const taper=smooth(point.distance/(viewportWidth<768?110:320))
+            const width=radius*1.18*(1-taper)+Math.min(outerMargin*.24,viewportWidth<768?8:13)*taper
+            const angle=seamAngle+point.distance*tau/(h/2.4)+point.distance*tau/290*taper
+            const unwind=smooth((y-nextTop+viewportHeight*.3)/(viewportHeight*.65))
+            const pair=[0,1].map(rail=>{
+              const offset=width*(Math.sin(angle+rail*Math.PI)*(1-unwind)+(rail?1:-1)*unwind)
+              return [point.x+point.nx*offset-canvasLeft,y+point.ny*offset-canvasTop]
+            })
+            samples.push({rails:pair,distance:point.distance,y})
+          }
+          const path=(rail:number)=>samples.map((s,i)=>(i?'L':'M')+s.rails[rail].map(v=>v.toFixed(2)).join(' ')).join(' ')
+          for(let rail=0;rail<2;rail++)rails[index*2+rail].setAttribute('d',path(rail))
+          const bars=samples.filter((s,i)=>i && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
+          rungs[index].setAttribute('d',bars.map(s=>'M'+s.rails[0].join(' ')+'L'+s.rails[1].join(' ')).join(' '))
+          return
+        }
         for(let rail=0;rail<2;rail++){
           const points=Array.from({length:61},(_,i)=>{
             const t=i/60, a=helix(start+(end-start)*t,rail), b=diagramPoint(index,rail,t)
@@ -164,7 +252,6 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
         const bars=[]
         for(let i=0;i<32;i++){
           const y=top+(bottom-top)*(i+.5)/32
-          if(traveling && header+(viewportHeight-header)*(y-top)/(bottom-top)>nextTop+viewportHeight*.07)continue
           if(y>=start && y<end)bars.push('M'+helix(y,0).join(' ')+'L'+helix(y,1).join(' '))
         }
         rungs[index].setAttribute('d',bars.join(' '))
@@ -186,6 +273,12 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
   const drawing=<svg ref={svg} aria-hidden="true" data-strand={traveling?"travel":"local"} className={traveling?"pointer-events-none fixed inset-0 z-[2] h-full w-full overflow-hidden":"pointer-events-none absolute inset-0 h-full w-full overflow-visible"} fill="none" strokeLinecap="round" strokeLinejoin="round">
     {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}
     {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" stroke={rail?(index===0?'#ffbb83':'var(--rail-cool,#a9edef)'):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
+    {clientMarks.map(mark=><g key={mark.name} data-client-mark={mark.name} opacity="0">
+      <rect x={-mark.width/2-3} y={-mark.height/2-3} width={mark.width+6} height={mark.height+6} rx="4" fill="#24434d"/>
+      <svg x={-mark.width/2} y={-mark.height/2} width={mark.width} height={mark.height} viewBox={mark.crop}>
+        <image href={'/images/logos/'+mark.file} width="326" height="112" style={{filter:'brightness(0) invert(1)'}}/>
+      </svg>
+    </g>)}
   </svg>
   return <><span hidden ref={anchor}/>{traveling?createPortal(drawing,document.body):drawing}</>
 }
@@ -266,6 +359,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
           </div>
         </li>)}
       </ul>
+      <span className="sr-only" aria-hidden={scroll<.5}>Selected clients include 3M, NIH, and Ipsos.</span>
       <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(55%-0.75rem)] grid-rows-3 items-center md:w-[calc((100%-1.25rem)/2.15)]">
         {[
           ['Our work has been used by','160M patients'],
