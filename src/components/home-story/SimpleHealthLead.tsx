@@ -172,6 +172,9 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       const length=path.getTotalLength()
       return Array.from({length:37},(_,i)=>path.getPointAtLength(length*i/36))
     })
+    const peoplePaths=peopleSlot?.querySelectorAll<SVGPathElement>('[data-curve-people]')
+    let firstPerson=0, lastPerson=0, count=0
+    let staticFiguresKey=""
     let peopleBox:DOMRect|undefined
     const ipsosSlot=outcomes.querySelector<SVGSVGElement>('[data-ipsos-join]')
     const fork=ipsosSlot?.querySelector<SVGPathElement>('[data-branch-fork]')
@@ -212,8 +215,8 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       nextTop=next.getBoundingClientRect().top
       peopleBox=peopleSlot?.getBoundingClientRect()
       if(traveling && peopleBox){
-        const at=(peopleBox.top+peopleBox.height/2-header)/(viewportHeight-header)
-        peopleMorph=smooth((.91-at)/.33)*(1-smooth((.26-at)/.21))
+        peopleMorph=smooth((viewportHeight*.94-peopleBox.top)/(viewportHeight*.38))*
+          smooth((peopleBox.bottom-header)/(viewportHeight*.24))
       }
       ipsosBox=ipsosSlot?.getBoundingClientRect()
       if(traveling && ipsosBox){
@@ -242,13 +245,21 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       if(fork)fork.style.opacity=String(low?1:split*smooth(merge/.55))
       const content=rows[0]?.getBoundingClientRect()
       outerMargin=content?Math.min(content.left,viewportWidth-content.right):32
-      if(traveling){
+      if(traveling || low){
         const axis=drawings[0].getBoundingClientRect()
         const bounds=rows.map(row=>{const box=row.getBoundingClientRect();return {top:box.top-evidenceTop,bottom:box.bottom-evidenceTop}})
         const end=nextTop-evidenceTop+viewportHeight*2
         const geometry=[axis.left+axis.width/2,viewportWidth,outerMargin,...bounds.flatMap(row=>[row.top,row.bottom]),end].map(Math.round).join(',')
         if(geometry!==geometryKey){
           spine=strandSpine(axis.left+axis.width/2,viewportWidth,outerMargin,bounds,end,viewportWidth<768)
+          if(peopleBox){
+            // The outer arc starts and ends where the spine crosses this row's boundaries.
+            const seamDistance=(y:number)=>spine.reduce((best,p)=>
+              Math.hypot(p.x-viewportWidth/2,p.y-y)<Math.hypot(best.x-viewportWidth/2,best.y-y)?p:best).distance
+            firstPerson=seamDistance(peopleBox.top-evidenceTop)+20
+            lastPerson=seamDistance(peopleBox.bottom-evidenceTop)-20
+            count=Math.max(1,Math.round((lastPerson-firstPerson)/(viewportWidth<768?37:49)))
+          }
           geometryKey=geometry
         }
       }
@@ -320,7 +331,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         canvas.style.setProperty('--rail-cool',`color-mix(in srgb,#a9edef,#007385 ${ink*100}%)`)
         canvas.style.setProperty('--rail-light',`color-mix(in srgb,#b1d3d7,#417c85 ${ink*100}%)`)
       }
-      const sourceRails:number[][][]=[[],[]]
+      const onPeopleArc=(distance:number)=>distance>=firstPerson && distance<=lastPerson && count>0
       origins.forEach((origin,index)=>{
         const start=index ? (origins[index-1].bottom+origin.top)/2 : top
         const end=index+1<origins.length ? (origin.bottom+origins[index+1].top)/2 : bottom
@@ -367,15 +378,13 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             samples.push({rails:pair,distance:point.distance,y})
           }
           for(let rail=0;rail<2;rail++){
-            if(peopleMorph>0){
-              for(const sample of samples)sourceRails[rail].push(sample.rails[rail])
-            }
             const line=rails[index*2+rail]
             const bar=chart
             const height=bar ? bar.height/3*(rail?1+2*growth:1) : 0
             const barX=bar ? bar.left+bar.width*(rail?.75:.25)-canvasLeft : 0
             const barY=bar ? bar.bottom-canvasTop : 0
             const d=samples.map((sample,i)=>{
+              if(peopleMorph && onPeopleArc(sample.distance))return ''
               let [x,y]=sample.rails[rail]
               if(shrink && bar){
                 const t=Math.max(0,Math.min(1,(sample.y-header)/h))
@@ -412,7 +421,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
                   y+=(sample.y-canvasTop-y)*weight
                 }
               }
-              return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
+              return (i && !(peopleMorph && onPeopleArc(samples[i-1].distance))?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
             }).join(' ')
             line.setAttribute('d',d)
             if(morph){
@@ -425,8 +434,8 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
               line.style.strokeLinecap='round'
             }else line.removeAttribute('style')
           }
-          rungs[index].style.opacity=String(1-Math.max(morph,peopleMorph))
-          const bars=samples.filter((s,i)=>i && !(split>.01 && ipsosBox && s.y>ipsosBox.top && s.y<ipsosBox.bottom) && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
+          rungs[index].style.opacity=String(1-morph)
+          const bars=samples.filter((s,i)=>i && !(peopleMorph>.15 && onPeopleArc(s.distance)) && !(split>.01 && ipsosBox && s.y>ipsosBox.top && s.y<ipsosBox.bottom) && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
           rungs[index].setAttribute('d',bars.map(s=>'M'+s.rails[0].join(' ')+'L'+s.rails[1].join(' ')).join(' '))
           return
         }
@@ -451,34 +460,46 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         }
         rungs[index].setAttribute('d',bars.join(' '))
       })
-      if(peopleMorph && peopleBox && sourceRails[0].length){
-        const unit=peopleBox.width/140
-        for(let rail=0;rail<2;rail++){
-          const source=sourceRails[rail]
-          const groups=['','','']
-          for(let i=0;i<7;i++){
-            const points=person[rail].map((point,j)=>{
-              const t=(i+j/36)/7*(source.length-1)
-              const a=source[Math.floor(t)],b=source[Math.min(source.length-1,Math.ceil(t))]
-              const x=a[0]+(b[0]-a[0])*(t%1),y=a[1]+(b[1]-a[1])*(t%1)
-              const destX=peopleBox!.left-canvasLeft+(i*20+point.x)*unit
-              const destY=peopleBox!.top-canvasTop+point.y*unit
-              return (j?'L':'M')+(x+(destX-x)*peopleMorph).toFixed(2)+' '+(y+(destY-y)*peopleMorph).toFixed(2)
-            })
-            groups[Math.floor(i*3/7)]+=points.join(' ')
+      const figureKey=(low || peopleMorph===1)?geometryKey:''
+      if(peoplePaths && peopleBox && count && (peopleMorph || low)){
+        if(!figureKey || staticFiguresKey!==figureKey){
+          const blend=low?1:peopleMorph
+          const step=(lastPerson-firstPerson)/count
+          const unit=viewportWidth<768?.75:1.04
+          const initialAngle=(evidenceTop-header)/(viewportHeight-header)*tau*2.4+phase.current
+          const pointAt=(distance:number)=>{
+            const u=Math.max(0,Math.min(spine.length-1,distance/spine[spine.length-1].distance*(spine.length-1)))
+            const a=spine[Math.floor(u)],b=spine[Math.ceil(u)],f=u%1
+            return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,nx:a.nx+(b.nx-a.nx)*f,ny:a.ny+(b.ny-a.ny)*f}
           }
-          groups.forEach((d,i)=>{
-            const line=rails[i*2+rail]
-            line.setAttribute('d',d)
-            line.style.stroke=rail?'#007385':'#ac4c16'
-            line.style.strokeWidth=String(3.3+(1.8*unit-3.3)*peopleMorph)
-          })
+          for(let rail=0;rail<2;rail++){
+            const paths=[]
+            for(let i=0;i<count;i++){
+              const start=firstPerson+step*i
+              const center=pointAt(start+step/2)
+              const points=person[rail].map((point,j)=>{
+                const distance=start+step*j/36
+                const base=pointAt(distance)
+                const twist=Math.min(outerMargin*.24,viewportWidth<768?8:13)*Math.sin(initialAngle+distance*tau/180+rail*Math.PI)
+                const x=base.x+base.nx*twist,y=base.y+base.ny*twist
+                const destX=center.x+(point.x-10)*unit,destY=center.y+(point.y-20)*unit
+                return (j?'L':'M')+(x+(destX-x)*blend-peopleBox!.left).toFixed(2)+' '+(y+(destY-y)*blend+evidenceTop-peopleBox!.top).toFixed(2)
+              })
+              paths.push(points.join(' '))
+            }
+            peoplePaths[rail].setAttribute('d',paths.join(' '))
+            peoplePaths[rail].style.strokeWidth=String(3.3+(1.8*unit-3.3)*blend)
+          }
+          staticFiguresKey=figureKey
         }
+      }else if(peoplePaths?.[0]?.hasAttribute('d')){
+        peoplePaths.forEach(path=>path.removeAttribute('d'))
+        staticFiguresKey=''
       }
       if ((active || traveling) && !low && progress.some(value=>value<1) && !document.hidden) frame=requestAnimationFrame(render)
     }
     const resize=new ResizeObserver(measure)
-    resize.observe(container);drawings.forEach(drawing=>resize.observe(drawing))
+    resize.observe(container);resize.observe(outcomes);if(peopleSlot)resize.observe(peopleSlot);drawings.forEach(drawing=>resize.observe(drawing))
     const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;previous=0;measure()})
     observer.observe(container)
     function updatePosition(){
@@ -487,7 +508,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
     if(traveling)window.addEventListener('scroll',updatePosition,{passive:true})
     document.addEventListener('visibilitychange',measure)
     measure()
-    return ()=>{cancelAnimationFrame(frame);cancelAnimationFrame(scrollFrame);window.removeEventListener('scroll',updatePosition);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
+    return ()=>{peoplePaths?.forEach(path=>path.removeAttribute('d'));cancelAnimationFrame(frame);cancelAnimationFrame(scrollFrame);window.removeEventListener('scroll',updatePosition);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
   },[progress,scroll,traveling,low])
   const drawing=<svg ref={svg} aria-hidden="true" data-strand={traveling?"travel":"local"} className={traveling?"pointer-events-none fixed inset-0 z-[2] h-full w-full overflow-hidden":"pointer-events-none absolute inset-0 h-full w-full overflow-visible"} fill="none" strokeLinecap="round" strokeLinejoin="round">
     {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}

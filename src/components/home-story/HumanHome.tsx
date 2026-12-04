@@ -545,20 +545,18 @@ function EvidenceRow({ scene, index, low, comparison, participants, convergence 
             <span aria-hidden="true" className="absolute left-0 top-full w-full pt-1.5 text-[clamp(13px,1.05vw,17px)] font-semibold leading-none" style={{opacity:'var(--efficiency-labels)'}}>{label}</span>
           </div>)}
         </div>
-      </div> : participants ? <div className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
-        <p data-evidence-outcome className="m-0 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
-        <svg data-participant-slot aria-hidden="true" viewBox="0 0 140 40" className="mb-1 h-9 w-[126px] shrink-0 lg:h-11 lg:w-[154px]" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-          <g opacity={low?1:0}>
-            {Array.from({length:7},(_,i)=><g key={i} transform={`translate(${i*20} 0)`}>
-              <path data-person-head="" d="M14 9a4 4 0 1 1-8 0a4 4 0 1 1 8 0" stroke="#ac4c16"/>
-              <path data-person-body="" d="M3 25l1-7q.5-3 4-3h4q3.5 0 4 3l1 7m-4-6v16h-3v-9 9H7V19" stroke="#007385"/>
-            </g>)}
-          </g>
-        </svg>
       </div> : <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>}
       <p className={cn('mb-4 max-w-[40ch]', comparison?'mt-8':'mt-3', type.body)}>{scene.result}</p>
       <TextLink href={`https://www.goinvo.com${scene.href}/`}>Read the case study</TextLink>
     </div>
+    {participants && <svg data-participant-slot aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      <defs>
+        <path data-person-head="" d="M14 9a4 4 0 1 1-8 0a4 4 0 1 1 8 0"/>
+        <path data-person-body="" d="M3 25l1-7q.5-3 4-3h4q3.5 0 4 3l1 7-4-6v16h-3v-9 9H7V19"/>
+      </defs>
+      <path data-curve-people="" stroke="#ac4c16"/>
+      <path data-curve-people="" stroke="#007385"/>
+    </svg>}
     {convergence && <svg data-ipsos-join aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"
       className="pointer-events-none absolute inset-y-0 right-[-12px] h-full w-[clamp(42px,15vw,260px)] md:right-[-2vw]"
       fill="none" strokeWidth="3" strokeLinecap="round">
