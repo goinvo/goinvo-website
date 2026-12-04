@@ -577,22 +577,34 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
   facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
 }
 
-// Each fork starts on its parent curve, with a matching tangent at the junction.
+// Both rails follow one sweep. The first two segments end at the fan junction;
+// each terminal starts there with the same horizontal tangent.
 const spreadBranches = [
-  { d:'M980 0 C980 40 850 49 760 70 S564 85 480 102 S215 148 20 216', start:0, end:.86, weight:2.6, color:'#007385' },
-  { d:'M760 70 C670 91 645 42 532 37 S371 36 318 15', start:.24, end:.66, weight:1.35, color:'#49868c' },
-  { d:'M480 102 C396 119 423 161 316 187 S180 210 138 232', start:.49, end:1, weight:1.6, color:'#007385' },
-  { d:'M532 37 C475 35 454 57 406 62', start:.48, end:.80, weight:1, color:'#739c9c' },
-  { d:'M316 187 C265 199 248 182 194 183', start:.76, end:.97, weight:1, color:'#739c9c' },
-  { d:'M1000 0 C1000 54 807 64 812 111 S903 167 937 218', start:0, end:.90, weight:2, color:'#ad571e' },
-  { d:'M812 111 C817 158 749 176 690 179 S588 183 548 210', start:.48, end:.98, weight:1.4, color:'#ad571e' },
-  { d:'M690 179 C650 181 633 160 595 158', start:.76, end:1, weight:1, color:'#c68d67' },
+  { d:'M980 0 C980 38 890 65 782 61 C692 55 673 65 615 99 C581 119 565 123 535 123', start:0, end:.48, weight:3.1, color:'#007385' },
+  { d:'M535 123 C365 123 390 36 170 32', start:.48, end:.96, weight:2, color:'#007385', tip:[535,123,365,123,390,36,170,32] },
+  { d:'M535 123 C335 123 260 43 42 63', start:.48, end:.99, weight:1.8, color:'#007385', tip:[535,123,335,123,260,43,42,63] },
+  { d:'M535 123 C353 123 185 65 5 120', start:.48, end:1, weight:2.1, color:'#367f86', tip:[535,123,353,123,185,65,5,120] },
+  { d:'M535 123 C282 123 242 151 38 155', start:.48, end:.97, weight:1.6, color:'#55929a', tip:[535,123,282,123,242,151,38,155] },
+  { d:'M1000 0 C1000 44 897 72 782 68 C695 63 676 72 618 106 C581 128 562 131 535 131', start:0, end:.48, weight:3, color:'#ac501b' },
+  { d:'M535 131 C270 131 252 204 5 201', start:.48, end:.98, weight:2.2, color:'#ac501b', tip:[535,131,270,131,252,204,5,201] },
+  { d:'M535 131 C293 131 308 224 42 227', start:.48, end:1, weight:1.9, color:'#bf682d', tip:[535,131,293,131,308,224,42,227] },
+  { d:'M535 131 C312 131 361 215 134 238', start:.48, end:.96, weight:1.8, color:'#ac501b', tip:[535,131,312,131,361,215,134,238] },
 ]
 
 function SpreadStroke({ branch, progress, low }: {branch:typeof spreadBranches[number]; progress:MotionValue<number>; low:boolean}) {
   const length=useTransform(progress,[branch.start,branch.end],[0,1])
-  return <motion.path d={branch.d} stroke={branch.color} strokeWidth={branch.weight*1.5}
-    style={{pathLength:low?1:length}} />
+  const id=useId()
+  const tip=branch.tip
+  let outline=''
+  if(tip){
+    const [x,y,a,b,c,d,e,f]=tip, r=branch.weight*.75
+    outline=`M${x} ${y-r} C${a} ${b-r} ${c} ${d-r*.4} ${e} ${f} C${c} ${d+r*.4} ${a} ${b+r} ${x} ${y+r}Z`
+  }
+  return <>
+    {tip && <defs><clipPath id={id}><path d={outline}/></clipPath></defs>}
+    <motion.path d={branch.d} stroke={branch.color} strokeWidth={branch.weight*1.5}
+      clipPath={tip?`url(#${id})`:undefined} style={{pathLength:low?1:length}} />
+  </>
 }
 
 function OutcomesSpread({low}:{low:boolean}) {
