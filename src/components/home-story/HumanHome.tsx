@@ -524,7 +524,7 @@ function Trust({ low }: { low: boolean }) {
 
 /** Big organizations, told the same way as the rest of the page: the person
  * the system lost, then what changed once the work fit them. */
-function EvidenceRow({ scene, index, low, comparison, participants }: { participants:boolean; comparison:boolean; scene: typeof humanEvidence[number]; index: number; low: boolean }) {
+function EvidenceRow({ scene, index, low, comparison, participants, convergence }: { convergence:boolean; participants:boolean; comparison:boolean; scene: typeof humanEvidence[number]; index: number; low: boolean }) {
   const row = useRef<HTMLLIElement>(null)
   const { scrollYProgress } = useScroll({ target: row, offset: ['start 0.95', 'start 0.45'], trackContentSize: true })
   const crop = useTransform(scrollYProgress, [0, 1], ['inset(14% 0 14% 0)', 'inset(0% 0 0% 0)'])
@@ -555,6 +555,11 @@ function EvidenceRow({ scene, index, low, comparison, participants }: { particip
             </g>)}
           </g>
         </svg>
+      </div> : convergence ? <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p data-evidence-outcome className="m-0 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
+        <svg data-ipsos-join aria-hidden="true" viewBox="0 0 120 40" className="w-[96px] shrink-0 lg:w-[132px]" fill="none" strokeWidth="2.5" strokeLinecap="round">
+          {low && <><path d="M3 6C32 6 41 20 67 20" stroke="#ad571e"/><path d="M3 34C32 34 41 20 67 20H117" stroke="#007385"/></>}
+        </svg>
       </div> : <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>}
       <p className={cn('mb-4 max-w-[40ch]', comparison?'mt-5':'mt-3', type.body)}>{scene.result}</p>
       <TextLink href={`https://www.goinvo.com${scene.href}/`}>Read the case study</TextLink>
@@ -578,7 +583,7 @@ function Evidence({ low, selected, heading, lead, strand=false }: { strand?:bool
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
-    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow participants={strand && scene.id==='all-of-us'} comparison={strand && scene.id==='coderyte'} key={scene.id} scene={scene} index={index} low={low} />)}</ul>
+    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow convergence={strand && scene.id==='ipsos'} participants={strand && scene.id==='all-of-us'} comparison={strand && scene.id==='coderyte'} key={scene.id} scene={scene} index={index} low={low} />)}</ul>
     <div className="flex flex-col gap-4 pt-10 md:flex-row md:items-end md:justify-between">
       <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
       <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>

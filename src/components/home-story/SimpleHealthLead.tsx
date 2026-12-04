@@ -173,6 +173,9 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       return Array.from({length:37},(_,i)=>path.getPointAtLength(length*i/36))
     })
     let peopleBox:DOMRect|undefined
+    const ipsosSlot=outcomes.querySelector<SVGSVGElement>('[data-ipsos-join]')
+    let ipsosBox:DOMRect|undefined
+    let split=0, merge=0
     let peopleMorph=0
     let chart:DOMRect|undefined
     let morph=0, growth=0
@@ -197,6 +200,12 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       if(traveling && peopleBox){
         const at=(peopleBox.top+peopleBox.height/2-header)/(viewportHeight-header)
         peopleMorph=smooth((.91-at)/.33)*(1-smooth((.26-at)/.21))
+      }
+      ipsosBox=ipsosSlot?.getBoundingClientRect()
+      if(traveling && ipsosBox){
+        const at=(ipsosBox.top+ipsosBox.height/2-header)/(viewportHeight-header)
+        split=smooth((.95-at)/.20)*(1-smooth((.22-at)/.18))
+        merge=smooth((.66-at)/.25)
       }
       chart=barSlot?.getBoundingClientRect()
       if(traveling && chart && statistic){
@@ -340,6 +349,16 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
                 x+=(barX-x)*morph
                 y+=(barY-height*(1-t)-y)*morph
               }
+              if(split && ipsosBox){
+                const t=Math.max(0,Math.min(1,(sample.y-header)/h))
+                const targetX=ipsosBox.left+ipsosBox.width*(.025+.95*t)-canvasLeft
+                // Join at the outgoing end first; the junction travels back along the two paths.
+                const joined=smooth(merge*1.7-(1-t)*.7)
+                const spread=ipsosBox.height*(.23+.17*Math.sin(t*Math.PI))*(1-joined)
+                const targetY=ipsosBox.top+ipsosBox.height/2-canvasTop+(rail?1:-1)*spread
+                x+=(targetX-x)*split
+                y+=(targetY-y)*split
+              }
               return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
             }).join(' ')
             line.setAttribute('d',d)
@@ -347,9 +366,13 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
               line.style.stroke=rail?'#007385':'#74979c'
               line.style.strokeWidth=String(3.3+8.7*morph)
               line.style.strokeLinecap=morph>.98?'butt':'round'
+            }else if(split){
+              line.style.stroke=rail?'#007385':'#ad571e'
+              line.style.strokeWidth='2.6'
+              line.style.strokeLinecap='round'
             }else line.removeAttribute('style')
           }
-          rungs[index].style.opacity=String(1-Math.max(morph,peopleMorph))
+          rungs[index].style.opacity=String(1-Math.max(morph,peopleMorph,split))
           const bars=samples.filter((s,i)=>i && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
           rungs[index].setAttribute('d',bars.map(s=>'M'+s.rails[0].join(' ')+'L'+s.rails[1].join(' ')).join(' '))
           return
