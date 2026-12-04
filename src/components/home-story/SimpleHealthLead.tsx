@@ -14,8 +14,11 @@ const projects = [
 // The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
 const clientMarks = [
   { name: '3M', file: 'logo-3m.svg', crop: '112 33 90 48', width: 40, height: 22 },
+  { name: 'Walgreens', file: 'logo-walgreens.svg', crop: '67 34 193 45', width: 84, height: 20 },
   { name: 'NIH', file: 'logo-nih.svg', crop: '41 34 249 40', width: 106, height: 18 },
+  { name: 'BD', file: 'logo-bd.svg', crop: '96 29 132 52', width: 48, height: 19 },
   { name: 'Ipsos', file: 'logo-ipsos.svg', crop: '118 9 91 93', width: 36, height: 37 },
+  { name: 'MITRE', file: 'logo-mitre.svg', crop: '96 36 134 40', width: 72, height: 22 },
 ]
 
 const tau = Math.PI * 2
@@ -181,15 +184,21 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
       marks.forEach((mark,index)=>{
         const mobile=viewportWidth<768
         // Keep the phone marks beside the figures, below the quotation.
-        const fraction=mobile && !low ? .56+.15*index : .21+.29*index
+        const spacing=index/(marks.length-1)
+        const fraction=mobile && !low ? .54+.38*spacing : .1+.8*spacing
         const y=top+(bottom-top)*fraction
         const rail=index%2
         const [x,py]=helix(y,rail)
         const [nextX,nextY]=helix(y+1,rail)
         const tilt=Math.atan2(nextX-x,nextY-py)*180/Math.PI
         const visibility=smooth((scroll-.65)/.32)*(traveling?smooth((evidenceTop-py-canvasTop-16)/65):1)
-        mark.setAttribute('opacity',String(visibility))
-        mark.setAttribute('transform',`translate(${x} ${py}) rotate(${-tilt*.34}) scale(${mobile?.66:1})`)
+        const orbit=fraction*tau*2.4+phase.current+rail*Math.PI
+        const depth=Math.cos(orbit)
+        const perspective=1/(1-.22*depth)
+        const scale=(mobile?.69:1)*perspective
+        const yaw=Math.sin(orbit)
+        mark.setAttribute('opacity',String(visibility*(.75+.25*depth)))
+        mark.setAttribute('transform',`translate(${x} ${py}) rotate(${-tilt*.32}) skewY(${yaw*9}) scale(${scale*(1-.23*yaw*yaw)} ${scale})`)
       })
       if(traveling){
         const ink=smooth((viewportHeight-evidenceTop)/(viewportHeight*.8))
@@ -274,7 +283,6 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
     {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}
     {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" stroke={rail?(index===0?'#ffbb83':'var(--rail-cool,#a9edef)'):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
     {clientMarks.map(mark=><g key={mark.name} data-client-mark={mark.name} opacity="0">
-      <rect x={-mark.width/2-3} y={-mark.height/2-3} width={mark.width+6} height={mark.height+6} rx="4" fill="#24434d"/>
       <svg x={-mark.width/2} y={-mark.height/2} width={mark.width} height={mark.height} viewBox={mark.crop}>
         <image href={'/images/logos/'+mark.file} width="326" height="112" style={{filter:'brightness(0) invert(1)'}}/>
       </svg>
@@ -359,7 +367,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
           </div>
         </li>)}
       </ul>
-      <span className="sr-only" aria-hidden={scroll<.5}>Selected clients include 3M, NIH, and Ipsos.</span>
+      <span className="sr-only" aria-hidden={scroll<.5}>Selected clients include {clientMarks.map(mark=>mark.name).join(', ')}.</span>
       <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(55%-0.75rem)] grid-rows-3 items-center md:w-[calc((100%-1.25rem)/2.15)]">
         {[
           ['Our work has been used by','160M patients'],
