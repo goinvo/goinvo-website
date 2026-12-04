@@ -3,12 +3,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 
+import Image from 'next/image'
 import { createPortal } from 'react-dom'
 
 const projects = [
-  { name: 'Digital Health Components', headline: 'From patient prompt to clinical rule', detail: 'Our open component map connects the conversation a patient sees to the rules and data behind it. Product and engineering teams can use the same map to scope a release.', problem: 'Product teams need to see which clinical rule drives each patient prompt.', url: 'https://goinvo.github.io/DigitalHealthServiceComponents/' },
-  { name: 'Determinants of Health', headline: 'A wider view of health', detail: 'We mapped five influences on health together so care teams can bring daily routines, social circumstances, and the environment into a conversation about care.', problem: 'A medical record can miss the living conditions shaping a patient’s health.', url: 'https://www.goinvo.com/vision/determinants-of-health/' },
-  { name: 'hGraph', headline: 'A patient’s readings at a glance', detail: 'We arranged health measures around a common reference band. A clinician can spot a reading outside the band and still see how it fits with the rest of the patient’s health.', problem: 'A long list of lab results makes it hard to spot what needs attention first.', url: 'https://www.goinvo.com/work/hgraph/' },
+  { name: 'Digital Health Components', image: '/images/experiments/home-2026/dhc-component-viewer.webp', alt: 'Detail of the original service map showing the patient and clinician health managers above the health summary layers.', headline: 'From patient prompt to clinical rule', detail: 'Our open component map connects the conversation a patient sees to the rules and data behind it. Product and engineering teams can use the same map to scope a release.', problem: 'Product teams need to see which clinical rule drives each patient prompt.', url: 'https://goinvo.github.io/DigitalHealthServiceComponents/' },
+  { name: 'Determinants of Health', image: '/images/experiments/home-2026/determinantsofhealth.jpg', alt: 'GoInvo’s illustrated Determinants of Health map.', headline: 'A wider view of health', detail: 'We mapped five influences on health together so care teams can bring daily routines, social circumstances, and the environment into a conversation about care.', problem: 'A medical record can miss the living conditions shaping a patient’s health.', url: 'https://www.goinvo.com/vision/determinants-of-health/' },
+  { name: 'hGraph', image: '/images/clients/hgraph/hgraph-labs-health-metrics.jpg', alt: 'The hGraph interface displaying a patient’s lab measurements around the reference band.', headline: 'A patient’s readings at a glance', detail: 'We arranged health measures around a common reference band. A clinician can spot a reading outside the band and still see how it fits with the rest of the patient’s health.', problem: 'A long list of lab results makes it hard to spot what needs attention first.', url: 'https://www.goinvo.com/work/hgraph/' },
 ]
 
 // The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
@@ -86,7 +87,7 @@ function ProjectDetail({index}:{index:number}){
 function ProjectDrawing({ index, progress }: { index: number; progress: number }) {
   const stroke = index === 0 ? '#ffbb83' : '#a9edef'
   // Frame each finished drawing by its own bounds while keeping the full strand visible at the start.
-  const width = 154 + ((index === 0 ? 198 : 174) - 154) * progress
+  const width = 154 + ((index === 0 ? 180 : 122) - 154) * progress
   const height = 144 + ((index === 0 ? 126 : 122) - 144) * progress
   return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} className="block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,24svh,244px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
     <g opacity={progress} stroke={stroke}><ProjectDetail index={index}/></g>
@@ -352,7 +353,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
   return <section ref={track} id="lead"  data-simple-health onKeyDown={e=>{if(e.key==='Escape')clear()}}
     onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))clear()}}
     className="-mx-7 bg-tertiary text-white md:mx-0">
-    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,.72fr)_minmax(0,1.5fr)] md:items-center md:content-center md:gap-x-[4vw] md:px-[4vw] md:py-6">
+    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,.72fr)_minmax(0,1.5fr)] md:items-center md:content-center md:gap-x-[5vw] md:px-[4vw] md:py-6">
       <div className="grid md:self-center">
       <div className="col-start-1 row-start-1 self-center" aria-hidden={scroll>=.5 || selected!==null} style={{opacity:selected===null?introOpacity:0}} aria-live="off">
       <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.3rem,4.8vw,4.3rem)] font-normal leading-none">Design is the backbone of better care.</h1>
@@ -360,9 +361,15 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       </div>
       {projects.map((project,i)=><div key={project.name} id={`project-story-${i}`} data-project-story={i} aria-hidden={selected!==i || scroll>=.5}
         className="pointer-events-none col-start-1 row-start-1 self-center" style={{opacity:selected===i?introOpacity:0,transition:low?undefined:'opacity 180ms ease'}}>
-        <p className="mb-2 mt-0 text-sm text-[#ffbb83]">{project.name}</p>
+        <div className="mb-3 hidden h-[clamp(130px,27svh,290px)] md:block">
+        {selected===i && <Image src={project.image} alt={project.alt} width={900} height={650} sizes="(min-width: 768px) 32vw, 0px" className="h-full w-full object-contain object-left"/>}
+      </div>
+      <p className="mb-2 mt-0 text-sm text-[#ffbb83]">{project.name}</p>
         <h2 className="m-0 max-w-[20ch] text-balance font-serif text-[clamp(1.65rem,3.3vw,3.1rem)] font-normal leading-none">{project.headline}</h2>
-        <p className="mb-4 mt-3 max-w-[42ch] text-base leading-snug md:text-lg">{project.detail}</p>
+        <div className="mt-3 grid grid-cols-[minmax(82px,.65fr)_1.4fr] items-center gap-3 md:block">
+          <div className="relative h-28 md:hidden">{selected===i && <Image src={project.image} alt={project.alt} fill sizes="30vw" className="object-contain object-left"/>}</div>
+          <p className="m-0 max-w-[42ch] text-sm leading-snug md:text-lg">{project.detail}</p>
+        </div>
       </div>)}
       <figure data-studio-quote aria-hidden={scroll<.5} className="col-start-1 row-start-1 m-0 self-center border-l-2 border-[#ffbb83] pl-4 md:pl-6" style={{opacity:proofOpacity}}>
         <blockquote cite="https://www.goinvo.com/open-source-health-design/" className="m-0 max-w-[28ch] font-serif text-[clamp(1.45rem,3.2vw,3.1rem)] leading-[1.12]">“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote>
@@ -373,8 +380,8 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       <ProjectHelix selected={selected} progress={diagramProgress} scroll={scroll} low={low}/>
       <ul inert={scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
         {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse'){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
-          onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} style={{opacity:selected!==null && selected!==i ? .45 : 1,transition:low?undefined:'opacity 180ms ease'}} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] md:gap-x-5">
-          <button type="button" className="w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`About ${project.name}`} aria-controls={`project-story-${i}`} aria-expanded={selected===i} aria-pressed={pinned===i}
+          onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} style={{opacity:selected!==null && selected!==i ? .45 : 1,transition:low?undefined:'opacity 180ms ease'}} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-1.5 md:grid-cols-[minmax(0,1.47fr)_minmax(0,1fr)] md:gap-x-3">
+          <button type="button" style={{maxWidth:i===0?"31svh":"23svh"}} className="ml-auto w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`About ${project.name}`} aria-controls={`project-story-${i}`} aria-expanded={selected===i} aria-pressed={pinned===i}
             onClick={()=>{setFocused(null);setPinned(pinned===i?null:i)}}>
             <ProjectDrawing index={i} progress={diagramProgress[i]}/>
           </button>
@@ -385,7 +392,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
         </li>)}
       </ul>
       <span className="sr-only" aria-hidden={scroll<.5}>Selected clients include {clientMarks.map(mark=>mark.name).join(', ')}.</span>
-      <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(50%-0.75rem)] grid-rows-3 items-center md:w-[calc((100%-1.25rem)/2.35)]">
+      <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(50%-0.375rem)] grid-rows-3 items-center md:w-[calc((100%-0.75rem)/2.47)]">
         {[
           ['Our work has been used by','160M patients'],
           ['Prescriptions through software we designed','1B'],
