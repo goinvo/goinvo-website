@@ -201,6 +201,8 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
     let peopleMorph=0
     let chart:DOMRect|undefined
     let morph=0, shrink=0, slide=0, growth=0, baseDistance=0, outsideX=0
+    const spread=outcomes.querySelector<HTMLElement>('[data-outcomes-spread]')
+    let spreadTop=Infinity, rootSpacing=0
     let outerMargin=0
     let scrollFrame=0
     const drawings = Array.from(container.querySelectorAll<SVGSVGElement>('li svg'))
@@ -254,7 +256,9 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         outcomes.style.setProperty('--spread-inset',(edgeClearance(viewportWidth)+Math.min(outerMargin*.24,viewportWidth<768?8:13))+'px')
         const axis=drawings[0].getBoundingClientRect()
         const bounds=rows.map(row=>{const box=row.getBoundingClientRect();return {top:box.top-evidenceTop,bottom:box.bottom-evidenceTop}})
-        const end=nextTop-evidenceTop+viewportHeight*2
+        spreadTop=spread?.getBoundingClientRect().top??Infinity
+        const end=spread?spreadTop-evidenceTop:nextTop-evidenceTop+viewportHeight*2
+        rootSpacing=(spread?.querySelector('svg')?.getBoundingClientRect().width??0)*.02
         const geometry=[axis.left+axis.width/2,viewportWidth,outerMargin,...bounds.flatMap(row=>[row.top,row.bottom]),end].map(Math.round).join(',')
         if(geometry!==geometryKey){
           spine=strandSpine(axis.left+axis.width/2,viewportWidth,outerMargin,bounds,end,viewportWidth<768)
@@ -390,7 +394,10 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             const pair=[0,1].map(rail=>{
               const straighten=Math.max(unwind,morph)
               const offset=width*(Math.sin(angle+rail*Math.PI)*(1-straighten)+(rail?1:-1)*straighten)
-              return [point.x+point.nx*offset-canvasLeft+joins[rail][0]*(1-taper),y+point.ny*offset-canvasTop+joins[rail][1]*(1-taper)]
+              const approach=smooth(1-(spreadTop-y)/95)
+              const rootOffset=rail===1?0:(viewportWidth<768?1:-1)*rootSpacing
+              const x=point.nx*offset*(1-approach)+rootOffset*approach
+              return [point.x+x-canvasLeft+joins[rail][0]*(1-taper),y+point.ny*offset*(1-approach)-canvasTop+joins[rail][1]*(1-taper)]
             })
             samples.push({rails:pair,distance:point.distance,y})
           }
@@ -460,7 +467,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             }else line.removeAttribute('style')
           }
           rungs[index].style.opacity=String(1-morph)
-          const bars=samples.filter((s,i)=>i && !(peopleMorph>.15 && onPeopleArc(s.distance)) && !(split>.01 && ipsosBox && s.y>ipsosBox.top && s.y<ipsosBox.bottom) && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
+          const bars=samples.filter((s,i)=>i && !(peopleMorph>.15 && onPeopleArc(s.distance)) && !(split>.01 && ipsosBox && s.y>ipsosBox.top && s.y<ipsosBox.bottom) && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<Math.min(nextTop+viewportHeight*.07,spreadTop-70))
           rungs[index].setAttribute('d',bars.map(s=>'M'+s.rails[0].join(' ')+'L'+s.rails[1].join(' ')).join(' '))
           return
         }
