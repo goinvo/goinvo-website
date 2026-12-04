@@ -530,19 +530,19 @@ function EvidenceRow({ scene, index, low, comparison, participants, convergence 
   const crop = useTransform(scrollYProgress, [0, 1], ['inset(14% 0 14% 0)', 'inset(0% 0 0% 0)'])
   const scale = useTransform(scrollYProgress, [0, 1], [1.15, 1])
   const outcome = `${scene.prefix ?? ''}${scene.to}${scene.suffix}`
-  return <li ref={row} data-evidence-row className="grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-16">
+  return <li ref={row} data-evidence-row data-branching={convergence || undefined} className="relative grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-16">
     <motion.div style={{ clipPath: low ? 'inset(0)' : crop }} className={cn('relative aspect-[4/3] overflow-hidden', index % 2 === 1 && 'md:order-2')}>
       <motion.div style={{ scale: low ? 1 : scale }} className="absolute inset-0"><Image src={scene.image} alt={scene.alt} fill sizes="(min-width:768px) 45vw, 90vw" className="object-cover" /></motion.div>
     </motion.div>
     <div>
       <p className={cn('m-0', type.label)}>{scene.client} · {scene.context}</p>
       <h3 className={cn('mb-0 mt-4 max-w-[22ch]', type.title)}>{scene.observation}</h3>
-      {comparison ? <div data-efficiency-stat className="mt-8 flex items-end gap-5" style={{'--efficiency-fill': low?'0%':'100%', '--efficiency-labels':low?1:0} as CSSProperties}>
-        <p data-evidence-outcome className="relative m-0 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}<span aria-hidden="true" className="absolute inset-0 text-secondary" style={{clipPath:'inset(var(--efficiency-fill) 0 0)'}}>{outcome}</span></p>
-        <div data-efficiency-bars role="img" aria-label="Coding efficiency after implementation was three times the baseline." className="relative h-[clamp(48px,6vw,80px)] w-[76px] shrink-0">
+      {comparison ? <div data-efficiency-stat className="mt-8 flex flex-wrap items-end gap-x-[clamp(12px,2vw,32px)] gap-y-6" style={{'--efficiency-fill': low?'0%':'100%', '--efficiency-labels':low?1:0} as CSSProperties}>
+        <p data-evidence-outcome className="relative m-0 font-serif text-[clamp(64px,8vw,128px)] leading-[0.9] tracking-[-0.04em]">{outcome}<span aria-hidden="true" className="absolute inset-0 text-secondary" style={{clipPath:'inset(var(--efficiency-fill) 0 0)'}}>{outcome}</span></p>
+        <div data-efficiency-bars role="img" aria-label="Coding efficiency after implementation was three times the baseline." className="relative order-first md:order-none h-[clamp(84px,9vw,148px)] w-[clamp(96px,10vw,160px)] shrink-0">
           {['Before','After'].map((label,i)=><div key={label} className="absolute bottom-0 w-1/2 text-center" style={{left:i?'50%':0,height:'100%'}}>
-            {low && <span className="absolute bottom-0 left-1/2 w-3 -translate-x-1/2" style={{height:i?'100%':'33.333333%',background:i?'#007385':'#74979c'}}/>}
-            <span aria-hidden="true" className="absolute left-0 top-full w-full pt-1 text-[10px] leading-none" style={{opacity:'var(--efficiency-labels)'}}>{label}</span>
+            {low && <span className="absolute bottom-0 left-1/2 w-[40%] -translate-x-1/2" style={{height:i?'100%':'33.333333%',background:i?'#007385':'#74979c'}}/>}
+            <span aria-hidden="true" className="absolute left-0 top-full w-full pt-1.5 text-[clamp(13px,1.05vw,17px)] font-semibold leading-none" style={{opacity:'var(--efficiency-labels)'}}>{label}</span>
           </div>)}
         </div>
       </div> : participants ? <div className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
@@ -555,15 +555,19 @@ function EvidenceRow({ scene, index, low, comparison, participants, convergence 
             </g>)}
           </g>
         </svg>
-      </div> : convergence ? <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-2">
-        <p data-evidence-outcome className="m-0 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
-        <svg data-ipsos-join aria-hidden="true" viewBox="0 0 120 40" className="w-[96px] shrink-0 lg:w-[132px]" fill="none" strokeWidth="2.5" strokeLinecap="round">
-          {low && <><path d="M3 6C32 6 41 20 67 20" stroke="#ad571e"/><path d="M3 34C32 34 41 20 67 20H117" stroke="#007385"/></>}
-        </svg>
       </div> : <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>}
-      <p className={cn('mb-4 max-w-[40ch]', comparison?'mt-5':'mt-3', type.body)}>{scene.result}</p>
+      <p className={cn('mb-4 max-w-[40ch]', comparison?'mt-8':'mt-3', type.body)}>{scene.result}</p>
       <TextLink href={`https://www.goinvo.com${scene.href}/`}>Read the case study</TextLink>
     </div>
+    {convergence && <svg data-ipsos-join aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"
+      className="pointer-events-none absolute inset-y-0 right-[-12px] h-full w-[clamp(42px,15vw,260px)] md:right-[-2vw]"
+      fill="none" strokeWidth="3" strokeLinecap="round">
+      <g opacity={low?1:0}>
+        <path data-branch-rail="" vectorEffect="non-scaling-stroke" d="M7 0C7 6 16 9 16 17L16 44C16 54 61 53 61 70L61 100" stroke="#ad571e"/>
+        <path data-branch-rail="" vectorEffect="non-scaling-stroke" d="M82 0C82 7 91 10 91 18L91 45C91 58 61 57 61 70L61 100" stroke="#007385"/>
+      </g>
+      <path data-branch-fork="" vectorEffect="non-scaling-stroke" opacity={low?1:0} d="M91 18C91 22 53 20 53 26S16 32 16 40" stroke="#ad571e"/>
+    </svg>}
   </li>
 }
 
@@ -689,7 +693,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper, '--story-speed': prefs.scrollMultiplier } as CSSProperties} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
-          ? <div id="human-main" data-structure="outcomes" className={simple ? "md:[&_[data-evidence-row]:nth-child(odd)]:pr-[8%] md:[&_[data-evidence-row]:nth-child(even)]:pl-[8%] [&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
+          ? <div id="human-main" data-structure="outcomes" className={simple ? "[&_[data-branching]]:pr-[13vw] md:[&_[data-evidence-row][data-branching]]:pr-[16vw] md:[&_[data-evidence-row]:nth-child(odd)]:pr-[8%] md:[&_[data-evidence-row]:nth-child(even)]:pl-[8%] [&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
             <HealthStoryLead low={low} simple={simple} />
             {simple && evidence}
             <section aria-labelledby="human-title">

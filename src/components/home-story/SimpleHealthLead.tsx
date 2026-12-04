@@ -174,11 +174,25 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
     })
     let peopleBox:DOMRect|undefined
     const ipsosSlot=outcomes.querySelector<SVGSVGElement>('[data-ipsos-join]')
+    const fork=ipsosSlot?.querySelector<SVGPathElement>('[data-branch-fork]')
+    // Index each monotone branch by its height, matching the static reduced-motion artwork.
+    const branches=Array.from(ipsosSlot?.querySelectorAll<SVGPathElement>('[data-branch-rail]')??[]).map(path=>{
+      const length=path.getTotalLength()
+      return Array.from({length:101},(_,y)=>{
+        let a=0,b=length
+        for(let i=0;i<12;i++){
+          const mid=(a+b)/2
+          if(path.getPointAtLength(mid).y<y)a=mid
+          else b=mid
+        }
+        return path.getPointAtLength((a+b)/2).x/100
+      })
+    })
     let ipsosBox:DOMRect|undefined
     let split=0, merge=0
     let peopleMorph=0
     let chart:DOMRect|undefined
-    let morph=0, growth=0
+    let morph=0, shrink=0, slide=0, growth=0, baseDistance=0, outsideX=0
     let outerMargin=0
     let scrollFrame=0
     const drawings = Array.from(container.querySelectorAll<SVGSVGElement>('li svg'))
@@ -203,18 +217,29 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       }
       ipsosBox=ipsosSlot?.getBoundingClientRect()
       if(traveling && ipsosBox){
-        const at=(ipsosBox.top+ipsosBox.height/2-header)/(viewportHeight-header)
-        split=smooth((.95-at)/.20)*(1-smooth((.22-at)/.18))
-        merge=smooth((.66-at)/.25)
+        split=smooth((viewportHeight*.95-ipsosBox.top)/(viewportHeight*.32))*
+          smooth((ipsosBox.bottom-header)/(viewportHeight*.17))
+        merge=smooth((viewportHeight*.75-ipsosBox.top)/ipsosBox.height)
+
       }
       chart=barSlot?.getBoundingClientRect()
       if(traveling && chart && statistic){
         const at=(chart.top+chart.height/2-header)/(viewportHeight-header)
-        morph=smooth((.94-at)/.22)*(1-smooth((.26-at)/.21))
-        growth=smooth((.72-at)/.23)
+        // One reversible timeline: leave the statistic in the opposite order to arrival.
+        const stage=Math.min((1.08-at)/.45,(at-.05)/.27)
+        morph=smooth(stage/.24)
+        shrink=smooth((stage-.24)/.48)
+        slide=smooth((stage-.72)/.28)
+        growth=smooth((.63-at)/.21)*(1-smooth((.39-at)/.07))
+        // A short viewport gap between outcomes keeps the next morph from taking over the return.
+        const following=smooth((.04-at)/.12)
+        const preceding=smooth((at-1.08)/.12)
+        if(peopleBox)peopleMorph*=peopleBox.top>chart.top?following:preceding
+        if(ipsosBox)split*=ipsosBox.top>chart.top?following:preceding
         statistic.style.setProperty('--efficiency-fill',(100*(1-growth))+'%')
-        statistic.style.setProperty('--efficiency-labels',String(morph))
+        statistic.style.setProperty('--efficiency-labels',String(slide))
       }
+      if(fork)fork.style.opacity=String(low?1:split*smooth(merge/.55))
       const content=rows[0]?.getBoundingClientRect()
       outerMargin=content?Math.min(content.left,viewportWidth-content.right):32
       if(traveling){
@@ -226,6 +251,13 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
           spine=strandSpine(axis.left+axis.width/2,viewportWidth,outerMargin,bounds,end,viewportWidth<768)
           geometryKey=geometry
         }
+      }
+      if(morph && chart && spine.length){
+        // Shorten each rail along the measured outer curve, anchored level with the chart.
+        const baseline=chart.bottom-evidenceTop
+        const anchorPoint=spine.reduce((nearest,p)=>Math.abs(p.y-baseline)<Math.abs(nearest.y-baseline)?p:nearest)
+        baseDistance=anchorPoint.distance
+        outsideX=anchorPoint.x-canvasLeft
       }
       header=parseFloat(getComputedStyle(panel).top)||0
       origins = drawings.map(drawing => {
@@ -328,7 +360,8 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             const angle=seamAngle+point.distance*tau/180
             const unwind=smooth((y-nextTop+viewportHeight*.3)/(viewportHeight*.65))
             const pair=[0,1].map(rail=>{
-              const offset=width*(Math.sin(angle+rail*Math.PI)*(1-unwind)+(rail?1:-1)*unwind)
+              const straighten=Math.max(unwind,morph)
+              const offset=width*(Math.sin(angle+rail*Math.PI)*(1-straighten)+(rail?1:-1)*straighten)
               return [point.x+point.nx*offset-canvasLeft+joins[rail][0]*(1-taper),y+point.ny*offset-canvasTop+joins[rail][1]*(1-taper)]
             })
             samples.push({rails:pair,distance:point.distance,y})
@@ -344,36 +377,56 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             const barY=bar ? bar.bottom-canvasTop : 0
             const d=samples.map((sample,i)=>{
               let [x,y]=sample.rails[rail]
-              if(morph){
+              if(shrink && bar){
                 const t=Math.max(0,Math.min(1,(sample.y-header)/h))
-                x+=(barX-x)*morph
-                y+=(barY-height*(1-t)-y)*morph
+                const baselineHeight=bar.height/3
+                const distance=sample.distance+(baseDistance-baselineHeight*(1-t)-sample.distance)*shrink
+                const u=Math.min(spine.length-1,Math.max(0,distance/spine[spine.length-1].distance*(spine.length-1)))
+                const a=spine[Math.floor(u)], b=spine[Math.ceil(u)], f=u%1
+                const separation=Math.min(outerMargin*.24,viewportWidth<768?8:13)*(rail?1:-1)
+                const curvedX=a.x+(b.x-a.x)*f+(a.nx+(b.nx-a.nx)*f)*separation-canvasLeft
+                const curvedY=a.y+(b.y-a.y)*f+(a.ny+(b.ny-a.ny)*f)*separation+evidenceTop-canvasTop
+                // Samples above the outcomes start continue down the hero before joining its curve.
+                if(distance<0){
+                  const local=top+(evidenceTop+distance-header)/h*(bottom-top)
+                  const heroPoint=helix(local,rail)
+                  x=heroPoint[0]
+                  y=heroPoint[1]
+                }else{
+                  x=curvedX
+                  y=curvedY
+                }
+                const squareUp=smooth((shrink-.8)/.2)
+                x+=(outsideX+separation-x)*squareUp
+                y+=(barY-height*(1-t)-y)*squareUp
+                x+=(barX-x)*slide
               }
               if(split && ipsosBox){
-                const t=Math.max(0,Math.min(1,(sample.y-header)/h))
-                const targetX=ipsosBox.left+ipsosBox.width*(.025+.95*t)-canvasLeft
-                // Join at the outgoing end first; the junction travels back along the two paths.
-                const joined=smooth(merge*1.7-(1-t)*.7)
-                const spread=ipsosBox.height*(.23+.17*Math.sin(t*Math.PI))*(1-joined)
-                const targetY=ipsosBox.top+ipsosBox.height/2-canvasTop+(rail?1:-1)*spread
-                x+=(targetX-x)*split
-                y+=(targetY-y)*split
+                const t=(sample.y-ipsosBox.top)/ipsosBox.height
+                if(t>0 && t<1){
+                  const edge=Math.min(.15,72/ipsosBox.height)
+                  const weight=split*smooth(t/edge)*smooth((1-t)/edge)
+                  const u=t*100, j=Math.floor(u), branch=branches[rail]
+                  const position=branch[j]+(branch[j+1]-branch[j])*(u-j)
+                  x+=(ipsosBox.left+position*ipsosBox.width-canvasLeft-x)*weight
+                  y+=(sample.y-canvasTop-y)*weight
+                }
               }
               return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
             }).join(' ')
             line.setAttribute('d',d)
             if(morph){
               line.style.stroke=rail?'#007385':'#74979c'
-              line.style.strokeWidth=String(3.3+8.7*morph)
-              line.style.strokeLinecap=morph>.98?'butt':'round'
+              line.style.strokeWidth=String(3.3+((bar?.width??100)*.20-3.3)*slide)
+              line.style.strokeLinecap=slide>.98?'butt':'round'
             }else if(split){
               line.style.stroke=rail?'#007385':'#ad571e'
               line.style.strokeWidth='2.6'
               line.style.strokeLinecap='round'
             }else line.removeAttribute('style')
           }
-          rungs[index].style.opacity=String(1-Math.max(morph,peopleMorph,split))
-          const bars=samples.filter((s,i)=>i && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
+          rungs[index].style.opacity=String(1-Math.max(morph,peopleMorph))
+          const bars=samples.filter((s,i)=>i && !(split>.01 && ipsosBox && s.y>ipsosBox.top && s.y<ipsosBox.bottom) && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
           rungs[index].setAttribute('d',bars.map(s=>'M'+s.rails[0].join(' ')+'L'+s.rails[1].join(' ')).join(' '))
           return
         }
