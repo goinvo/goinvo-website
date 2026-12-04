@@ -162,6 +162,20 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
     const rows=Array.from(outcomes.querySelectorAll<HTMLElement>('[data-evidence-row]'))
     let spine: ReturnType<typeof strandSpine>=[]
     let geometryKey=""
+    const barSlot=outcomes.querySelector<HTMLElement>('[data-efficiency-bars]')
+    const statistic=barSlot?.closest<HTMLElement>('[data-efficiency-stat]')
+    const peopleSlot=outcomes.querySelector<SVGSVGElement>('[data-participant-slot]')
+    // Sample the two halves of one figure once; every figure uses the same local coordinates.
+    const person=['[data-person-head]','[data-person-body]'].map(selector=>{
+      const path=peopleSlot?.querySelector<SVGPathElement>(selector)
+      if(!path)return []
+      const length=path.getTotalLength()
+      return Array.from({length:37},(_,i)=>path.getPointAtLength(length*i/36))
+    })
+    let peopleBox:DOMRect|undefined
+    let peopleMorph=0
+    let chart:DOMRect|undefined
+    let morph=0, growth=0
     let outerMargin=0
     let scrollFrame=0
     const drawings = Array.from(container.querySelectorAll<SVGSVGElement>('li svg'))
@@ -179,6 +193,19 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       canvasLeft=box.left
       evidenceTop=outcomes.getBoundingClientRect().top
       nextTop=next.getBoundingClientRect().top
+      peopleBox=peopleSlot?.getBoundingClientRect()
+      if(traveling && peopleBox){
+        const at=(peopleBox.top+peopleBox.height/2-header)/(viewportHeight-header)
+        peopleMorph=smooth((.91-at)/.33)*(1-smooth((.26-at)/.21))
+      }
+      chart=barSlot?.getBoundingClientRect()
+      if(traveling && chart && statistic){
+        const at=(chart.top+chart.height/2-header)/(viewportHeight-header)
+        morph=smooth((.94-at)/.22)*(1-smooth((.26-at)/.21))
+        growth=smooth((.72-at)/.23)
+        statistic.style.setProperty('--efficiency-fill',(100*(1-growth))+'%')
+        statistic.style.setProperty('--efficiency-labels',String(morph))
+      }
       const content=rows[0]?.getBoundingClientRect()
       outerMargin=content?Math.min(content.left,viewportWidth-content.right):32
       if(traveling){
@@ -252,6 +279,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         canvas.style.setProperty('--rail-cool',`color-mix(in srgb,#a9edef,#007385 ${ink*100}%)`)
         canvas.style.setProperty('--rail-light',`color-mix(in srgb,#b1d3d7,#417c85 ${ink*100}%)`)
       }
+      const sourceRails:number[][][]=[[],[]]
       origins.forEach((origin,index)=>{
         const start=index ? (origins[index-1].bottom+origin.top)/2 : top
         const end=index+1<origins.length ? (origin.bottom+origins[index+1].top)/2 : bottom
@@ -296,11 +324,40 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             })
             samples.push({rails:pair,distance:point.distance,y})
           }
-          const path=(rail:number)=>samples.map((s,i)=>(i?'L':'M')+s.rails[rail].map(v=>v.toFixed(2)).join(' ')).join(' ')
-          for(let rail=0;rail<2;rail++)rails[index*2+rail].setAttribute('d',path(rail))
+          for(let rail=0;rail<2;rail++){
+            if(peopleMorph>0){
+              for(const sample of samples)sourceRails[rail].push(sample.rails[rail])
+            }
+            const line=rails[index*2+rail]
+            const bar=chart
+            const height=bar ? bar.height/3*(rail?1+2*growth:1) : 0
+            const barX=bar ? bar.left+bar.width*(rail?.75:.25)-canvasLeft : 0
+            const barY=bar ? bar.bottom-canvasTop : 0
+            const d=samples.map((sample,i)=>{
+              let [x,y]=sample.rails[rail]
+              if(morph){
+                const t=Math.max(0,Math.min(1,(sample.y-header)/h))
+                x+=(barX-x)*morph
+                y+=(barY-height*(1-t)-y)*morph
+              }
+              return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
+            }).join(' ')
+            line.setAttribute('d',d)
+            if(morph){
+              line.style.stroke=rail?'#007385':'#74979c'
+              line.style.strokeWidth=String(3.3+8.7*morph)
+              line.style.strokeLinecap=morph>.98?'butt':'round'
+            }else line.removeAttribute('style')
+          }
+          rungs[index].style.opacity=String(1-Math.max(morph,peopleMorph))
           const bars=samples.filter((s,i)=>i && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<nextTop+viewportHeight*.07)
           rungs[index].setAttribute('d',bars.map(s=>'M'+s.rails[0].join(' ')+'L'+s.rails[1].join(' ')).join(' '))
           return
+        }
+        if(traveling){
+          rails[index*2].removeAttribute('style')
+          rails[index*2+1].removeAttribute('style')
+          rungs[index].style.removeProperty('opacity')
         }
         for(let rail=0;rail<2;rail++){
           const points=Array.from({length:61},(_,i)=>{
@@ -318,6 +375,30 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         }
         rungs[index].setAttribute('d',bars.join(' '))
       })
+      if(peopleMorph && peopleBox && sourceRails[0].length){
+        const unit=peopleBox.width/140
+        for(let rail=0;rail<2;rail++){
+          const source=sourceRails[rail]
+          const groups=['','','']
+          for(let i=0;i<7;i++){
+            const points=person[rail].map((point,j)=>{
+              const t=(i+j/36)/7*(source.length-1)
+              const a=source[Math.floor(t)],b=source[Math.min(source.length-1,Math.ceil(t))]
+              const x=a[0]+(b[0]-a[0])*(t%1),y=a[1]+(b[1]-a[1])*(t%1)
+              const destX=peopleBox!.left-canvasLeft+(i*20+point.x)*unit
+              const destY=peopleBox!.top-canvasTop+point.y*unit
+              return (j?'L':'M')+(x+(destX-x)*peopleMorph).toFixed(2)+' '+(y+(destY-y)*peopleMorph).toFixed(2)
+            })
+            groups[Math.floor(i*3/7)]+=points.join(' ')
+          }
+          groups.forEach((d,i)=>{
+            const line=rails[i*2+rail]
+            line.setAttribute('d',d)
+            line.style.stroke=rail?'#007385':'#ac4c16'
+            line.style.strokeWidth=String(3.3+(1.8*unit-3.3)*peopleMorph)
+          })
+        }
+      }
       if ((active || traveling) && !low && progress.some(value=>value<1) && !document.hidden) frame=requestAnimationFrame(render)
     }
     const resize=new ResizeObserver(measure)

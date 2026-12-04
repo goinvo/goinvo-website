@@ -524,7 +524,7 @@ function Trust({ low }: { low: boolean }) {
 
 /** Big organizations, told the same way as the rest of the page: the person
  * the system lost, then what changed once the work fit them. */
-function EvidenceRow({ scene, index, low }: { scene: typeof humanEvidence[number]; index: number; low: boolean }) {
+function EvidenceRow({ scene, index, low, comparison, participants }: { participants:boolean; comparison:boolean; scene: typeof humanEvidence[number]; index: number; low: boolean }) {
   const row = useRef<HTMLLIElement>(null)
   const { scrollYProgress } = useScroll({ target: row, offset: ['start 0.95', 'start 0.45'], trackContentSize: true })
   const crop = useTransform(scrollYProgress, [0, 1], ['inset(14% 0 14% 0)', 'inset(0% 0 0% 0)'])
@@ -537,8 +537,26 @@ function EvidenceRow({ scene, index, low }: { scene: typeof humanEvidence[number
     <div>
       <p className={cn('m-0', type.label)}>{scene.client} · {scene.context}</p>
       <h3 className={cn('mb-0 mt-4 max-w-[22ch]', type.title)}>{scene.observation}</h3>
-      <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
-      <p className={cn('mb-4 mt-3 max-w-[40ch]', type.body)}>{scene.result}</p>
+      {comparison ? <div data-efficiency-stat className="mt-8 flex items-end gap-5" style={{'--efficiency-fill': low?'0%':'100%', '--efficiency-labels':low?1:0} as CSSProperties}>
+        <p data-evidence-outcome className="relative m-0 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}<span aria-hidden="true" className="absolute inset-0 text-secondary" style={{clipPath:'inset(var(--efficiency-fill) 0 0)'}}>{outcome}</span></p>
+        <div data-efficiency-bars role="img" aria-label="Coding efficiency after implementation was three times the baseline." className="relative h-[clamp(48px,6vw,80px)] w-[76px] shrink-0">
+          {['Before','After'].map((label,i)=><div key={label} className="absolute bottom-0 w-1/2 text-center" style={{left:i?'50%':0,height:'100%'}}>
+            {low && <span className="absolute bottom-0 left-1/2 w-3 -translate-x-1/2" style={{height:i?'100%':'33.333333%',background:i?'#007385':'#74979c'}}/>}
+            <span aria-hidden="true" className="absolute left-0 top-full w-full pt-1 text-[10px] leading-none" style={{opacity:'var(--efficiency-labels)'}}>{label}</span>
+          </div>)}
+        </div>
+      </div> : participants ? <div className="mt-8 flex flex-wrap items-end gap-x-4 gap-y-2">
+        <p data-evidence-outcome className="m-0 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
+        <svg data-participant-slot aria-hidden="true" viewBox="0 0 140 40" className="mb-1 h-9 w-[126px] shrink-0 lg:h-11 lg:w-[154px]" fill="none" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+          <g opacity={low?1:0}>
+            {Array.from({length:7},(_,i)=><g key={i} transform={`translate(${i*20} 0)`}>
+              <path data-person-head="" d="M14 9a4 4 0 1 1-8 0a4 4 0 1 1 8 0" stroke="#ac4c16"/>
+              <path data-person-body="" d="M3 25l1-7q.5-3 4-3h4q3.5 0 4 3l1 7m-4-6v16h-3v-9 9H7V19" stroke="#007385"/>
+            </g>)}
+          </g>
+        </svg>
+      </div> : <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>}
+      <p className={cn('mb-4 max-w-[40ch]', comparison?'mt-5':'mt-3', type.body)}>{scene.result}</p>
       <TextLink href={`https://www.goinvo.com${scene.href}/`}>Read the case study</TextLink>
     </div>
   </li>
@@ -552,7 +570,7 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
   facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
 }
 
-function Evidence({ low, selected, heading, lead }: { low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
+function Evidence({ low, selected, heading, lead, strand=false }: { strand?:boolean; low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
   const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead !== undefined ? { lead } : {}) }
   const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
   return <Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
@@ -560,7 +578,7 @@ function Evidence({ low, selected, heading, lead }: { low: boolean; selected: Pr
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
-    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
+    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow participants={strand && scene.id==='all-of-us'} comparison={strand && scene.id==='coderyte'} key={scene.id} scene={scene} index={index} low={low} />)}</ul>
     <div className="flex flex-col gap-4 pt-10 md:flex-row md:items-end md:justify-between">
       <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
       <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>
@@ -614,7 +632,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
   // `?structure=classic` shows the page as it is on the main preview.
   const outcomes = params.get('structure') !== 'classic'
   const simple = outcomes && params.get('hero') === 'simple'
-  const evidence = <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
+  const evidence = <Evidence strand={simple} low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
   const showPicker = ready && !outcomes && taglinePickerEnabled && params.get('picker') !== 'off'
   const subline = sublineFor(sublineKey, headline)
   function chooseTagline(nextHeadline: string, nextSubline: string | null) {
