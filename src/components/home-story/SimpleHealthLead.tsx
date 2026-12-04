@@ -434,11 +434,19 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
               }
               return (i && !(peopleMorph && onPeopleArc(samples[i-1].distance))?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
             }).join(' ')
-            line.setAttribute('d',d)
+            if(shrink===1 && bar){
+              // Once straight, use ordered endpoints. The winding spine can double
+              // back at the baseline, where a rounded join protrudes past the bar.
+              const separation=Math.min(outerMargin*.24,viewportWidth<768?8:13)*(rail?1:-1)
+              const x=(outsideX+separation)*(1-slide)+barX*slide
+              const yStart=barY-height*(1-(start-top)/(bottom-top))
+              const yEnd=Math.min(barY,barY-height*(1-(end-top)/(bottom-top))+(index<origins.length-1?1:0))
+              line.setAttribute('d',`M${x} ${yStart}V${yEnd}`)
+            }else line.setAttribute('d',d)
             if(morph){
               line.style.stroke=rail?'#007385':'#74979c'
               line.style.strokeWidth=String(3.3+((bar?.width??100)*.20-3.3)*slide)
-              line.style.strokeLinecap=slide>.98?'butt':'round'
+              line.style.strokeLinecap=shrink===1?'butt':'round'
             }else if(split){
               line.style.stroke=rail?'#007385':'#ad571e'
               line.style.strokeWidth='2.6'
