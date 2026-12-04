@@ -524,48 +524,23 @@ function Trust({ low }: { low: boolean }) {
 
 /** Big organizations, told the same way as the rest of the page: the person
  * the system lost, then what changed once the work fit them. */
-function EvidenceRow({ scene, index, low, comparison, participants, convergence }: { convergence:boolean; participants:boolean; comparison:boolean; scene: typeof humanEvidence[number]; index: number; low: boolean }) {
+function EvidenceRow({ scene, index, low }: { scene: typeof humanEvidence[number]; index: number; low: boolean }) {
   const row = useRef<HTMLLIElement>(null)
   const { scrollYProgress } = useScroll({ target: row, offset: ['start 0.95', 'start 0.45'], trackContentSize: true })
   const crop = useTransform(scrollYProgress, [0, 1], ['inset(14% 0 14% 0)', 'inset(0% 0 0% 0)'])
   const scale = useTransform(scrollYProgress, [0, 1], [1.15, 1])
   const outcome = `${scene.prefix ?? ''}${scene.to}${scene.suffix}`
-  return <li ref={row} data-evidence-row data-branching={convergence || undefined} className="relative grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-16">
+  return <li ref={row} data-evidence-row className="relative grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-16">
     <motion.div style={{ clipPath: low ? 'inset(0)' : crop }} className={cn('relative aspect-[4/3] overflow-hidden', index % 2 === 1 && 'md:order-2')}>
       <motion.div style={{ scale: low ? 1 : scale }} className="absolute inset-0"><Image src={scene.image} alt={scene.alt} fill sizes="(min-width:768px) 45vw, 90vw" className="object-cover" /></motion.div>
     </motion.div>
     <div>
       <p className={cn('m-0', type.label)}>{scene.client} · {scene.context}</p>
       <h3 className={cn('mb-0 mt-4 max-w-[22ch]', type.title)}>{scene.observation}</h3>
-      {comparison ? <div data-efficiency-stat className="mt-8 flex flex-wrap items-end gap-x-[clamp(12px,2vw,32px)] gap-y-6" style={{'--efficiency-fill': low?'0%':'100%', '--efficiency-labels':low?1:0} as CSSProperties}>
-        <p data-evidence-outcome className="relative m-0 font-serif text-[clamp(64px,8vw,128px)] leading-[0.9] tracking-[-0.04em]">{outcome}<span aria-hidden="true" className="absolute inset-0 text-secondary" style={{clipPath:'inset(var(--efficiency-fill) 0 0)'}}>{outcome}</span></p>
-        <div data-efficiency-bars role="img" aria-label="Coding efficiency after implementation was three times the baseline." className="relative order-first md:order-none h-[clamp(84px,9vw,148px)] w-[clamp(96px,10vw,160px)] shrink-0">
-          {['Before','After'].map((label,i)=><div key={label} className="absolute bottom-0 w-1/2 text-center" style={{left:i?'50%':0,height:'100%'}}>
-            {low && <span className="absolute bottom-0 left-1/2 w-[40%] -translate-x-1/2" style={{height:i?'100%':'33.333333%',background:i?'#007385':'#74979c'}}/>}
-            <span aria-hidden="true" className="absolute left-0 top-full w-full pt-1.5 text-[clamp(13px,1.05vw,17px)] font-semibold leading-none" style={{opacity:low?1:'var(--efficiency-labels)',transform:low?undefined:`translateX(var(--${i?'after':'before'}-shift, 0px))`}}>{label}</span>
-          </div>)}
-        </div>
-      </div> : <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>}
-      <p className={cn('mb-4 max-w-[40ch]', comparison?'mt-8':'mt-3', type.body)}>{scene.result}</p>
+      <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
+      <p className={cn('mb-4 max-w-[40ch]', 'mt-3', type.body)}>{scene.result}</p>
       <TextLink href={`https://www.goinvo.com${scene.href}/`}>Read the case study</TextLink>
     </div>
-    {participants && <svg data-participant-slot aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
-      <defs>
-        <path data-person-head="" d="M14.5 11a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0Z"/>
-        <path data-person-body="" d="M1 29C1 22 4 18 10 18S19 22 19 29Q10 33 1 29Z"/>
-      </defs>
-      <path data-curve-people="" fill="#497e86" stroke="#497e86"/>
-      <path data-curve-people="" fill="#497e86" stroke="#497e86"/>
-    </svg>}
-    {convergence && <svg data-ipsos-join aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"
-      className="pointer-events-none absolute inset-y-0 right-[-12px] h-full w-[clamp(42px,15vw,260px)] md:right-[-2vw]"
-      fill="none" strokeWidth="3" strokeLinecap="round">
-      <g opacity={low?1:0}>
-        <path data-branch-rail="" vectorEffect="non-scaling-stroke" d="M7 0C7 6 16 9 16 17L16 44C16 54 61 53 61 70L61 100" stroke="#ad571e"/>
-        <path data-branch-rail="" vectorEffect="non-scaling-stroke" d="M82 0C82 7 91 10 91 18L91 45C91 58 61 57 61 70L61 100" stroke="#007385"/>
-      </g>
-      <path data-branch-fork="" vectorEffect="non-scaling-stroke" opacity={low?1:0} d="M91 18C91 22 53 20 53 26S16 32 16 40" stroke="#ad571e"/>
-    </svg>}
   </li>
 }
 
@@ -577,49 +552,7 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
   facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
 }
 
-// Both rails follow one sweep. The first two segments end at the fan junction;
-// each terminal starts there with the same horizontal tangent.
-const spreadBranches = [
-  { d:'M980 0 C980 38 890 65 782 61 C692 55 673 65 615 99 C581 119 565 123 535 123', start:0, end:.48, weight:3.1, color:'#007385' },
-  { d:'M535 123 C365 123 390 36 170 32', start:.48, end:.96, weight:2, color:'#007385', tip:[535,123,365,123,390,36,170,32] },
-  { d:'M535 123 C335 123 260 43 42 63', start:.48, end:.99, weight:1.8, color:'#007385', tip:[535,123,335,123,260,43,42,63] },
-  { d:'M535 123 C353 123 185 65 5 120', start:.48, end:1, weight:2.1, color:'#367f86', tip:[535,123,353,123,185,65,5,120] },
-  { d:'M535 123 C282 123 242 151 38 155', start:.48, end:.97, weight:1.6, color:'#55929a', tip:[535,123,282,123,242,151,38,155] },
-  { d:'M1000 0 C1000 44 897 72 782 68 C695 63 676 72 618 106 C581 128 562 131 535 131', start:0, end:.48, weight:3, color:'#ac501b' },
-  { d:'M535 131 C270 131 252 204 5 201', start:.48, end:.98, weight:2.2, color:'#ac501b', tip:[535,131,270,131,252,204,5,201] },
-  { d:'M535 131 C293 131 308 224 42 227', start:.48, end:1, weight:1.9, color:'#bf682d', tip:[535,131,293,131,308,224,42,227] },
-  { d:'M535 131 C312 131 361 215 134 238', start:.48, end:.96, weight:1.8, color:'#ac501b', tip:[535,131,312,131,361,215,134,238] },
-]
-
-function SpreadStroke({ branch, progress, low }: {branch:typeof spreadBranches[number]; progress:MotionValue<number>; low:boolean}) {
-  const length=useTransform(progress,[branch.start,branch.end],[0,1])
-  const id=useId()
-  const tip=branch.tip
-  let outline=''
-  if(tip){
-    const [x,y,a,b,c,d,e,f]=tip, r=branch.weight*.75
-    outline=`M${x} ${y-r} C${a} ${b-r} ${c} ${d-r*.4} ${e} ${f} C${c} ${d+r*.4} ${a} ${b+r} ${x} ${y+r}Z`
-  }
-  return <>
-    {tip && <defs><clipPath id={id}><path d={outline}/></clipPath></defs>}
-    <motion.path d={branch.d} stroke={branch.color} strokeWidth={branch.weight*1.5}
-      clipPath={tip?`url(#${id})`:undefined} style={{pathLength:low?1:length}} />
-  </>
-}
-
-function OutcomesSpread({low}:{low:boolean}) {
-  const band=useRef<HTMLDivElement>(null)
-  const {scrollYProgress}=useScroll({target:band,offset:['start 0.94','center 0.58'],trackContentSize:true})
-  return <div ref={band} data-outcomes-spread aria-hidden="true"
-    className="pointer-events-none relative left-1/2 mt-6 h-[clamp(210px,31vw,490px)] w-screen -translate-x-1/2 overflow-hidden md:mt-2">
-    <svg viewBox="0 0 1000 240" preserveAspectRatio="none" fill="none" strokeLinecap="round"
-      className="absolute inset-y-0 h-full max-md:-scale-x-100" style={{left:'var(--spread-inset, 6%)',width:'calc(100% - 2 * var(--spread-inset, 6%))'}}>
-      {spreadBranches.map(branch=><SpreadStroke key={branch.d} branch={branch} progress={scrollYProgress} low={low}/>)}
-    </svg>
-  </div>
-}
-
-function Evidence({ low, selected, heading, lead, strand=false }: { strand?:boolean; low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
+function Evidence({ low, selected, heading, lead }: { low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
   const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead !== undefined ? { lead } : {}) }
   const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
   return <Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
@@ -627,7 +560,7 @@ function Evidence({ low, selected, heading, lead, strand=false }: { strand?:bool
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
-    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow convergence={strand && scene.id==='ipsos'} participants={strand && scene.id==='all-of-us'} comparison={strand && scene.id==='coderyte'} key={scene.id} scene={scene} index={index} low={low} />)}</ul>
+    <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
     <div className="flex flex-col gap-4 pt-10 md:flex-row md:items-end md:justify-between">
       <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
       <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>
@@ -636,7 +569,6 @@ function Evidence({ low, selected, heading, lead, strand=false }: { strand?:bool
       <WorkQuote speaker="quina" />
       <div><WorkQuote speaker="gershfang" /><TextLink href="https://www.goinvo.com/work/hgraph/" className="ml-7 mt-3 md:ml-9">Explore hGraph</TextLink></div>
     </div>}
-    {strand && <OutcomesSpread low={low}/>}
   </Section>
 }
 
@@ -682,7 +614,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
   // `?structure=classic` shows the page as it is on the main preview.
   const outcomes = params.get('structure') !== 'classic'
   const simple = outcomes && params.get('hero') === 'simple'
-  const evidence = <Evidence strand={simple} low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
+  const evidence = <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
   const showPicker = ready && !outcomes && taglinePickerEnabled && params.get('picker') !== 'off'
   const subline = sublineFor(sublineKey, headline)
   function chooseTagline(nextHeadline: string, nextSubline: string | null) {
@@ -734,7 +666,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper, '--story-speed': prefs.scrollMultiplier } as CSSProperties} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
-          ? <div id="human-main" data-structure="outcomes" className={simple ? "max-md:[&_[data-evidence-row]:nth-child(even)]:pr-5 max-md:[&_[data-evidence-row]:nth-child(odd)]:pl-4 [&_[data-branching]]:pr-[13vw] md:[&_[data-evidence-row][data-branching]]:pr-[16vw] md:[&_[data-evidence-row]:nth-child(odd)]:pr-[8%] md:[&_[data-evidence-row]:nth-child(even)]:pl-[8%] [&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
+          ? <div id="human-main" data-structure="outcomes" className={simple ? "[&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
             <HealthStoryLead low={low} simple={simple} />
             {simple && evidence}
             <section aria-labelledby="human-title">
