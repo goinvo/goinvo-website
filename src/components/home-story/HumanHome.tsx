@@ -430,8 +430,14 @@ const outcomesSteps = [
 
 const nextStepsWithoutSearch = nextSteps.filter(next => next.after !== 'ask').map(next => next.target === 'ask' ? { ...next, target: 'services', text: 'What we could do for you' } : next)
 
-function NextPrompt({ low, search, outcomes }: { low: boolean; search: boolean; outcomes?: boolean }) {
-  const steps = outcomes ? outcomesSteps : search ? nextSteps : nextStepsWithoutSearch
+const simpleSteps = [
+  { after: 'evidence', target: 'human', text: 'See how we design' },
+  { after: 'human', target: 'disappear', text: 'What good software feels like' },
+  ...outcomesSteps.slice(2),
+]
+
+function NextPrompt({ low, search, outcomes, simple }: { low: boolean; search: boolean; outcomes?: boolean; simple?: boolean }) {
+  const steps = simple ? simpleSteps : outcomes ? outcomesSteps : search ? nextSteps : nextStepsWithoutSearch
   const [step, setStep] = useState(outcomes ? -1 : 0)
   const [opening, setOpening] = useState(true)
   const [near, setNear] = useState(false)
@@ -607,6 +613,8 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
   // Review branch: the five-section outcomes structure is the default here;
   // `?structure=classic` shows the page as it is on the main preview.
   const outcomes = params.get('structure') !== 'classic'
+  const simple = outcomes && params.get('hero') === 'simple'
+  const evidence = <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
   const showPicker = ready && !outcomes && taglinePickerEnabled && params.get('picker') !== 'off'
   const subline = sublineFor(sublineKey, headline)
   function chooseTagline(nextHeadline: string, nextSubline: string | null) {
@@ -659,18 +667,19 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper, '--story-speed': prefs.scrollMultiplier } as CSSProperties} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
           ? <div id="human-main" data-structure="outcomes">
-            <HealthStoryLead low={low} simple={params.get('hero') === 'simple'} />
+            <HealthStoryLead low={low} simple={simple} />
+            {simple && evidence}
             <section aria-labelledby="human-title">
-            <Work title={'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
+            <Work title={simple ? 'Untangling complexity and building clarity.' : 'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
             <div className="mx-auto max-w-4xl px-5 py-12 md:px-12 md:py-20"><WorkQuote speaker="moon" /></div>
             </section>
-            <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
+            {!simple && evidence}
             <Disappear low={low} />
             <Imagine />
           </div>
           : <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>}
         <Contact selected={selected} asked={asked} outcomes={outcomes} />
-        <NextPrompt low={low} search={search} outcomes={outcomes} />
+        <NextPrompt low={low} search={search} outcomes={outcomes} simple={simple} />
       </div>
     </MotionConfig>
   )

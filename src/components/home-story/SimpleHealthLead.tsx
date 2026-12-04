@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 
 
-import styles from './SimpleHealthLead.module.css'
+import { createPortal } from 'react-dom'
 
 const projects = [
   { name: 'Digital Health Components', image: '/images/experiments/home-2026/dhc-receipt-concept.webp', problem: 'Product teams need to see which clinical rule drives each patient prompt.', url: 'https://goinvo.github.io/DigitalHealthServiceComponents/' },
@@ -55,12 +55,27 @@ function ProjectDrawing({ index, progress, imageOpacity }: { index: number; prog
 }
 
 // Adjacent sections share the same endpoints and rotation phase when they join.
-function ProjectHelix({ progress, low }: { progress: number[]; low: boolean }) {
+function smooth(value: number) {
+  const t=Math.max(0,Math.min(1,value))
+  return t*t*(3-2*t)
+}
+
+function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: number; low: boolean }) {
+  const anchor=useRef<HTMLSpanElement>(null)
+  const traveling=scroll===1 && !low
   const svg = useRef<SVGSVGElement>(null)
   const phase = useRef(0)
   useEffect(() => {
     const canvas = svg.current!
-    const container = canvas.parentElement!
+    const container = anchor.current!.parentElement!
+    const outcomes=document.getElementById('evidence')!
+    const next=document.getElementById('human')!
+    const panel=container.closest('.sticky')!
+    let viewportHeight=0, viewportWidth=0, canvasTop=0, canvasLeft=0, evidenceTop=0, nextTop=0, header=0
+    const rows=Array.from(outcomes.querySelectorAll<HTMLElement>('[data-evidence-row]'))
+    let crossings: number[]=[]
+    let outerMargin=0
+    let scrollFrame=0
     const drawings = Array.from(container.querySelectorAll<SVGSVGElement>('li svg'))
     const rails = canvas.querySelectorAll<SVGPathElement>('[data-rail]')
     const rungs = canvas.querySelectorAll<SVGPathElement>('[data-rungs]')
@@ -69,24 +84,70 @@ function ProjectHelix({ progress, low }: { progress: number[]; low: boolean }) {
     let origins: { x: number; y: number; scale: number; top: number; bottom: number }[] = []
     function measure() {
       const box = canvas.getBoundingClientRect()
+      viewportHeight=window.innerHeight
+      viewportWidth=document.documentElement.clientWidth
+      canvasTop=box.top
+      canvasLeft=box.left
+      evidenceTop=outcomes.getBoundingClientRect().top
+      nextTop=next.getBoundingClientRect().top
+      const content=rows[0]?.getBoundingClientRect()
+      outerMargin=content?Math.min(content.left,viewportWidth-content.right):32
+      crossings=rows.slice(1).map(row=>row.getBoundingClientRect().top-evidenceTop)
+      header=parseFloat(getComputedStyle(panel).top)||0
       origins = drawings.map(drawing => {
         const m = drawing.getScreenCTM()!
         const bounds = drawing.getBoundingClientRect()
         return { x:m.e-box.left, y:m.f-box.top, scale:m.a, top:bounds.top-box.top, bottom:bounds.bottom-box.top }
       })
-      render(0)
+      render(previous)
     }
     function render(time: number) {
       cancelAnimationFrame(frame)
       if (!origins.length) return
+      if(traveling){
+        canvas.style.visibility=nextTop < -viewportHeight*.4 ? 'hidden' : 'visible'
+        if(canvas.style.visibility==='hidden'){previous=0;return}
+      }
       if (time && previous) phase.current += Math.min(60,time-previous)*tau/8000
       previous = time
       const first=origins[0], last=origins[origins.length-1]
       const top=first.top+2, bottom=last.bottom-2
       const center=first.x+120*first.scale, radius=34*Math.min(drawings[0].clientWidth/154,drawings[0].clientHeight/144)
       function helix(y: number, rail: number) {
-        const angle=(y-top)/(bottom-top)*tau*2.4+phase.current+rail*Math.PI
-        return [center+radius*Math.sin(angle),y]
+        const fraction=(y-top)/(bottom-top)
+        const zoom=low?0:smooth((scroll-.42)/.58)
+        const fullY=header+(viewportHeight-header)*fraction
+        const screenY=y+canvasTop+(fullY-y-canvasTop)*zoom
+        const mobile=viewportWidth<768
+        // Above the pictures on phones, bend into the gutter beside the quotation.
+        const quoteGutter=mobile?smooth((first.top+canvasTop+Math.max(0,viewportHeight-evidenceTop)-screenY)/90)*zoom:0
+        const axis=center+canvasLeft
+        const heroX=axis+(15-axis)*quoteGutter
+        const depth=screenY-evidenceTop
+        const edge=traveling?smooth(depth/(mobile?100:190)):0
+        const unwind=traveling?smooth((screenY-nextTop+viewportHeight*.3)/(viewportHeight*.65)):0
+        const wave=Math.sin(depth/(mobile?130:215))
+        const gutter=Math.min(outerMargin*.5,mobile?14+4*wave:28+12*wave)
+        let side=mobile?0:1
+        // Travel across the white space between stories, then curl down the opposite edge.
+        const clearance=mobile?35:46
+        for(const boundary of crossings){
+          const turn=smooth((depth-boundary+clearance)/(2*clearance))
+          side+=(1-2*side)*turn
+        }
+        const outerX=gutter+side*(viewportWidth-2*gutter)
+        const mid=heroX+(outerX-heroX)*edge
+        const span=radius*(1+.18*zoom)*(1-.9*quoteGutter)
+        const width=span+(Math.min(outerMargin*.23,mobile?6:11)-span)*edge
+        const angle=fraction*tau*2.4+phase.current+rail*Math.PI+edge*depth/180
+        const twist=Math.sin(angle)*(1-unwind)+(rail?1:-1)*unwind
+        return [mid+width*twist-canvasLeft,screenY-canvasTop]
+      }
+      if(traveling){
+        const ink=smooth((viewportHeight-evidenceTop)/(viewportHeight*.8))
+        canvas.style.opacity=String(1-smooth((viewportHeight*.45-nextTop)/(viewportHeight*.85)))
+        canvas.style.setProperty('--rail-cool',`color-mix(in srgb,#a9edef,#007385 ${ink*100}%)`)
+        canvas.style.setProperty('--rail-light',`color-mix(in srgb,#b1d3d7,#417c85 ${ink*100}%)`)
       }
       origins.forEach((origin,index)=>{
         const start=index ? (origins[index-1].bottom+origin.top)/2 : top
@@ -103,24 +164,30 @@ function ProjectHelix({ progress, low }: { progress: number[]; low: boolean }) {
         const bars=[]
         for(let i=0;i<32;i++){
           const y=top+(bottom-top)*(i+.5)/32
+          if(traveling && header+(viewportHeight-header)*(y-top)/(bottom-top)>nextTop+viewportHeight*.07)continue
           if(y>=start && y<end)bars.push('M'+helix(y,0).join(' ')+'L'+helix(y,1).join(' '))
         }
         rungs[index].setAttribute('d',bars.join(' '))
       })
-      if (active && !low && progress.some(value=>value<1) && !document.hidden) frame=requestAnimationFrame(render)
+      if ((active || traveling) && !low && progress.some(value=>value<1) && !document.hidden) frame=requestAnimationFrame(render)
     }
     const resize=new ResizeObserver(measure)
     resize.observe(container);drawings.forEach(drawing=>resize.observe(drawing))
     const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;previous=0;measure()})
     observer.observe(container)
+    function updatePosition(){
+      if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{scrollFrame=0;measure()})
+    }
+    if(traveling)window.addEventListener('scroll',updatePosition,{passive:true})
     document.addEventListener('visibilitychange',measure)
     measure()
-    return ()=>{cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
-  },[progress,low])
-  return <svg ref={svg} aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="#a9edef" opacity={1-progress[index]}/>)}
-    {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" stroke={rail?(index===0?'#ffbb83':'#a9edef'):'#b1d3d7'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
+    return ()=>{cancelAnimationFrame(frame);cancelAnimationFrame(scrollFrame);window.removeEventListener('scroll',updatePosition);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
+  },[progress,scroll,traveling,low])
+  const drawing=<svg ref={svg} aria-hidden="true" data-strand={traveling?"travel":"local"} className={traveling?"pointer-events-none fixed inset-0 z-[2] h-full w-full overflow-hidden":"pointer-events-none absolute inset-0 h-full w-full overflow-visible"} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}
+    {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" stroke={rail?(index===0?'#ffbb83':'var(--rail-cool,#a9edef)'):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
   </svg>
+  return <><span hidden ref={anchor}/>{traveling?createPortal(drawing,document.body):drawing}</>
 }
 
 export function SimpleHealthLead({ low }: { low:boolean }) {
@@ -185,7 +252,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       </figure>
       </div>
       <div className="relative md:row-start-1 md:col-start-2">
-      <ProjectHelix progress={diagramProgress} low={low}/>
+      <ProjectHelix progress={diagramProgress} scroll={scroll} low={low}/>
       <ul inert={scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
         {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse'){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
           onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} className="grid grid-cols-[45%_minmax(0,1fr)] items-center gap-x-3 md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] md:gap-x-5">
