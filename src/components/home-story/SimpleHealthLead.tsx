@@ -268,7 +268,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
               Math.hypot(p.x-viewportWidth/2,p.y-y)<Math.hypot(best.x-viewportWidth/2,best.y-y)?p:best).distance
             firstPerson=seamDistance(peopleBox.top-evidenceTop)+20
             lastPerson=seamDistance(peopleBox.bottom-evidenceTop)-20
-            count=Math.max(1,Math.round((lastPerson-firstPerson)/(viewportWidth<768?37:49)))
+            count=Math.max(1,Math.round((lastPerson-firstPerson)/(viewportWidth<768?48:62)))
           }
           geometryKey=geometry
         }
@@ -388,7 +388,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
             const point=spine[i]
             const y=evidenceTop+point.y
             const taper=smooth(point.distance/(viewportWidth<768?110:320))
-            const width=Math.min(outerMargin*.24,viewportWidth<768?8:13)
+            const width=Math.min(outerMargin*.24,viewportWidth<768?8:13)*(1-smooth(point.distance/180))
             const angle=seamAngle+point.distance*tau/180
             const unwind=smooth((y-nextTop+viewportHeight*.3)/(viewportHeight*.65))
             const pair=[0,1].map(rail=>{
@@ -464,10 +464,16 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
               line.style.stroke=rail?'#007385':'#ad571e'
               line.style.strokeWidth='2.6'
               line.style.strokeLinecap='round'
-            }else line.removeAttribute('style')
+            }else{
+              line.removeAttribute('style')
+              if(samples.length && samples[0].distance>180 && samples[samples.length-1].y<spreadTop-95){
+                line.style.stroke='#497e86'
+                line.style.strokeWidth='2'
+              }
+            }
           }
           rungs[index].style.opacity=String(1-morph)
-          const bars=samples.filter((s,i)=>i && !(peopleMorph>.15 && onPeopleArc(s.distance)) && !(split>.01 && ipsosBox && s.y>ipsosBox.top && s.y<ipsosBox.bottom) && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<Math.min(nextTop+viewportHeight*.07,spreadTop-70))
+          const bars=samples.filter((s,i)=>i && s.distance<135 && !(peopleMorph>.15 && onPeopleArc(s.distance)) && !(split>.01 && ipsosBox && s.y>ipsosBox.top && s.y<ipsosBox.bottom) && Math.floor(s.distance/20)!==Math.floor(samples[i-1].distance/20) && s.y<Math.min(nextTop+viewportHeight*.07,spreadTop-70))
           rungs[index].setAttribute('d',bars.map(s=>'M'+s.rails[0].join(' ')+'L'+s.rails[1].join(' ')).join(' '))
           return
         }
@@ -498,7 +504,6 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
           const blend=low?1:peopleMorph
           const step=(lastPerson-firstPerson)/count
           const unit=viewportWidth<768?.75:1.04
-          const initialAngle=(evidenceTop-header)/(viewportHeight-header)*tau*2.4+phase.current
           const pointAt=(distance:number)=>{
             const u=Math.max(0,Math.min(spine.length-1,distance/spine[spine.length-1].distance*(spine.length-1)))
             const a=spine[Math.floor(u)],b=spine[Math.ceil(u)],f=u%1
@@ -512,15 +517,15 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
               const points=person[rail].map((point,j)=>{
                 const distance=start+step*j/36
                 const base=pointAt(distance)
-                const twist=Math.min(outerMargin*.24,viewportWidth<768?8:13)*Math.sin(initialAngle+distance*tau/180+rail*Math.PI)
-                const x=base.x+base.nx*twist,y=base.y+base.ny*twist
+                const {x,y}=base
                 const destX=center.x+(point.x-10)*unit,destY=center.y+(point.y-20)*unit
                 return (j?'L':'M')+(x+(destX-x)*blend-peopleBox!.left).toFixed(2)+' '+(y+(destY-y)*blend+evidenceTop-peopleBox!.top).toFixed(2)
               })
               paths.push(points.join(' '))
             }
             peoplePaths[rail].setAttribute('d',paths.join(' '))
-            peoplePaths[rail].style.strokeWidth=String(3.3+(1.8*unit-3.3)*blend)
+            peoplePaths[rail].style.strokeWidth=String(2+(unit-2)*blend)
+            peoplePaths[rail].style.fillOpacity=String(smooth((blend-.68)/.32))
           }
           staticFiguresKey=figureKey
         }

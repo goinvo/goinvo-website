@@ -551,11 +551,11 @@ function EvidenceRow({ scene, index, low, comparison, participants, convergence 
     </div>
     {participants && <svg data-participant-slot aria-hidden="true" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>
-        <path data-person-head="" d="M14 9a4 4 0 1 1-8 0a4 4 0 1 1 8 0"/>
-        <path data-person-body="" d="M3 25l1-7q.5-3 4-3h4q3.5 0 4 3l1 7-4-6v16h-3v-9 9H7V19"/>
+        <path data-person-head="" d="M14.5 11a4.5 4.5 0 1 1-9 0a4.5 4.5 0 1 1 9 0Z"/>
+        <path data-person-body="" d="M1 29C1 22 4 18 10 18S19 22 19 29Q10 33 1 29Z"/>
       </defs>
-      <path data-curve-people="" stroke="#ac4c16"/>
-      <path data-curve-people="" stroke="#007385"/>
+      <path data-curve-people="" fill="#497e86" stroke="#497e86"/>
+      <path data-curve-people="" fill="#497e86" stroke="#497e86"/>
     </svg>}
     {convergence && <svg data-ipsos-join aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"
       className="pointer-events-none absolute inset-y-0 right-[-12px] h-full w-[clamp(42px,15vw,260px)] md:right-[-2vw]"
