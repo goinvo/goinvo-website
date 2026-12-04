@@ -577,6 +577,36 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
   facto: { heading: 'Results in research.', lead: 'Research tools are judged by who keeps using them. Three shipped projects, starting with the one closest to yours, and the number each one moved.', first: 'ipsos' },
 }
 
+// Each fork starts on its parent curve, with a matching tangent at the junction.
+const spreadBranches = [
+  { d:'M1000 12 C910 18 850 49 760 70 S564 85 480 102 S215 148 20 216', start:0, end:.86, weight:2.6, color:'#007385' },
+  { d:'M760 70 C670 91 645 42 532 37 S371 36 318 15', start:.20, end:.66, weight:1.35, color:'#49868c' },
+  { d:'M480 102 C396 119 423 161 316 187 S180 210 138 232', start:.43, end:1, weight:1.6, color:'#007385' },
+  { d:'M532 37 C475 35 454 57 406 62', start:.48, end:.80, weight:1, color:'#739c9c' },
+  { d:'M316 187 C265 199 248 182 194 183', start:.76, end:.97, weight:1, color:'#739c9c' },
+  { d:'M1000 22 C901 34 807 64 812 111 S903 167 937 218', start:.08, end:.90, weight:2, color:'#ad571e' },
+  { d:'M812 111 C817 158 749 176 690 179 S588 183 548 210', start:.48, end:.98, weight:1.4, color:'#ad571e' },
+  { d:'M690 179 C650 181 633 160 595 158', start:.76, end:1, weight:1, color:'#c68d67' },
+]
+
+function SpreadStroke({ branch, progress, low }: {branch:typeof spreadBranches[number]; progress:MotionValue<number>; low:boolean}) {
+  const length=useTransform(progress,[branch.start,branch.end],[0,1])
+  return <motion.path d={branch.d} stroke={branch.color} strokeWidth={branch.weight}
+    vectorEffect="non-scaling-stroke" style={{pathLength:low?1:length}} />
+}
+
+function OutcomesSpread({low}:{low:boolean}) {
+  const band=useRef<HTMLDivElement>(null)
+  const {scrollYProgress}=useScroll({target:band,offset:['start 0.94','end 0.62'],trackContentSize:true})
+  return <div ref={band} data-outcomes-spread aria-hidden="true"
+    className="pointer-events-none relative left-1/2 mt-6 h-[clamp(100px,16vw,245px)] w-screen -translate-x-1/2 overflow-hidden md:mt-2">
+    <svg viewBox="0 0 1000 240" preserveAspectRatio="none" fill="none" strokeLinecap="round"
+      className="absolute inset-y-0 h-full max-md:-scale-x-100" style={{left:'var(--spread-inset, 6%)',width:'calc(100% - 2 * var(--spread-inset, 6%))'}}>
+      {spreadBranches.map(branch=><SpreadStroke key={branch.d} branch={branch} progress={scrollYProgress} low={low}/>)}
+    </svg>
+  </div>
+}
+
 function Evidence({ low, selected, heading, lead, strand=false }: { strand?:boolean; low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
   const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead !== undefined ? { lead } : {}) }
   const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
@@ -594,6 +624,7 @@ function Evidence({ low, selected, heading, lead, strand=false }: { strand?:bool
       <WorkQuote speaker="quina" />
       <div><WorkQuote speaker="gershfang" /><TextLink href="https://www.goinvo.com/work/hgraph/" className="ml-7 mt-3 md:ml-9">Explore hGraph</TextLink></div>
     </div>}
+    {strand && <OutcomesSpread low={low}/>}
   </Section>
 }
 

@@ -251,6 +251,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       const content=rows[0]?.getBoundingClientRect()
       outerMargin=content?Math.min(content.left,viewportWidth-content.right):32
       if(traveling || low){
+        outcomes.style.setProperty('--spread-inset',(edgeClearance(viewportWidth)+Math.min(outerMargin*.24,viewportWidth<768?8:13))+'px')
         const axis=drawings[0].getBoundingClientRect()
         const bounds=rows.map(row=>{const box=row.getBoundingClientRect();return {top:box.top-evidenceTop,bottom:box.bottom-evidenceTop}})
         const end=nextTop-evidenceTop+viewportHeight*2
