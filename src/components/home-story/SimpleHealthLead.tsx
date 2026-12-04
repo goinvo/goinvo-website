@@ -100,9 +100,14 @@ function smooth(value: number) {
   return t*t*(3-2*t)
 }
 
+// Reserve space beyond the outside rail as well as the center of the curve.
+function edgeClearance(width: number) {
+  return Math.max(22,Math.min(72,width*.045))
+}
+
 // Sample the spine by distance so the helix keeps its pitch through horizontal sweeps.
 function strandSpine(axis: number, width: number, margin: number, bounds: {top:number; bottom:number}[], end: number, mobile: boolean) {
-  const inset=Math.min(margin*.48, mobile?18:40)
+  const inset=edgeClearance(width)+Math.min(margin*.24,mobile?8:13)
   let side=mobile?inset:width-inset
   const middle=width/2
   let y=0
@@ -270,7 +275,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         baseDistance=anchorPoint.distance
         outsideX=anchorPoint.x-canvasLeft
         // Keep the comparison near the outside strand, with room for both captions.
-        const inset=12
+        const inset=edgeClearance(viewportWidth)
         const left=anchorPoint.x<viewportWidth/2?inset:viewportWidth-inset-chart.width
         const lastShift=parseFloat(barSlot.style.left)||0
         barSlot.style.left=(left-chart.left+lastShift)+'px'
@@ -310,7 +315,7 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         // Above the pictures on phones, bend into the gutter beside the quotation.
         const quoteGutter=mobile?smooth((first.top+canvasTop+Math.max(0,viewportHeight-evidenceTop)-screenY)/90)*zoom:0
         const axis=center+canvasLeft
-        const heroX=axis+(15-axis)*quoteGutter
+        const heroX=axis+(edgeClearance(viewportWidth)+4-axis)*quoteGutter
         const angle=fraction*tau*2.4+phase.current+rail*Math.PI
         const heroSpan=radius*(1+.18*zoom)*(1-.9*quoteGutter)
         const edgeSpan=Math.min(outerMargin*.24,mobile?8:13)
