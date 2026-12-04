@@ -101,21 +101,35 @@ function smooth(value: number) {
 }
 
 // Sample the spine by distance so the helix keeps its pitch through horizontal sweeps.
-function strandSpine(axis: number, width: number, margin: number, seams: number[], end: number, mobile: boolean) {
-  const inset=Math.min(margin*.52, mobile?22:46)
+function strandSpine(axis: number, width: number, margin: number, bounds: {top:number; bottom:number}[], end: number, mobile: boolean) {
+  const inset=Math.min(margin*.48, mobile?18:40)
   let side=mobile?inset:width-inset
-  let y=mobile?130:320
-  let path=`M ${axis} 0 C ${axis} ${y*.54} ${side} ${y*.36} ${side} ${y}`
-  for(const seam of seams){
-    const reach=mobile?86:150
-    const other=width-side, middle=width/2, delta=other-side
-    path+=` L ${side} ${seam-reach}`
-    path+=` C ${side} ${seam-reach*.08} ${middle-delta*.22} ${seam+reach*.74} ${middle} ${seam}`
-    path+=` S ${other} ${seam+reach*.08} ${other} ${seam+reach}`
-    side=other
-    y=seam+reach
-  }
-  path+=` L ${side} ${Math.max(y+1,end)}`
+  const middle=width/2
+  let y=0
+  let path=`M ${axis} 0`
+  bounds.forEach((row,index)=>{
+    const height=row.bottom-row.top
+    const widest=row.top+height*.5
+    // The outermost point belongs at the middle of the project, with a vertical tangent.
+    // Spend more of the turn in the row padding on narrow screens.
+    const shoulder=height*.5+Math.min(mobile?38:52,height*.09)
+    const crossHandle=mobile?.76:.48
+    const lift=Math.min(mobile?20:40,height*.07)
+    if(index===0){
+      path+=` C ${axis} ${Math.min(58,widest*.13)} ${side} ${widest-shoulder} ${side} ${widest}`
+    }else{
+      const across=side-middle
+      path+=` C ${middle+across*crossHandle} ${y-lift} ${side} ${widest-shoulder} ${side} ${widest}`
+    }
+    if(index<bounds.length-1){
+      const seam=row.bottom
+      path+=` C ${side} ${widest+shoulder} ${middle+(side-middle)*crossHandle} ${seam+lift} ${middle} ${seam}`
+      y=seam
+      side=width-side
+    }else{
+      path+=` C ${side} ${row.bottom} ${side} ${row.bottom} ${side} ${end}`
+    }
+  })
   const curve=document.createElementNS('http://www.w3.org/2000/svg','path')
   curve.setAttribute('d',path)
   const length=curve.getTotalLength(), count=Math.ceil(length/5)
@@ -169,11 +183,11 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
       outerMargin=content?Math.min(content.left,viewportWidth-content.right):32
       if(traveling){
         const axis=drawings[0].getBoundingClientRect()
-        const seams=rows.slice(1).map(row=>row.getBoundingClientRect().top-evidenceTop)
+        const bounds=rows.map(row=>{const box=row.getBoundingClientRect();return {top:box.top-evidenceTop,bottom:box.bottom-evidenceTop}})
         const end=nextTop-evidenceTop+viewportHeight*2
-        const geometry=[axis.left+axis.width/2,viewportWidth,outerMargin,...seams,end].map(Math.round).join(',')
+        const geometry=[axis.left+axis.width/2,viewportWidth,outerMargin,...bounds.flatMap(row=>[row.top,row.bottom]),end].map(Math.round).join(',')
         if(geometry!==geometryKey){
-          spine=strandSpine(axis.left+axis.width/2,viewportWidth,outerMargin,seams,end,viewportWidth<768)
+          spine=strandSpine(axis.left+axis.width/2,viewportWidth,outerMargin,bounds,end,viewportWidth<768)
           geometryKey=geometry
         }
       }
@@ -208,7 +222,9 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         const axis=center+canvasLeft
         const heroX=axis+(15-axis)*quoteGutter
         const angle=fraction*tau*2.4+phase.current+rail*Math.PI
-        const span=radius*(1+.18*zoom)*(1-.9*quoteGutter)
+        const heroSpan=radius*(1+.18*zoom)*(1-.9*quoteGutter)
+        const edgeSpan=Math.min(outerMargin*.24,mobile?8:13)
+        const span=heroSpan+(edgeSpan-heroSpan)*(traveling?smooth(1-(evidenceTop-screenY)/210):0)
         return [heroX+span*Math.sin(angle)-canvasLeft,screenY-canvasTop]
       }
       marks.forEach((mark,index)=>{
@@ -264,15 +280,15 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
           const seamLocal=top+(evidenceTop-header)/h*(bottom-top)
           const joins=[0,1].map(rail=>{
             const [x,y]=helix(seamLocal,rail)
-            const offset=radius*1.18*Math.sin(seamAngle+rail*Math.PI)
+            const offset=Math.min(outerMargin*.24,viewportWidth<768?8:13)*Math.sin(seamAngle+rail*Math.PI)
             return [x-(spine[0].x+spine[0].nx*offset-canvasLeft),y-(evidenceTop+spine[0].ny*offset-canvasTop)]
           })
           for(let i=from;i>=0 && i<=to;i++){
             const point=spine[i]
             const y=evidenceTop+point.y
             const taper=smooth(point.distance/(viewportWidth<768?110:320))
-            const width=radius*1.18*(1-taper)+Math.min(outerMargin*.24,viewportWidth<768?8:13)*taper
-            const angle=seamAngle+point.distance*tau/(h/2.4)+point.distance*tau/290*taper
+            const width=Math.min(outerMargin*.24,viewportWidth<768?8:13)
+            const angle=seamAngle+point.distance*tau/180
             const unwind=smooth((y-nextTop+viewportHeight*.3)/(viewportHeight*.65))
             const pair=[0,1].map(rail=>{
               const offset=width*(Math.sin(angle+rail*Math.PI)*(1-unwind)+(rail?1:-1)*unwind)

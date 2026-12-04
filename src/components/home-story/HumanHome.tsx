@@ -530,7 +530,7 @@ function EvidenceRow({ scene, index, low }: { scene: typeof humanEvidence[number
   const crop = useTransform(scrollYProgress, [0, 1], ['inset(14% 0 14% 0)', 'inset(0% 0 0% 0)'])
   const scale = useTransform(scrollYProgress, [0, 1], [1.15, 1])
   const outcome = `${scene.prefix ?? ''}${scene.to}${scene.suffix}`
-  return <li ref={row} data-evidence-row className="grid items-center gap-8 border-t border-black/15 py-12 md:grid-cols-2 md:gap-16 md:py-16">
+  return <li ref={row} data-evidence-row className="grid items-center gap-8 py-12 md:grid-cols-2 md:gap-16 md:py-16">
     <motion.div style={{ clipPath: low ? 'inset(0)' : crop }} className={cn('relative aspect-[4/3] overflow-hidden', index % 2 === 1 && 'md:order-2')}>
       <motion.div style={{ scale: low ? 1 : scale }} className="absolute inset-0"><Image src={scene.image} alt={scene.alt} fill sizes="(min-width:768px) 45vw, 90vw" className="object-cover" /></motion.div>
     </motion.div>
@@ -561,7 +561,7 @@ function Evidence({ low, selected, heading, lead }: { low: boolean; selected: Pr
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
     <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
-    <div className="flex flex-col gap-4 border-t border-black/15 pt-10 md:flex-row md:items-end md:justify-between">
+    <div className="flex flex-col gap-4 pt-10 md:flex-row md:items-end md:justify-between">
       <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
       <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>
     </div>
@@ -666,7 +666,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
     <MotionConfig reducedMotion={low ? 'always' : 'never'}>
       <div data-human-home data-motion={low ? 'low' : 'full'} style={{ color: ink, background: paper, '--story-speed': prefs.scrollMultiplier } as CSSProperties} className={cn("relative mx-auto min-h-svh w-[calc(100%_-_56px)] pb-24 font-sans selection:bg-secondary selection:text-white md:w-full")}>
         {outcomes
-          ? <div id="human-main" data-structure="outcomes" className={simple ? "[&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
+          ? <div id="human-main" data-structure="outcomes" className={simple ? "md:[&_[data-evidence-row]:nth-child(odd)]:pr-[8%] md:[&_[data-evidence-row]:nth-child(even)]:pl-[8%] [&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
             <HealthStoryLead low={low} simple={simple} />
             {simple && evidence}
             <section aria-labelledby="human-title">
