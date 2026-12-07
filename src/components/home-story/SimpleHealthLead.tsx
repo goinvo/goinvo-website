@@ -11,7 +11,7 @@ import Image from 'next/image'
 const reel = {
   video: '/images/experiments/home-2026/hero-work/reel.mp4',
   poster: '/images/experiments/home-2026/hero-work/reel.jpg',
-  words: 'A reel of three pieces of work. Ipsos Facto: AI answers an analyst can check against the source, with 10M+ API calls and 700K prompts a month. Blood Atlas: mark a result, see what it can point to. Drawing with Data: the fewest marks a picture needs.',
+  words: 'Everything is designed. We start with what a person needs to understand: Blood Atlas shows what one result can point to. Then you see it work, before you fund the build: 10M+ API calls a month on Ipsos Facto today. We don’t design it once and walk away: we make the tools, so your team keeps making. Let’s talk about yours.',
 }
 
 // The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
@@ -135,7 +135,7 @@ function ProjectHelix({ progress, scroll, low, opacity }: { progress: number[]; 
       // The strands start as the three icons and grow to the full height of the section as they become the helix.
       const reach=smooth(scroll)
       const top=first.top+2+(full.top-first.top-2)*reach, bottom=last.bottom-2+(full.bottom-last.bottom+2)*reach
-      const center=first.x+120*first.scale, radius=34*Math.min(drawings[0].clientWidth/154,drawings[0].clientHeight/144)
+      const center=first.x+120*first.scale, radius=0
       function helix(y: number, rail: number) {
         const fraction=(y-top)/(bottom-top)
         const angle=fraction*tau*2.4+phase.current+rail*Math.PI
@@ -158,7 +158,8 @@ function ProjectHelix({ progress, scroll, low, opacity }: { progress: number[]; 
         const scale=(mobile?.69:1)*perspective
         const yaw=Math.sin(orbit)
         mark.setAttribute('opacity',String(visibility*(.75+.25*depth)))
-        mark.setAttribute('transform',`translate(${x} ${py}) rotate(${-tilt*.32}) skewY(${yaw*9}) scale(${scale*(1-.23*yaw*yaw)} ${scale})`)
+        mark.setAttribute('transform',`translate(${x-(mobile?44:72)} ${py}) scale(${mobile?.69:1})`)
+        mark.setAttribute('opacity',String(visibility))
       })
       origins.forEach((origin,index)=>{
         const start=index ? (origins[index-1].bottom+origin.top)/2 : top
@@ -235,8 +236,14 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
     className="-mx-7 bg-tertiary text-white md:mx-0">
     {/* After the video slide nothing runs off the right edge, so the whole composition moves right until the side margins match. */}
     <div ref={stage} style={{['--shift' as string]:points}} className="sticky top-[var(--spacing-header-height,50px)] flex min-h-[calc(100svh-var(--spacing-header-height,50px))] flex-col justify-center overflow-hidden px-4 py-4 md:grid md:grid-cols-[minmax(0,.5fr)_minmax(0,1.6fr)] md:items-center md:content-center md:gap-x-[3.5vw] md:py-6 md:pl-[calc(4vw+var(--shift)*5vw)] md:pr-0">
+      <div data-studio-work inert={points>=.5} style={{opacity:reelOpacity}} className="absolute inset-0 z-10 flex items-center justify-center px-4 py-4 md:px-[4vw] md:py-6">
+        <a href="/work/" aria-label="See our work" className="relative block aspect-[3/2] w-[min(100%,calc((100svh-var(--spacing-header-height,50px)-3rem)*1.5))] overflow-hidden">
+          <Image src={reel.poster} alt={reel.words} fill priority sizes="(min-width: 768px) 92vw, 100vw" className="object-cover"/>
+          {!low && <video src={reel.video} poster={reel.poster} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 h-full w-full object-cover"/>}
+        </a>
+      </div>
       <div className="grid md:self-center">
-      <div data-studio-opening aria-hidden={scroll>=.5} style={{opacity:introOpacity}} className="col-start-1 row-start-1 self-center">
+      <div data-studio-opening style={{opacity:pointsOpacity*introOpacity}} className="col-start-1 row-start-1 self-center">
         <h1 className="m-0 whitespace-nowrap font-serif text-[clamp(2.4rem,4.6vw,4.6rem)] font-normal leading-[.95]">Everything<br/>is designed.</h1>
       </div>
       <div data-studio-credentials aria-hidden={scroll<.5} className="col-start-1 row-start-1 self-center" style={{opacity:proofOpacity}}>
@@ -248,12 +255,6 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       </div>
       </div>
       <div className="relative mt-4 flex flex-col justify-center md:row-start-1 md:col-start-2 md:mt-0 md:min-h-[calc(100svh-var(--spacing-header-height,50px)-3rem)]">
-      <div data-studio-work inert={points>=.5} style={{opacity:reelOpacity}} className="absolute inset-0 z-10 flex items-center">
-        <a href="/work/" aria-label="See our work" className="relative block aspect-[3/2] max-h-full w-full overflow-hidden">
-          <Image src={reel.poster} alt={reel.words} fill priority sizes="(min-width: 768px) 74vw, 100vw" className="object-cover"/>
-          {!low && <video src={reel.video} poster={reel.poster} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 h-full w-full object-cover"/>}
-        </a>
-      </div>
       <ProjectHelix progress={diagramProgress} scroll={scroll} low={low} opacity={pointsOpacity}/>
       <ul data-studio-promises inert={points<.5 || scroll>=.5} aria-hidden={points<.5 || scroll>=.5} style={{opacity:pointsOpacity*introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:mx-auto md:w-full md:max-w-[56rem] md:gap-y-4">
         {promises.map((promise,i)=><li key={promise.title} className="grid grid-cols-[42%_minmax(0,1fr)] items-center gap-x-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:gap-x-6">
