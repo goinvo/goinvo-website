@@ -19,11 +19,9 @@ describe('studioGridMembers', () => {
     expect(new Set(grid).size).toBe(grid.length)
   })
 
-  it('adds Alexandra once when she is past the ninth place', () => {
-    const team = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'Alexandra Coston'].map(person)
-    const grid = names(studioGridMembers(team))
-    expect(grid).toHaveLength(10)
-    expect(grid.filter((name) => name === 'Alexandra Coston')).toHaveLength(1)
+  it('shows at most nine people, in order', () => {
+    const team = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'K'].map(person)
+    expect(names(studioGridMembers(team))).toEqual(['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'])
   })
 
   it('skips people without a photo', () => {
