@@ -11,7 +11,7 @@ import Image from 'next/image'
 const reel = {
   video: '/images/experiments/home-2026/hero-work/reel.mp4',
   poster: '/images/experiments/home-2026/hero-work/reel.jpg',
-  words: 'Everything is designed. We start with what a person needs to understand: Blood Atlas shows what one result can point to. Then you see it work, before you fund the build: 10M+ API calls a month on Ipsos Facto today. We don’t design it once and walk away: we make the tools, so your team keeps making. Let’s talk about yours.',
+  words: 'Everything is designed. 30% of healthcare AI pilots reach production (Bessemer Venture Partners). What if you could try yours first? We start with what a person needs to understand: Blood Atlas shows what one result can point to. Then you see it work, before you fund the build: 10M+ API calls a month on Ipsos Facto today. 7% to 70% of Massachusetts SNAP applications now online. 200% increase in coding efficiency at 3M CodeRyte. We don’t design it once and walk away: we make the tools, so your team keeps making. 92% of clients return for more work. Serban Georgescu, MD, of InfoBionic: With Invo, design wasn’t just design. It impacted our IP portfolio. It changed our business. Hire us for product strategy and research, interaction and experience design, prototyping and development. Let’s talk about yours.',
 }
 
 // The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
