@@ -5,13 +5,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import Image from 'next/image'
 
-const projects: { name: string; image: string; video?: string; alt: string; headline: string; detail: string; problem: string; url: string }[] = [
-  // The loop is rendered in Rendomat from the tool's own vector output (scripts/render-hero-work-drawing.mjs there).
-  { name: 'Drawing with Data', image: '/images/experiments/home-2026/hero-work/drawing-with-data.jpg', video: '/images/experiments/home-2026/hero-work/drawing-with-data.mp4', alt: 'A heart drawn from 98 round marks, the centre marks in orange.', headline: 'A picture made of data marks', detail: '', problem: 'Our tool redraws a shape as marks, from 318 down to 16, to find the coarsest version that still reads.', url: 'https://drawing-with-data.vercel.app' },
-  { name: 'Digital Health Components', image: '/images/experiments/home-2026/dhc-component-viewer.webp', alt: 'Detail of the original service map showing the patient and clinician health managers above the health summary layers.', headline: 'From patient prompt to clinical rule', detail: 'Our open component map connects the conversation a patient sees to the rules and data behind it. Product and engineering teams can use the same map to scope a release.', problem: 'Product teams need to see which clinical rule drives each patient prompt.', url: 'https://goinvo.github.io/DigitalHealthServiceComponents/' },
-  { name: 'Determinants of Health', image: '/images/experiments/home-2026/determinantsofhealth.jpg', alt: 'GoInvo’s illustrated Determinants of Health map.', headline: 'A wider view of health', detail: 'We mapped five influences on health together so care teams can bring daily routines, social circumstances, and the environment into a conversation about care.', problem: 'A medical record can miss the living conditions shaping a patient’s health.', url: 'https://www.goinvo.com/vision/determinants-of-health/' },
-  { name: 'hGraph', image: '/images/clients/hgraph/hgraph-labs-health-metrics.jpg', alt: 'The hGraph interface displaying a patient’s lab measurements around the reference band.', headline: 'A patient’s readings at a glance', detail: 'We arranged health measures around a common reference band. A clinician can spot a reading outside the band and still see how it fits with the rest of the patient’s health.', problem: 'A long list of lab results makes it hard to spot what needs attention first.', url: 'https://www.goinvo.com/work/hgraph/' },
-]
+// The first screen plays one reel of three pieces, rendered in Rendomat from the pieces'
+// own pages (scripts/render-hero-reel.mjs there). The words are inside the video, so there
+// is one place to look; `reel.words` repeats them for anyone who cannot see it.
+const reel = {
+  video: '/images/experiments/home-2026/hero-work/reel.mp4',
+  poster: '/images/experiments/home-2026/hero-work/reel.jpg',
+  words: 'A reel of three pieces of work. Ipsos Facto: AI answers an analyst can check against the source, with 10M+ API calls and 700K prompts a month. Blood Atlas: mark a result, see what it can point to. Drawing with Data: the fewest marks a picture needs.',
+}
 
 // The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
 const clientMarks = [
@@ -95,7 +96,7 @@ function smooth(value: number) {
   return t*t*(3-2*t)
 }
 
-function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: number; low: boolean }) {
+function ProjectHelix({ progress, scroll, low, opacity }: { progress: number[]; scroll: number; low: boolean; opacity: number }) {
   const svg = useRef<SVGSVGElement>(null)
   const phase = useRef(0)
   useEffect(() => {
@@ -109,8 +110,13 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
     let frame = 0, previous = 0
     let active = true
     let origins: { x: number; y: number; scale: number; top: number; bottom: number }[] = []
+    // Top and bottom edge of the whole pinned section, in the helix's own coordinates.
+    let full = { top: 0, bottom: 0 }
     function measure() {
       const box = canvas.getBoundingClientRect()
+      const stage = canvas.closest('[data-simple-health]')!.firstElementChild!.getBoundingClientRect()
+      // On a phone the headline sits above the helix, so it starts under the words there.
+      full = { top: document.documentElement.clientWidth<768 ? 0 : stage.top - box.top, bottom: stage.bottom - box.top }
       viewportWidth=document.documentElement.clientWidth
       origins = drawings.map(drawing => {
         const m = drawing.getScreenCTM()!
@@ -126,7 +132,9 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
       if (time && previous) phase.current += Math.min(60,time-previous)*tau/8000
       previous = time
       const first=origins[0], last=origins[origins.length-1]
-      const top=first.top+2, bottom=last.bottom-2
+      // The strands start as the three icons and grow to the full height of the section as they become the helix.
+      const reach=smooth(scroll)
+      const top=first.top+2+(full.top-first.top-2)*reach, bottom=last.bottom-2+(full.bottom-last.bottom+2)*reach
       const center=first.x+120*first.scale, radius=34*Math.min(drawings[0].clientWidth/154,drawings[0].clientHeight/144)
       function helix(y: number, rail: number) {
         const fraction=(y-top)/(bottom-top)
@@ -181,7 +189,7 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
     measure()
     return ()=>{cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
   },[progress,scroll,low])
-  return <svg ref={svg} aria-hidden="true" data-strand="local" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
+  return <svg ref={svg} aria-hidden="true" data-strand="local" style={{opacity}} className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
     {promises.map((project,index)=><path key={project.title} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}
     {promises.flatMap((project,index)=>[0,1].map(rail=><path key={project.title+rail} data-rail="" stroke={rail?(index===0?'#b1d3d7':index===1?'#ffbb83':'var(--rail-cool,#a9edef)'):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
     {clientMarks.map(mark=><g key={mark.name} data-client-mark={mark.name} opacity="0">
@@ -195,10 +203,10 @@ function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: n
 export function SimpleHealthLead({ low }: { low:boolean }) {
   const track=useRef<HTMLElement>(null)
   const stage=useRef<HTMLDivElement>(null)
+  // Three slides. points: 0 on the reel, 1 on the three points with their icons.
+  // scroll: 0 on the three points, 1 once the icons have become the helix of clients.
+  const [points,setPoints]=useState(0)
   const [scroll,setScroll]=useState(0)
-  // 0 while the real designs show, 1 once the three statements have replaced them.
-  const [statements,setStatements]=useState(0)
-  const [active,setActive]=useState(0)
   useEffect(()=>{
     const host=track.current!, panel=stage.current!
     let frame=0
@@ -209,7 +217,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       const raw=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,host.offsetHeight-panel.offsetHeight)))
       const first=Math.max(0,Math.min(1,(raw-.1)/.2))
       const t=Math.max(0,Math.min(1,(raw-.5)/.38))
-      setStatements(low?Number(first>=.5):first*first*(3-2*first))
+      setPoints(low?Number(first>=.5):first*first*(3-2*first))
       setScroll(low?Number(t>=.5):t*t*(3-2*t))
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(measure)}
@@ -221,51 +229,48 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
   const diagramProgress=useMemo(()=>promises.map(()=>1-scroll),[scroll])
   const proofOpacity=Math.min(1,Math.max(0,(scroll-.45)/.55))
   const introOpacity=Math.max(0,1-scroll/.5)
+  const reelOpacity=Math.max(0,1-points*2)
+  const pointsOpacity=Math.max(0,points*2-1)
   return <section ref={track} id="lead"  data-simple-health
     className="-mx-7 bg-tertiary text-white md:mx-0">
-    <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,.72fr)_minmax(0,1.5fr)] md:items-center md:content-center md:gap-x-[5vw] md:px-[4vw] md:py-6">
+    {/* After the video slide nothing runs off the right edge, so the whole composition moves right until the side margins match. */}
+    <div ref={stage} style={{['--shift' as string]:points}} className="sticky top-[var(--spacing-header-height,50px)] flex min-h-[calc(100svh-var(--spacing-header-height,50px))] flex-col justify-center overflow-hidden px-4 py-4 md:grid md:grid-cols-[minmax(0,.5fr)_minmax(0,1.6fr)] md:items-center md:content-center md:gap-x-[3.5vw] md:py-6 md:pl-[calc(4vw+var(--shift)*5vw)] md:pr-0">
       <div className="grid md:self-center">
-      <div className="col-start-1 row-start-1 self-center" aria-hidden={scroll>=.5} style={{opacity:introOpacity}}>
-      <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.3rem,4.8vw,4.3rem)] font-normal leading-none">Design is the backbone of better care.</h1>
-      <p className="mb-4 mt-3 max-w-[48ch] text-base md:text-xl">We help you choose the right product, then design and build it together.</p>
+      <div data-studio-opening aria-hidden={scroll>=.5} style={{opacity:introOpacity}} className="col-start-1 row-start-1 self-center">
+        <h1 className="m-0 whitespace-nowrap font-serif text-[clamp(2.4rem,4.6vw,4.6rem)] font-normal leading-[.95]">Everything<br/>is designed.</h1>
       </div>
-      <figure data-studio-quote aria-hidden={scroll<.5} className="col-start-1 row-start-1 m-0 self-center border-l-2 border-[#ffbb83] pl-4 md:pl-6" style={{opacity:proofOpacity}}>
-        <blockquote cite="https://www.goinvo.com/open-source-health-design/" className="m-0 max-w-[28ch] font-serif text-[clamp(1.45rem,3.2vw,3.1rem)] leading-[1.12]">“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote>
-        <figcaption className="mt-3 text-sm"><strong>Eric Topol, MD</strong><br/>Scripps Research Translational Institute</figcaption>
-      </figure>
+      <div data-studio-credentials aria-hidden={scroll<.5} className="col-start-1 row-start-1 self-center" style={{opacity:proofOpacity}}>
+        <h2 className="m-0 max-w-[14ch] text-balance font-serif text-[clamp(1.9rem,3.4vw,3.4rem)] font-normal leading-none">Our designs are the backbone of better care.</h2>
+        <figure data-studio-quote className="m-0 mt-4 border-l-2 border-[#ffbb83] pl-4 md:mt-7">
+          <blockquote cite="https://www.goinvo.com/open-source-health-design/" className="m-0 max-w-[30ch] font-serif text-[clamp(1rem,1.4vw,1.4rem)] leading-snug">“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote>
+          <figcaption className="mt-2 text-sm"><strong>Eric Topol, MD</strong><br/>Scripps Research Translational Institute</figcaption>
+        </figure>
       </div>
-      <div className="relative md:row-start-1 md:col-start-2">
-      <div data-studio-work inert={statements>=.5 || scroll>=.5} style={{opacity:Math.max(0,1-statements*2)*introOpacity}} className="absolute inset-0 z-10 flex flex-col">
-        <a href={projects[active].url} aria-label={`See ${projects[active].name}`} className={`relative block min-h-0 flex-1 overflow-hidden ${projects[active].video?'':'bg-[#1b343c]'}`}>
-          {projects.map((project,i)=><Image key={project.name} src={project.image} alt={i===active?project.alt:''} fill priority={i===0} sizes="(min-width: 768px) 58vw, 100vw"
-            className={project.video?'object-contain':'object-cover object-top'} style={{opacity:i===active?1:0,transition:low?undefined:'opacity 240ms ease'}}/>)}
-          {!low && projects[active].video && <video key={projects[active].video} src={projects[active].video} poster={projects[active].image} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 h-full w-full object-contain"/>}
+      </div>
+      <div className="relative mt-4 flex flex-col justify-center md:row-start-1 md:col-start-2 md:mt-0 md:min-h-[calc(100svh-var(--spacing-header-height,50px)-3rem)]">
+      <div data-studio-work inert={points>=.5} style={{opacity:reelOpacity}} className="absolute inset-0 z-10 flex items-center">
+        <a href="/work/" aria-label="See our work" className="relative block aspect-[3/2] max-h-full w-full overflow-hidden">
+          <Image src={reel.poster} alt={reel.words} fill priority sizes="(min-width: 768px) 74vw, 100vw" className="object-cover"/>
+          {!low && <video src={reel.video} poster={reel.poster} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 h-full w-full object-cover"/>}
         </a>
-        <p className="mb-0 mt-3 max-w-[60ch] text-sm leading-snug md:text-lg"><strong className="font-serif text-[1.15em] font-normal text-[#ffdec3]">{projects[active].headline}.</strong> {projects[active].problem}</p>
-        <div role="group" aria-label="Choose a design" className="mt-2 flex flex-wrap gap-x-5 gap-y-1 md:mt-3 md:gap-x-8">
-          {projects.map((project,i)=><button key={project.name} type="button" aria-pressed={i===active} onClick={()=>setActive(i)} onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(i)}}
-            className={`cursor-pointer border-0 border-b-2 bg-transparent px-0 py-1 text-left text-sm text-white focus-visible:outline focus-visible:outline-offset-2 md:text-base ${i===active?'border-[#ffbb83]':'border-transparent opacity-60'}`}>{project.name}</button>)}
-        </div>
       </div>
-      <div style={{opacity:Math.max(0,statements*2-1)}}>
-      <ProjectHelix progress={diagramProgress} scroll={scroll} low={low}/>
-      <ul aria-hidden={statements<.5 || scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
-        {promises.map((promise,i)=><li key={promise.title} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-1.5 md:grid-cols-[minmax(0,1.47fr)_minmax(0,1fr)] md:gap-x-3">
+      <ProjectHelix progress={diagramProgress} scroll={scroll} low={low} opacity={pointsOpacity}/>
+      <ul data-studio-promises inert={points<.5 || scroll>=.5} aria-hidden={points<.5 || scroll>=.5} style={{opacity:pointsOpacity*introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:mx-auto md:w-full md:max-w-[56rem] md:gap-y-4">
+        {promises.map((promise,i)=><li key={promise.title} className="grid grid-cols-[42%_minmax(0,1fr)] items-center gap-x-2 md:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] md:gap-x-6">
           <div style={{maxWidth:"31svh"}} className="ml-auto w-full"><ProjectDrawing index={i} progress={diagramProgress[i]}/></div>
-          <div data-studio-promise className="min-w-0 py-1">
-            <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight text-[#ffdec3]">{promise.title}</h2>
-            <p className="mb-0 mt-1 max-w-[34ch] text-sm leading-snug md:text-base">{promise.body}</p>
+          <div className="min-w-0 py-1 font-serif text-[1rem] leading-snug md:text-[clamp(1.1rem,1.55vw,1.55rem)]">
+            <h2 className="m-0 font-serif text-[1em] font-normal leading-snug text-[#ffdec3]">{promise.title}</h2>
+            <p className="m-0 max-w-[34ch]">{promise.body}</p>
           </div>
         </li>)}
       </ul>
-      </div>
       <span className="sr-only" aria-hidden={scroll<.5}>Selected clients include {clientMarks.map(mark=>mark.name).join(', ')}.</span>
-      <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(50%-0.375rem)] grid-rows-3 items-center md:w-[calc((100%-0.75rem)/2.47)]">
+      <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(58%-0.5rem)] content-center gap-y-[clamp(1.25rem,4.5svh,3rem)] md:left-[calc(50%-28rem+56rem*.4+2rem)] md:w-auto md:pr-[4vw]">
         {[
           ['Our work has been used by','160M patients'],
           ['Prescriptions through software we designed','1B'],
           ['Clients who return for more work','92%'],
-        ].map(([label,value])=><div key={label}><dt className="max-w-[28ch] text-sm leading-snug text-[#c2dfe1]">{label}</dt><dd className="m-0 mt-1 font-serif text-[clamp(2rem,3.6vw,4rem)] leading-none text-[#ffdec3]">{value}</dd></div>)}
+        ].map(([label,value])=><div key={label}><dt className="max-w-[28ch] text-sm leading-snug text-[#c2dfe1] md:text-base">{label}</dt><dd className="m-0 mt-1 font-serif text-[clamp(2rem,5vw,5.4rem)] leading-none text-[#ffdec3]">{value}</dd></div>)}
       </dl>
       </div>
     </div>
