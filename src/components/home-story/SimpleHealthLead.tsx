@@ -5,7 +5,9 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import Image from 'next/image'
 
-const projects = [
+const projects: { name: string; image: string; video?: string; alt: string; headline: string; detail: string; problem: string; url: string }[] = [
+  // The loop is rendered in Rendomat from the tool's own vector output (scripts/render-hero-work-drawing.mjs there).
+  { name: 'Drawing with Data', image: '/images/experiments/home-2026/hero-work/drawing-with-data.jpg', video: '/images/experiments/home-2026/hero-work/drawing-with-data.mp4', alt: 'A heart drawn from 98 round marks, the centre marks in orange.', headline: 'A picture made of data marks', detail: '', problem: 'Our tool redraws a shape as marks, from 318 down to 16, to find the coarsest version that still reads.', url: 'https://drawing-with-data.vercel.app' },
   { name: 'Digital Health Components', image: '/images/experiments/home-2026/dhc-component-viewer.webp', alt: 'Detail of the original service map showing the patient and clinician health managers above the health summary layers.', headline: 'From patient prompt to clinical rule', detail: 'Our open component map connects the conversation a patient sees to the rules and data behind it. Product and engineering teams can use the same map to scope a release.', problem: 'Product teams need to see which clinical rule drives each patient prompt.', url: 'https://goinvo.github.io/DigitalHealthServiceComponents/' },
   { name: 'Determinants of Health', image: '/images/experiments/home-2026/determinantsofhealth.jpg', alt: 'GoInvo’s illustrated Determinants of Health map.', headline: 'A wider view of health', detail: 'We mapped five influences on health together so care teams can bring daily routines, social circumstances, and the environment into a conversation about care.', problem: 'A medical record can miss the living conditions shaping a patient’s health.', url: 'https://www.goinvo.com/vision/determinants-of-health/' },
   { name: 'hGraph', image: '/images/clients/hgraph/hgraph-labs-health-metrics.jpg', alt: 'The hGraph interface displaying a patient’s lab measurements around the reference band.', headline: 'A patient’s readings at a glance', detail: 'We arranged health measures around a common reference band. A clinician can spot a reading outside the band and still see how it fits with the rest of the patient’s health.', problem: 'A long list of lab results makes it hard to spot what needs attention first.', url: 'https://www.goinvo.com/work/hgraph/' },
@@ -29,26 +31,9 @@ const promises = [
 ]
 
 const tau = Math.PI * 2
-const values = [1.1, .84, .67, .96, .94, .75, 1.03, .9, .82, .97, .85, .88]
-
-function diagramPoint(project: number, strand: number, t: number) {
-  const angle = tau * t - Math.PI / 2
-  if (project === 0) {
-    const corners = [[120,18.2],[203.7,38],[120,57.8],[36.3,38],[120,18.2]]
-    const side = Math.min(3, Math.floor(t * 4)), f = t * 4 - side
-    return corners[side].map((v, axis) => v + (corners[side+1][axis] - v) * f + (axis === 1 ? 64 * strand : 0))
-  }
-  let radius = strand ? 30 : 51
-  if (project === 2 && strand) {
-    const i = Math.min(11, Math.floor(t * 12)), f = t * 12 - i
-    const start = tau * i / 12 - Math.PI / 2, end = start + tau / 12
-    return [Math.cos, Math.sin].map((trig, axis) => (axis ? 72 : 120) + 49 * ((1-f)*values[i]*trig(start) + f*values[(i+1)%12]*trig(end)))
-  }
-  return [120 + radius*Math.cos(angle), 72 + radius*Math.sin(angle)]
-}
 
 // Each promise drawing has two outlines. They are the same two strands that later
-// become the project drawing and then the helix, so the three states morph in place.
+// become the helix, so the drawing morphs in place.
 function loop(corners: number[][], t: number) {
   const sides = corners.length - 1
   const side = Math.min(sides - 1, Math.floor(t * sides)), f = t * sides - side
@@ -95,59 +80,12 @@ function PromiseDetail({index}:{index:number}){
   </>
 }
 
-const factors = [
-  { share: 36, icon: 'individual-behavior' }, { share: 24, icon: 'social-circumstances' },
-  { share: 22, icon: 'genetics-biology' }, { share: 11, icon: 'medical-care' },
-  { share: 7, icon: 'environment' },
-]
-// Rounded: Node and the browser disagree in the last digit of sin and cos, which
-// made the server's path data differ from the client's at hydration.
-function radialPoint(radius: number, turn: number) {
-  return [120+radius*Math.sin(turn*tau),72-radius*Math.cos(turn*tau)].map(value=>Math.round(value*100)/100)
-}
-function ProjectDetail({index}:{index:number}){
-  const highlight='#ffbb83'
-  if(index===0)return <>
-    {[0,1,2].map(level=><g key={level} transform={`matrix(.93 .22 -.93 .22 120 ${102-level*32})`} strokeWidth="1.3">
-      <path d="M-45 -45H45V45H-45Z" fill={level===2?'#40565a':'#30515a'} stroke={level===2?highlight:'#89bec4'}/>
-      {[-22,0,22].map(t=><path key={t} d={`M${t} -45V45 M-45 ${t}H45`} opacity=".22"/>)}
-      {level===0 && Array.from({length:15},(_,i)=><rect key={i} x={-26+i%5*11} y={-14+Math.floor(i/5)*11} width="8" height="8" fill={i%4?'#9fd9db':'#42646a'} stroke="none"/>)}
-      {level===1 && <><path d="M-31 6L-13 -15 5 7 26 -13 M5 7L22 21"/>{[[-31,6],[-13,-15],[5,7],[26,-13],[22,21]].map(([x,y])=><circle key={x} cx={x} cy={y} r="3" fill="#a9edef"/>)}</>}
-      {level===2 && <g fill="#24434d" stroke={highlight}><path d="M-33 -22H9V0H-18L-25 6V0H-33Z"/><path d="M-8 4H28V22H22V27L14 22H-8Z"/><path d="M-26 -15H2M-26 -9H-7M-2 11H18" /></g>}
-    </g>)}
-  </>
-  if(index===1){
-    let total=0
-    return <>{factors.map(({share,icon},i)=>{
-      const start=total/100
-      total+=share
-      const stop=total/100, mid=(start+stop)/2
-      const [x,y]=radialPoint(39,mid)
-      return <g key={icon}><path d={`M120 72L${radialPoint(51,start)}A51 51 0 0 1 ${radialPoint(51,stop)}Z`} strokeWidth=".7" fill={i===0?'#655d51':'#34565f'}/>
-        {i!==0 && <image href={`/images/vision/determinants-of-health/${icon}.svg`} x={x-5.5} y={y-5.5} width="11" height="11"/>}</g>
-    })}
-    {[19,32,44].map(r=><circle key={r} cx="120" cy="72" r={r} strokeWidth=".6" opacity=".55"/>)}
-    {[.035,.105,.18,.25,.325].map((turn,i)=><path key={turn} d={`M120 72Q126 66 ${radialPoint(21,.17)}Q${radialPoint(33,turn)} ${radialPoint(48,turn)}`} stroke={highlight} strokeWidth={i===2?2.6:.8}/>)}
-    <circle cx="120" cy="72" r="5" fill="#a9edef"/><circle cx={radialPoint(48,.18)[0]} cy={radialPoint(48,.18)[1]} r="3" fill={highlight}/>
-    </>
-  }
-  return <><circle cx="120" cy="72" r="41" strokeWidth="10" opacity=".26"/>
-    {[24,36,46].map(r=><circle key={r} cx="120" cy="72" r={r} strokeWidth=".6" opacity=".5"/>)}
-    {values.map((_,i)=><path key={i} d={`M${radialPoint(17,i/12)}L${radialPoint(51,i/12)}`} strokeWidth=".65" opacity=".44"/>)}
-    <polygon points={values.map((v,i)=>radialPoint(49*v,i/12).join(',')).join(' ')} fill="#a9edef" fillOpacity=".15" strokeWidth="1.4"/>
-    {values.map((v,i)=><circle key={i} cx={radialPoint(49*v,i/12)[0]} cy={radialPoint(49*v,i/12)[1]} r={i===0?3.5:2.2} stroke="#24434d" strokeWidth=".8" fill={v>1?highlight:'#bdebed'}/>)}
-    <circle cx="120" cy="18.1" r="6" stroke={highlight} strokeWidth=".8"/>
-  </>
-}
-
-function ProjectDrawing({ index, progress, examples }: { index: number; progress: number; examples: number }) {
-  const stroke = index === 0 ? '#ffbb83' : '#a9edef'
+function ProjectDrawing({ index, progress }: { index: number; progress: number }) {
   // Frame each finished drawing by its own bounds while keeping the full strand visible at the start.
   const width = 154 + ((index === 0 ? 180 : 122) - 154) * progress
   const height = 144 + ((index === 0 ? 126 : 122) - 144) * progress
   return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} style={{maxWidth:index===0?undefined:"23svh"}} className="mx-auto block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,24svh,244px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
-    <g opacity={progress*Math.max(0,1-examples*2)} stroke="#a9edef"><PromiseDetail index={index}/></g>
-    <g opacity={progress*Math.max(0,examples*2-1)} stroke={stroke}><ProjectDetail index={index}/></g>
+    <g opacity={progress} stroke="#a9edef"><PromiseDetail index={index}/></g>
   </svg>
 }
 
@@ -157,7 +95,7 @@ function smooth(value: number) {
   return t*t*(3-2*t)
 }
 
-function ProjectHelix({ progress, scroll, low, selected, examples }: { selected:number|null; progress: number[]; scroll: number; low: boolean; examples: number }) {
+function ProjectHelix({ progress, scroll, low }: { progress: number[]; scroll: number; low: boolean }) {
   const svg = useRef<SVGSVGElement>(null)
   const phase = useRef(0)
   useEffect(() => {
@@ -219,8 +157,7 @@ function ProjectHelix({ progress, scroll, low, selected, examples }: { selected:
         const end=index+1<origins.length ? (origin.bottom+origins[index+1].top)/2 : bottom
         for(let rail=0;rail<2;rail++){
           const points=Array.from({length:61},(_,i)=>{
-            const t=i/60, a=helix(start+(end-start)*t,rail), from=promisePoint(index,rail,t), to=diagramPoint(index,rail,t)
-            const b=[from[0]+(to[0]-from[0])*examples,from[1]+(to[1]-from[1])*examples]
+            const t=i/60, a=helix(start+(end-start)*t,rail), b=promisePoint(index,rail,t)
             const x=a[0]+(origin.x+origin.scale*b[0]-a[0])*progress[index]
             const y=a[1]+(origin.y+origin.scale*b[1]-a[1])*progress[index]
             return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
@@ -243,10 +180,10 @@ function ProjectHelix({ progress, scroll, low, selected, examples }: { selected:
     document.addEventListener('visibilitychange',measure)
     measure()
     return ()=>{cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
-  },[progress,scroll,low,examples])
+  },[progress,scroll,low])
   return <svg ref={svg} aria-hidden="true" data-strand="local" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}
-    {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" opacity={selected!==null && selected!==index && scroll===0 ? .45 : 1} style={{transition:low?undefined:"opacity 180ms ease"}} stroke={rail?(index===0?(examples<.5?'#b1d3d7':'#ffbb83'):(index===1&&examples<.5?'#ffbb83':'var(--rail-cool,#a9edef)')):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
+    {promises.map((project,index)=><path key={project.title} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}
+    {promises.flatMap((project,index)=>[0,1].map(rail=><path key={project.title+rail} data-rail="" stroke={rail?(index===0?'#b1d3d7':index===1?'#ffbb83':'var(--rail-cool,#a9edef)'):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
     {clientMarks.map(mark=><g key={mark.name} data-client-mark={mark.name} opacity="0">
       <svg x={-mark.width/2} y={-mark.height/2} width={mark.width} height={mark.height} viewBox={mark.crop}>
         <image href={'/images/logos/'+mark.file} width="326" height="112" style={{filter:'brightness(0) invert(1)'}}/>
@@ -259,8 +196,9 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
   const track=useRef<HTMLElement>(null)
   const stage=useRef<HTMLDivElement>(null)
   const [scroll,setScroll]=useState(0)
-  // 0 while the promises show, 1 once the example projects have replaced them.
-  const [examples,setExamples]=useState(0)
+  // 0 while the real designs show, 1 once the three statements have replaced them.
+  const [statements,setStatements]=useState(0)
+  const [active,setActive]=useState(0)
   useEffect(()=>{
     const host=track.current!, panel=stage.current!
     let frame=0
@@ -271,7 +209,7 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       const raw=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,host.offsetHeight-panel.offsetHeight)))
       const first=Math.max(0,Math.min(1,(raw-.1)/.2))
       const t=Math.max(0,Math.min(1,(raw-.5)/.38))
-      setExamples(low?Number(first>=.5):first*first*(3-2*first))
+      setStatements(low?Number(first>=.5):first*first*(3-2*first))
       setScroll(low?Number(t>=.5):t*t*(3-2*t))
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(measure)}
@@ -280,61 +218,47 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
     window.addEventListener('scroll',schedule,{passive:true});measure()
     return ()=>{observer.disconnect();window.removeEventListener('scroll',schedule);cancelAnimationFrame(frame)}
   },[low])
-  const [hovered,setHovered]=useState<number|null>(null)
-  const [focused,setFocused]=useState<number|null>(null)
-  const [pinned,setPinned]=useState<number|null>(null)
-  const selected=hovered ?? pinned ?? focused
-  function clear(){setPinned(null);setHovered(null);setFocused(null)}
-  const diagramProgress=useMemo(()=>projects.map(()=>1-scroll),[scroll])
+  const diagramProgress=useMemo(()=>promises.map(()=>1-scroll),[scroll])
   const proofOpacity=Math.min(1,Math.max(0,(scroll-.45)/.55))
   const introOpacity=Math.max(0,1-scroll/.5)
-  return <section ref={track} id="lead"  data-simple-health onKeyDown={e=>{if(e.key==='Escape')clear()}}
-    onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))clear()}}
+  return <section ref={track} id="lead"  data-simple-health
     className="-mx-7 bg-tertiary text-white md:mx-0">
     <div ref={stage} className="sticky top-[var(--spacing-header-height,50px)] mx-auto flex min-h-[calc(100svh-var(--spacing-header-height,50px))] max-w-[1480px] flex-col justify-center px-4 py-4 md:grid md:grid-cols-[minmax(0,.72fr)_minmax(0,1.5fr)] md:items-center md:content-center md:gap-x-[5vw] md:px-[4vw] md:py-6">
       <div className="grid md:self-center">
-      <div className="col-start-1 row-start-1 self-center" aria-hidden={scroll>=.5 || selected!==null} style={{opacity:selected===null?introOpacity:0}} aria-live="off">
+      <div className="col-start-1 row-start-1 self-center" aria-hidden={scroll>=.5} style={{opacity:introOpacity}}>
       <h1 className="m-0 max-w-[22ch] text-balance font-serif text-[clamp(2.3rem,4.8vw,4.3rem)] font-normal leading-none">Design is the backbone of better care.</h1>
       <p className="mb-4 mt-3 max-w-[48ch] text-base md:text-xl">We help you choose the right product, then design and build it together.</p>
       </div>
-      {projects.map((project,i)=><div key={project.name} id={`project-story-${i}`} data-project-story={i} aria-hidden={selected!==i || scroll>=.5}
-        className="pointer-events-none col-start-1 row-start-1 self-center" style={{opacity:selected===i?introOpacity:0,transition:low?undefined:'opacity 180ms ease'}}>
-        <div className="mb-3 hidden h-[clamp(130px,27svh,290px)] md:block">
-        {selected===i && <Image src={project.image} alt={project.alt} width={900} height={650} sizes="(min-width: 768px) 32vw, 0px" className="h-full w-full object-contain object-left"/>}
-      </div>
-      <p className="mb-2 mt-0 text-sm text-[#ffbb83]">{project.name}</p>
-        <h2 className="m-0 max-w-[20ch] text-balance font-serif text-[clamp(1.65rem,3.3vw,3.1rem)] font-normal leading-none">{project.headline}</h2>
-        <div className="mt-3 grid grid-cols-[minmax(82px,.65fr)_1.4fr] items-center gap-3 md:block">
-          <div className="relative h-28 md:hidden">{selected===i && <Image src={project.image} alt={project.alt} fill sizes="30vw" className="object-contain object-left"/>}</div>
-          <p className="m-0 max-w-[42ch] text-sm leading-snug md:text-lg">{project.detail}</p>
-        </div>
-      </div>)}
       <figure data-studio-quote aria-hidden={scroll<.5} className="col-start-1 row-start-1 m-0 self-center border-l-2 border-[#ffbb83] pl-4 md:pl-6" style={{opacity:proofOpacity}}>
         <blockquote cite="https://www.goinvo.com/open-source-health-design/" className="m-0 max-w-[28ch] font-serif text-[clamp(1.45rem,3.2vw,3.1rem)] leading-[1.12]">“The GoInvo studio is one of the most talented groups of designers I have ever met in the healthcare space.”</blockquote>
         <figcaption className="mt-3 text-sm"><strong>Eric Topol, MD</strong><br/>Scripps Research Translational Institute</figcaption>
       </figure>
       </div>
       <div className="relative md:row-start-1 md:col-start-2">
-      <ProjectHelix selected={selected} progress={diagramProgress} scroll={scroll} low={low} examples={examples}/>
-      <ul inert={scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
-        {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse' && examples>=.5){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
-          onFocus={e=>{if(examples>=.5 && e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} style={{opacity:selected!==null && selected!==i ? .45 : 1,transition:low?undefined:'opacity 180ms ease'}} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-1.5 md:grid-cols-[minmax(0,1.47fr)_minmax(0,1fr)] md:gap-x-3">
-          <button type="button" style={{maxWidth:"31svh"}} className="ml-auto w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`About ${project.name}`} aria-controls={`project-story-${i}`} aria-expanded={selected===i} aria-pressed={pinned===i} disabled={examples<.5}
-            onClick={()=>{setFocused(null);setPinned(pinned===i?null:i)}}>
-            <ProjectDrawing index={i} progress={diagramProgress[i]} examples={examples}/>
-          </button>
-          <div className="grid min-w-0 py-1">
-            <div data-studio-promise aria-hidden={examples>=.5} style={{opacity:Math.max(0,1-examples*2)}} className="col-start-1 row-start-1 self-center">
-              <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight text-[#ffdec3]">{promises[i].title}</h2>
-              <p className="mb-0 mt-1 max-w-[34ch] text-sm leading-snug md:text-base">{promises[i].body}</p>
-            </div>
-            <div aria-hidden={examples<.5} inert={examples<.5} style={{opacity:Math.max(0,examples*2-1)}} className="col-start-1 row-start-1 self-center">
-              <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight"><a className="text-inherit underline decoration-1 underline-offset-4" href={project.url}>{project.name}</a></h2>
-              <p className="mb-0 mt-1 max-w-[32ch] text-sm leading-snug md:text-base">{project.problem}</p>
-            </div>
+      <div data-studio-work inert={statements>=.5 || scroll>=.5} style={{opacity:Math.max(0,1-statements*2)*introOpacity}} className="absolute inset-0 z-10 flex flex-col">
+        <a href={projects[active].url} aria-label={`See ${projects[active].name}`} className={`relative block min-h-0 flex-1 overflow-hidden ${projects[active].video?'':'bg-[#1b343c]'}`}>
+          {projects.map((project,i)=><Image key={project.name} src={project.image} alt={i===active?project.alt:''} fill priority={i===0} sizes="(min-width: 768px) 58vw, 100vw"
+            className={project.video?'object-contain':'object-cover object-top'} style={{opacity:i===active?1:0,transition:low?undefined:'opacity 240ms ease'}}/>)}
+          {!low && projects[active].video && <video key={projects[active].video} src={projects[active].video} poster={projects[active].image} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 h-full w-full object-contain"/>}
+        </a>
+        <p className="mb-0 mt-3 max-w-[60ch] text-sm leading-snug md:text-lg"><strong className="font-serif text-[1.15em] font-normal text-[#ffdec3]">{projects[active].headline}.</strong> {projects[active].problem}</p>
+        <div role="group" aria-label="Choose a design" className="mt-2 flex flex-wrap gap-x-5 gap-y-1 md:mt-3 md:gap-x-8">
+          {projects.map((project,i)=><button key={project.name} type="button" aria-pressed={i===active} onClick={()=>setActive(i)} onPointerEnter={e=>{if(e.pointerType==='mouse')setActive(i)}}
+            className={`cursor-pointer border-0 border-b-2 bg-transparent px-0 py-1 text-left text-sm text-white focus-visible:outline focus-visible:outline-offset-2 md:text-base ${i===active?'border-[#ffbb83]':'border-transparent opacity-60'}`}>{project.name}</button>)}
+        </div>
+      </div>
+      <div style={{opacity:Math.max(0,statements*2-1)}}>
+      <ProjectHelix progress={diagramProgress} scroll={scroll} low={low}/>
+      <ul aria-hidden={statements<.5 || scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
+        {promises.map((promise,i)=><li key={promise.title} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-1.5 md:grid-cols-[minmax(0,1.47fr)_minmax(0,1fr)] md:gap-x-3">
+          <div style={{maxWidth:"31svh"}} className="ml-auto w-full"><ProjectDrawing index={i} progress={diagramProgress[i]}/></div>
+          <div data-studio-promise className="min-w-0 py-1">
+            <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight text-[#ffdec3]">{promise.title}</h2>
+            <p className="mb-0 mt-1 max-w-[34ch] text-sm leading-snug md:text-base">{promise.body}</p>
           </div>
         </li>)}
       </ul>
+      </div>
       <span className="sr-only" aria-hidden={scroll<.5}>Selected clients include {clientMarks.map(mark=>mark.name).join(', ')}.</span>
       <dl data-studio-figures aria-hidden={scroll<.5} style={{opacity:proofOpacity}} className="pointer-events-none absolute inset-y-0 right-0 m-0 grid w-[calc(50%-0.375rem)] grid-rows-3 items-center md:w-[calc((100%-0.75rem)/2.47)]">
         {[
