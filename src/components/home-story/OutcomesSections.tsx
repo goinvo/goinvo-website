@@ -88,7 +88,6 @@ export function Disappear({ low }: { low: boolean }) {
       <div>
         <p data-tools-number className="m-0 font-serif text-[clamp(88px,13vw,220px)] leading-[0.85] tracking-[-0.05em]">15 <span aria-hidden="true">→</span><span className="sr-only">to</span> <span className="text-secondary">1</span></p>
         <h3 className={cn('mb-0 mt-8 max-w-[22ch]', type.title)}>Ipsos ran its research across 15 disconnected tools. Now it is one platform.</h3>
-        <p className={cn('mb-4 mt-5 max-w-[44ch]', type.body)}>We designed a single research operations platform for Ipsos’s global workflow, so teams work from one source of truth and stop moving data between tools by hand.</p>
       </div>
     </div>
 

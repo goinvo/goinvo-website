@@ -51,7 +51,7 @@ function Opening({ title, ready, selected, choose, view, chooseView, progress, l
   const opacity = useTransform(progress, value => 1 - Math.min(1, value / 0.4))
   const scene = prototypeScenes.find(item => item.id === selected)
   const current = scene ? sceneView(scene, view).viewId : null
-  return <motion.div ref={openingRef} data-opening-copy style={{ opacity: live ? opacity : 1, paddingTop: top }} className="relative z-20 pb-8 pl-5 pr-5 pt-28 md:pl-[6vw] md:pr-[6vw] md:pt-24 min-[1100px]:absolute min-[1100px]:left-0 min-[1100px]:top-0 min-[1100px]:w-[31%] min-[1100px]:pr-8 [@media(min-width:1100px)_and_(max-height:800px)]:pb-6 [@media(min-width:1100px)_and_(max-height:800px)]:pt-[88px]">
+  return <motion.div ref={openingRef} data-opening-copy style={{ opacity: live ? opacity : 1, paddingTop: top }} className={cn("relative z-20 pb-8 pl-5 pr-5 md:pl-[6vw] md:pr-[6vw] md:pt-24 min-[1100px]:absolute min-[1100px]:left-0 min-[1100px]:top-0 min-[1100px]:w-[31%] min-[1100px]:pr-8 [@media(min-width:1100px)_and_(max-height:800px)]:pb-6 [@media(min-width:1100px)_and_(max-height:800px)]:pt-[88px]", title ? 'pt-12' : 'pt-28')}>
     {review}
     {title
       ? <h2 id="human-title" className="relative m-0 font-serif text-[length:min(3.2rem,calc((100vw_-_96px)/8.1))] font-normal leading-[0.96] tracking-[-0.04em] md:text-[length:clamp(2.4rem,3.3vw,4.2rem)] min-[1100px]:text-[length:min(4.2rem,calc((25vw_-_32px)/8.1))]">{title.split('\n').map(line => <span key={line} className="block">{line}</span>)}</h2>
@@ -393,7 +393,8 @@ function Work({ title, low, ready, selected, choose, view, chooseView, headline,
         </a>
       </motion.div>
       {(low || !viewport.wide) && <TextLink href={item.href} className="mb-6 self-start">Read the case study</TextLink>}
-      {!live && <div data-story-insight className="mb-6"><p className={cn('mb-2 mt-0', type.label)}>{title ? item.audience : detailInsight.eyebrow}</p><p className={cn('m-0 max-w-[34ch]', type.title)}>{title ? item.situation : detailInsight.statement}</p></div>}
+      {/* Under a section title the chosen situation is already on screen in the picker above. */}
+      {!live && !title && <div data-story-insight className="mb-6"><p className={cn('mb-2 mt-0', type.label)}>{title ? item.audience : detailInsight.eyebrow}</p><p className={cn('m-0 max-w-[34ch]', type.title)}>{title ? item.situation : detailInsight.statement}</p></div>}
       <ul id="work-actions" data-action-list className={cn('m-0 mb-5 list-none space-y-5 p-0 text-[18px] leading-snug', !low && !still && 'md:sr-only')}>{item.solutions.map((solution, index) => <li key={solution} className="border-l-4 border-secondary bg-white p-3"><strong data-annotation-title className="block font-serif text-[24px] font-bold leading-[1.05]">{solution}</strong><span className="mt-2 block">{item.reasoning[index]}</span></li>)}</ul>
     </motion.div>
   </section>
