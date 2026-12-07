@@ -21,6 +21,13 @@ const clientMarks = [
   { name: 'MITRE', file: 'logo-mitre.svg', crop: '96 36 134 40', width: 72, height: 22 },
 ]
 
+// The studio's three promises, shown beside the headline before the example projects.
+const promises = [
+  { title: 'Make the right thing', body: 'Product vision, strategy, and validation. Turn scientific and technical advances into commercial opportunities.' },
+  { title: 'Make it real, faster', body: 'Decades of product experience amplified by AI-assisted design and engineering.' },
+  { title: 'Proteins to pixels', body: 'Deep expertise across biotech, medical devices, clinical intelligence, and healthcare software.' },
+]
+
 const tau = Math.PI * 2
 const values = [1.1, .84, .67, .96, .94, .75, 1.03, .9, .82, .97, .85, .88]
 
@@ -40,13 +47,63 @@ function diagramPoint(project: number, strand: number, t: number) {
   return [120 + radius*Math.cos(angle), 72 + radius*Math.sin(angle)]
 }
 
+// Each promise drawing has two outlines. They are the same two strands that later
+// become the project drawing and then the helix, so the three states morph in place.
+function loop(corners: number[][], t: number) {
+  const sides = corners.length - 1
+  const side = Math.min(sides - 1, Math.floor(t * sides)), f = t * sides - side
+  return corners[side].map((v, axis) => v + (corners[side + 1][axis] - v) * f)
+}
+const promiseOutlines = [
+  null,
+  [
+    [[120,24],[176,24],[176,120],[64,120],[64,24],[120,24]],
+    [[128,46],[122,72],[138,72],[110,112],[119,84],[104,84],[128,46]],
+  ],
+  [
+    [[92,44],[116.2,58],[116.2,86],[92,100],[67.8,86],[67.8,58],[92,44]],
+    [[150,48],[174,48],[174,96],[126,96],[126,48],[150,48]],
+  ],
+]
+function promisePoint(index: number, strand: number, t: number) {
+  const outline = promiseOutlines[index]
+  if (outline) return loop(outline[strand], t)
+  const angle = tau * t - Math.PI / 2, radius = strand ? 26 : 48
+  return [120 + radius * Math.cos(angle), 72 + radius * Math.sin(angle)]
+}
+function PromiseDetail({index}:{index:number}){
+  const highlight='#ffbb83'
+  // Make the right thing: one arrow in the centre of a target.
+  if(index===0)return <>
+    <circle cx="120" cy="72" r="37" strokeWidth=".7" opacity=".5"/>
+    <circle cx="120" cy="72" r="7" fill={highlight} stroke="none"/>
+    <path d="M166 26L124 68M124 68V57M124 68H135M166 26l-9 1M166 26l-1 9M158 34l-9 1M158 34l-1 9" stroke={highlight} strokeWidth="2"/>
+  </>
+  // Make it real, faster: a working screen with a bolt through it.
+  if(index===1)return <>
+    <path d="M64 36H176" strokeWidth=".8"/>
+    {[71,78,85].map(x=><circle key={x} cx={x} cy="30" r="1.8" fill="#a9edef" stroke="none"/>)}
+    <path d="M74 52H100M74 62H94M74 100H96M146 52H166M150 90H166M144 100H166" strokeWidth="3" opacity=".4"/>
+    <path d="M128 46L122 72H138L110 112L119 84H104Z" fill={highlight} fillOpacity=".3" stroke="none"/>
+  </>
+  // Proteins to pixels: a molecule on the left, a pixel grid on the right.
+  return <>
+    <path d="M92 50L111 61M111 83L92 94M73 83V61" strokeWidth=".8" opacity=".7"/>
+    {[[92,44],[116.2,58],[116.2,86],[92,100],[67.8,86],[67.8,58]].map(([x,y],i)=><circle key={i} cx={x} cy={y} r={i%2?3:4.2} fill={i===1?highlight:'#a9edef'} stroke="#24434d" strokeWidth=".8"/>)}
+    <path d="M118 72H124" stroke={highlight} strokeWidth="1.6"/>
+    {Array.from({length:16},(_,i)=><rect key={i} x={126+i%4*12+1.5} y={48+Math.floor(i/4)*12+1.5} width="9" height="9" stroke="none" fill={[1,4,5,6,9,14].includes(i)?highlight:'#a9edef'} fillOpacity={[1,4,5,6,9,14].includes(i)?.85:.22}/>)}
+  </>
+}
+
 const factors = [
   { share: 36, icon: 'individual-behavior' }, { share: 24, icon: 'social-circumstances' },
   { share: 22, icon: 'genetics-biology' }, { share: 11, icon: 'medical-care' },
   { share: 7, icon: 'environment' },
 ]
+// Rounded: Node and the browser disagree in the last digit of sin and cos, which
+// made the server's path data differ from the client's at hydration.
 function radialPoint(radius: number, turn: number) {
-  return [120+radius*Math.sin(turn*tau),72-radius*Math.cos(turn*tau)]
+  return [120+radius*Math.sin(turn*tau),72-radius*Math.cos(turn*tau)].map(value=>Math.round(value*100)/100)
 }
 function ProjectDetail({index}:{index:number}){
   const highlight='#ffbb83'
@@ -83,13 +140,14 @@ function ProjectDetail({index}:{index:number}){
   </>
 }
 
-function ProjectDrawing({ index, progress }: { index: number; progress: number }) {
+function ProjectDrawing({ index, progress, examples }: { index: number; progress: number; examples: number }) {
   const stroke = index === 0 ? '#ffbb83' : '#a9edef'
   // Frame each finished drawing by its own bounds while keeping the full strand visible at the start.
   const width = 154 + ((index === 0 ? 180 : 122) - 154) * progress
   const height = 144 + ((index === 0 ? 126 : 122) - 144) * progress
   return <svg aria-hidden="true" viewBox={[(240-width)/2,(144-height)/2,width,height].join(' ')} style={{maxWidth:index===0?undefined:"23svh"}} className="mx-auto block h-[clamp(100px,17svh,155px)] w-full md:h-[clamp(150px,24svh,244px)]" fill="none" strokeWidth="1.5" strokeLinejoin="round">
-    <g opacity={progress} stroke={stroke}><ProjectDetail index={index}/></g>
+    <g opacity={progress*Math.max(0,1-examples*2)} stroke="#a9edef"><PromiseDetail index={index}/></g>
+    <g opacity={progress*Math.max(0,examples*2-1)} stroke={stroke}><ProjectDetail index={index}/></g>
   </svg>
 }
 
@@ -99,7 +157,7 @@ function smooth(value: number) {
   return t*t*(3-2*t)
 }
 
-function ProjectHelix({ progress, scroll, low, selected }: { selected:number|null; progress: number[]; scroll: number; low: boolean }) {
+function ProjectHelix({ progress, scroll, low, selected, examples }: { selected:number|null; progress: number[]; scroll: number; low: boolean; examples: number }) {
   const svg = useRef<SVGSVGElement>(null)
   const phase = useRef(0)
   useEffect(() => {
@@ -161,7 +219,8 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
         const end=index+1<origins.length ? (origin.bottom+origins[index+1].top)/2 : bottom
         for(let rail=0;rail<2;rail++){
           const points=Array.from({length:61},(_,i)=>{
-            const t=i/60, a=helix(start+(end-start)*t,rail), b=diagramPoint(index,rail,t)
+            const t=i/60, a=helix(start+(end-start)*t,rail), from=promisePoint(index,rail,t), to=diagramPoint(index,rail,t)
+            const b=[from[0]+(to[0]-from[0])*examples,from[1]+(to[1]-from[1])*examples]
             const x=a[0]+(origin.x+origin.scale*b[0]-a[0])*progress[index]
             const y=a[1]+(origin.y+origin.scale*b[1]-a[1])*progress[index]
             return (i?'L':'M')+x.toFixed(2)+' '+y.toFixed(2)
@@ -184,10 +243,10 @@ function ProjectHelix({ progress, scroll, low, selected }: { selected:number|nul
     document.addEventListener('visibilitychange',measure)
     measure()
     return ()=>{cancelAnimationFrame(frame);resize.disconnect();observer.disconnect();document.removeEventListener('visibilitychange',measure)}
-  },[progress,scroll,low])
+  },[progress,scroll,low,examples])
   return <svg ref={svg} aria-hidden="true" data-strand="local" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible" fill="none" strokeLinecap="round" strokeLinejoin="round">
     {projects.map((project,index)=><path key={project.name} data-rungs="" stroke="var(--rail-cool,#a9edef)" opacity={1-progress[index]}/>)}
-    {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" opacity={selected!==null && selected!==index && scroll===0 ? .45 : 1} style={{transition:low?undefined:"opacity 180ms ease"}} stroke={rail?(index===0?'#ffbb83':'var(--rail-cool,#a9edef)'):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
+    {projects.flatMap((project,index)=>[0,1].map(rail=><path key={project.name+rail} data-rail="" opacity={selected!==null && selected!==index && scroll===0 ? .45 : 1} style={{transition:low?undefined:"opacity 180ms ease"}} stroke={rail?(index===0?(examples<.5?'#b1d3d7':'#ffbb83'):(index===1&&examples<.5?'#ffbb83':'var(--rail-cool,#a9edef)')):'var(--rail-light,#b1d3d7)'} strokeWidth={1.8+(1-progress[index])*1.5}/>))}
     {clientMarks.map(mark=><g key={mark.name} data-client-mark={mark.name} opacity="0">
       <svg x={-mark.width/2} y={-mark.height/2} width={mark.width} height={mark.height} viewBox={mark.crop}>
         <image href={'/images/logos/'+mark.file} width="326" height="112" style={{filter:'brightness(0) invert(1)'}}/>
@@ -200,6 +259,8 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
   const track=useRef<HTMLElement>(null)
   const stage=useRef<HTMLDivElement>(null)
   const [scroll,setScroll]=useState(0)
+  // 0 while the promises show, 1 once the example projects have replaced them.
+  const [examples,setExamples]=useState(0)
   useEffect(()=>{
     const host=track.current!, panel=stage.current!
     let frame=0
@@ -208,7 +269,9 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       const inset=parseFloat(getComputedStyle(panel).top)||0
       const start=Math.max(0,host.getBoundingClientRect().top+window.scrollY-inset)
       const raw=Math.max(0,Math.min(1,(window.scrollY-start)/Math.max(1,host.offsetHeight-panel.offsetHeight)))
-      const t=Math.max(0,Math.min(1,(raw-.08)/.68))
+      const first=Math.max(0,Math.min(1,(raw-.1)/.2))
+      const t=Math.max(0,Math.min(1,(raw-.5)/.38))
+      setExamples(low?Number(first>=.5):first*first*(3-2*first))
       setScroll(low?Number(t>=.5):t*t*(3-2*t))
     }
     function schedule(){if(!frame)frame=requestAnimationFrame(measure)}
@@ -252,17 +315,23 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       </figure>
       </div>
       <div className="relative md:row-start-1 md:col-start-2">
-      <ProjectHelix selected={selected} progress={diagramProgress} scroll={scroll} low={low}/>
+      <ProjectHelix selected={selected} progress={diagramProgress} scroll={scroll} low={low} examples={examples}/>
       <ul inert={scroll>=.5} style={{opacity:introOpacity}} className="relative m-0 grid list-none gap-y-2 p-0 md:gap-y-4">
-        {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse'){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
-          onFocus={e=>{if(e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} style={{opacity:selected!==null && selected!==i ? .45 : 1,transition:low?undefined:'opacity 180ms ease'}} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-1.5 md:grid-cols-[minmax(0,1.47fr)_minmax(0,1fr)] md:gap-x-3">
-          <button type="button" style={{maxWidth:"31svh"}} className="ml-auto w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`About ${project.name}`} aria-controls={`project-story-${i}`} aria-expanded={selected===i} aria-pressed={pinned===i}
+        {projects.map((project,i)=><li key={project.name} onPointerEnter={e=>{if(e.pointerType==='mouse' && examples>=.5){setPinned(null);setHovered(i)}}} onPointerLeave={e=>{if(e.pointerType==='mouse')setHovered(null)}}
+          onFocus={e=>{if(examples>=.5 && e.target.matches(':focus-visible'))setFocused(i)}} onBlur={()=>setFocused(null)} style={{opacity:selected!==null && selected!==i ? .45 : 1,transition:low?undefined:'opacity 180ms ease'}} className="grid grid-cols-[50%_minmax(0,1fr)] items-center gap-x-1.5 md:grid-cols-[minmax(0,1.47fr)_minmax(0,1fr)] md:gap-x-3">
+          <button type="button" style={{maxWidth:"31svh"}} className="ml-auto w-full cursor-pointer bg-transparent p-0 focus-visible:outline focus-visible:outline-offset-2" aria-label={`About ${project.name}`} aria-controls={`project-story-${i}`} aria-expanded={selected===i} aria-pressed={pinned===i} disabled={examples<.5}
             onClick={()=>{setFocused(null);setPinned(pinned===i?null:i)}}>
-            <ProjectDrawing index={i} progress={diagramProgress[i]}/>
+            <ProjectDrawing index={i} progress={diagramProgress[i]} examples={examples}/>
           </button>
-          <div className="min-w-0 py-1">
-            <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight"><a className="text-inherit underline decoration-1 underline-offset-4" href={project.url}>{project.name}</a></h2>
-            <p className="mb-0 mt-1 max-w-[32ch] text-sm leading-snug md:text-base">{project.problem}</p>
+          <div className="grid min-w-0 py-1">
+            <div data-studio-promise aria-hidden={examples>=.5} style={{opacity:Math.max(0,1-examples*2)}} className="col-start-1 row-start-1 self-center">
+              <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight text-[#ffdec3]">{promises[i].title}</h2>
+              <p className="mb-0 mt-1 max-w-[34ch] text-sm leading-snug md:text-base">{promises[i].body}</p>
+            </div>
+            <div aria-hidden={examples<.5} inert={examples<.5} style={{opacity:Math.max(0,examples*2-1)}} className="col-start-1 row-start-1 self-center">
+              <h2 className="m-0 font-serif text-[clamp(1.45rem,2.4vw,2.2rem)] font-normal leading-tight"><a className="text-inherit underline decoration-1 underline-offset-4" href={project.url}>{project.name}</a></h2>
+              <p className="mb-0 mt-1 max-w-[32ch] text-sm leading-snug md:text-base">{project.problem}</p>
+            </div>
           </div>
         </li>)}
       </ul>
@@ -276,6 +345,6 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
       </dl>
       </div>
     </div>
-    <div aria-hidden="true" style={{height:'calc(90svh / var(--story-speed, 1))'}}/>
+    <div aria-hidden="true" style={{height:'calc(170svh / var(--story-speed, 1))'}}/>
   </section>
 }
