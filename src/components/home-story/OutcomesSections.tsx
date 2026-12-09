@@ -1,6 +1,8 @@
 'use client'
 
+import { useRef } from 'react'
 import Image from 'next/image'
+import { motion, useScroll, useTransform, type MotionValue } from 'framer-motion'
 import { cn } from '@/lib/utils'
 import { type } from '@/components/ui/type'
 import { Section } from '@/components/ui/Section'
@@ -61,18 +63,61 @@ export function Lead() {
   </Section>
 }
 
-export function WorkQuote({ speaker }: { speaker: keyof typeof outcomesQuotes }) {
+export function WorkQuote({ speaker, column }: { speaker: keyof typeof outcomesQuotes; /** Set in a one-third column: the quote reads at the smaller size. */ column?: boolean }) {
   const { quote, name, role, source } = outcomesQuotes[speaker]
   const featured = speaker === 'topol'
   return <figure className={cn("relative m-0 pl-7 md:pl-9", speaker !== "moon" && "max-w-[54ch]")}>
     <span aria-hidden="true" className="pointer-events-none absolute left-0 top-0 select-none font-serif text-[3rem] leading-[.86] text-secondary md:text-[3.5rem]">“</span>
     <blockquote cite={source} className={cn('m-0 text-pretty font-serif font-normal leading-[1.23] text-tertiary',
-      speaker === 'moon' ? 'max-w-[34ch] text-[clamp(1.75rem,3.4vw,3.25rem)]' : featured ? 'max-w-[36ch] text-[clamp(1.5rem,2.2vw,2rem)]' : 'max-w-[41ch] text-[clamp(1.25rem,1.6vw,1.55rem)]')}>{quote}”</blockquote>
+      speaker === 'moon' ? 'max-w-[34ch] text-[clamp(1.75rem,3.4vw,3.25rem)]' : featured && !column ? 'max-w-[36ch] text-[clamp(1.5rem,2.2vw,2rem)]' : 'max-w-[41ch] text-[clamp(1.25rem,1.6vw,1.55rem)]')}>{quote}”</blockquote>
     <figcaption className="mt-4 flex items-center gap-3 text-sm leading-snug">
       {featured && <Image src={`${imageBase}/eric-topol.jpg`} width={44} height={44} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />}
       <span><strong className="block font-semibold">{name}</strong><span className="block text-gray">{role}</span></span>
     </figcaption>
   </figure>
+}
+
+// A wall of shipped work, three columns, tilted and run off the edges. The whole wall is one
+// link to the work page. As the page scrolls the columns slide against each other.
+const wall: [string, number, number][][] = [
+  [['snapcover.jpg', 1434, 956], ['determinantsofhealth.jpg', 2000, 2381], ['facto2.jpg', 2000, 1037]],
+  [['all-of-us-dashboard.jpg', 1400, 919], ['ipsos-flow-workspace-tall.jpg', 580, 908], ['coderyte1.jpg', 1000, 840], ['hero-work/drawing.jpg', 1200, 800]],
+  [['precisionautismhero.jpg', 2000, 987], ['dhc-component-viewer.webp', 1201, 791], ['all-of-us-illustrations.jpg', 1400, 788], ['ipsosherodark.jpg', 2000, 1037], ['hgraph-hands.jpg', 1240, 764]],
+]
+
+/** What clients say, as its own band. The wall of work leads: it takes most of the width
+ * and runs off three edges. The short quote is the large one, the long one reads small. */
+// One column of the wall. It travels `travel` percent of its own height across the scroll.
+function WallColumn({ column, progress, travel, low }: { column: [string, number, number][]; progress: MotionValue<number>; travel: number; low: boolean }) {
+  // Computed in JS on purpose: a scroll value handed straight to a style is run by the browser's own scroll timeline, which got these ranges wrong before.
+  const y = useTransform(progress, value => `${(value - 0.5) * travel}%`)
+  return <motion.div style={{ y: low ? '0%' : y, gap: '1.1vw' }} className="flex flex-1 flex-col">
+    {column.map(([file, width, height]) => <Image key={file} src={`${imageBase}/${file}`} alt="" width={width} height={height} sizes="(min-width:768px) 28vw, 44vw" className="block h-auto w-full shadow-[0_10px_30px_rgba(0,0,0,.35)]" />)}
+  </motion.div>
+}
+
+export function Voices({ low = false }: { low?: boolean }) {
+  const wallRef = useRef<HTMLAnchorElement>(null)
+  const { scrollYProgress } = useScroll({ target: wallRef, offset: ['start end', 'end start'] })
+  const long = outcomesQuotes.quina, short = outcomesQuotes.gershfang
+  const by = (q: { name: string; role: string }) => <figcaption className="mt-4 text-sm leading-snug"><strong className="block font-semibold">{q.name}</strong><span className="block text-gray">{q.role}</span></figcaption>
+  return <section data-voices aria-label="What clients say" className="-mx-7 grid items-center bg-tertiary-lightest md:mx-0 md:grid-cols-[1.7fr_1fr]">
+    <a ref={wallRef} data-work-wall href="https://www.goinvo.com/work/" aria-label="See all the work" className="group relative block aspect-[4/3] overflow-hidden bg-tertiary focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary md:aspect-auto md:h-full md:min-h-[min(82svh,46rem)]">
+      <div className="absolute left-1/2 top-1/2 flex w-[128%] -translate-x-1/2 -translate-y-1/2 -rotate-[9deg] items-center gap-[1.4%] transition-transform duration-700 ease-standard group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none">
+        {wall.map((column, i) => <WallColumn key={i} column={column} progress={scrollYProgress} travel={[-26, 30, -16][i]} low={low} />)}
+      </div>
+    </a>
+    <div className="px-7 py-14 md:py-20 md:pl-14 md:pr-(--page-gutter)">
+      <figure className="m-0">
+        <blockquote cite={short.source} className="m-0 max-w-[18ch] text-pretty font-serif text-[clamp(1.6rem,2.3vw,2.3rem)] font-normal leading-[1.18] text-tertiary">“{short.quote}”</blockquote>
+        {by(short)}
+      </figure>
+      <figure className="m-0 mt-10 border-t border-tertiary/20 pt-8">
+        <blockquote className="m-0 max-w-[40ch] text-pretty text-[1rem] leading-relaxed">“{long.quote}”</blockquote>
+        {by(long)}
+      </figure>
+    </div>
+  </section>
 }
 
 const fewer = ['Fewer steps.', 'Fewer tools.', 'Less cognitive overhead.', 'More human utility.']
@@ -99,11 +144,12 @@ export function Disappear({ low }: { low: boolean }) {
 /** Section 5. The open, forward-looking work. */
 export function Imagine() {
   return <Section id="imagine" aria-labelledby="imagine-title">
-    <div className="grid items-center gap-6 md:grid-cols-2 md:gap-12">
-      <SectionHeading id="imagine-title" text="Imagine how good it could be." className="max-w-[14ch]" />
-      <WorkQuote speaker="topol" />
+    {/* The heading row sits on the same three columns as the cards under it, so the quote starts where the third card starts. */}
+    <div className="grid items-end gap-10 md:grid-cols-3 md:gap-8">
+      <SectionHeading id="imagine-title" text="Imagine how good it could be." className="max-w-[14ch] md:col-span-2" />
+      <WorkQuote speaker="topol" column />
     </div>
-    <ul aria-label="Vision work" className="m-0 mt-12 grid list-none gap-10 p-0 md:mt-16 md:grid-cols-3 md:gap-8">{openSource.items.map(item => <li key={item.href}>
+    <ul aria-label="Vision work" className="m-0 mt-16 grid list-none gap-10 p-0 md:mt-24 md:grid-cols-3 md:gap-8">{openSource.items.map(item => <li key={item.href}>
       <a href={`https://www.goinvo.com${item.href}/`} className="group block text-inherit no-underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
         <span className="relative block aspect-[4/3] overflow-hidden bg-tertiary-lightest"><Image src={item.image} alt={item.alt} fill sizes="(min-width:768px) 30vw, 90vw" className="object-cover transition-transform duration-500 ease-standard group-hover:scale-[1.03] motion-reduce:transition-none" /></span>
         <span className={cn('mt-5 block', type.label)}>{item.eyebrow}</span>

@@ -128,6 +128,8 @@ function PeopleStage({ progress }: { progress: MotionValue<number> }) {
                   <div className="mt-6 border-t border-[var(--hs-ink)] pt-5">
                     <Outcome scene={scene} progress={progress} at={[w.countFrom, w.countTo]} />
                     <p className="mt-3 max-w-[40ch] text-[16px] leading-[1.55] text-[var(--hs-ink-2)]">{scene.result}</p>
+                    {scene.source && <p className="mt-2 text-[13px] text-[var(--hs-muted)]">Source: <a href={scene.source.href} className="underline underline-offset-2">{scene.source.label}</a></p>}
+                    {scene.source && <p className="mt-2 text-[13px] text-[var(--hs-muted)]">Source: <a href={scene.source.href} className="underline underline-offset-2">{scene.source.label}</a></p>}
                     <Link href={scene.href} className="hs-link mt-5">
                       Read the case study <Arrow />
                     </Link>
@@ -173,6 +175,8 @@ export function StoryPeople() {
               <div className="mt-7">
                 <Outcome scene={scene} />
                 <p className="mt-3 text-[16px] leading-[1.55] text-[var(--hs-ink-2)]">{scene.result}</p>
+                {scene.source && <p className="mt-2 text-[13px] text-[var(--hs-muted)]">Source: <a href={scene.source.href} className="underline underline-offset-2">{scene.source.label}</a></p>}
+                {scene.source && <p className="mt-2 text-[13px] text-[var(--hs-muted)]">Source: <a href={scene.source.href} className="underline underline-offset-2">{scene.source.label}</a></p>}
                 <Link href={scene.href} className="hs-link mt-5">
                   Read the case study <Arrow />
                 </Link>

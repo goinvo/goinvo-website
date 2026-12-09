@@ -261,9 +261,9 @@ const caseStudies = [
     title: 'State of Massachusetts',
     subtitle: 'SNAP online application',
     description:
-      'In 2017, only 7% of SNAP applicants applied online. Fax, mail, and walk-ins carried the rest of a program ~1M people rely on.',
-    outcome: '7% → 70%',
-    label: 'of applications now online',
+      'In 2017, about 1 in 5 SNAP applications came in online. Fax, mail, and walk-ins carried the rest of a program ~1M people rely on.',
+    outcome: '20% → 70%',
+    label: 'of applications online, 2017 to July 2025. Source: Massachusetts DTA Performance Scorecards.',
   },
 ]
 

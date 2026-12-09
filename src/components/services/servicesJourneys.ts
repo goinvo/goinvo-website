@@ -51,7 +51,7 @@ export interface Journey {
   youHold: string[]
   youHoldLabel: string
   engagement: { name: string; length: string; team: string; investment: string; href: string; cta: string }
-  outcome?: { figure: string; result: string; client: string; href: string; link: string }
+  outcome?: { figure: string; result: string; client: string; href: string; link: string; source?: { label: string; href: string } }
   /** What pressing this service writes into the contact form: one of the composer's own
    * "What you need" sentences (src/lib/contactComposer.ts), so its option lights up. */
   ask: string
@@ -131,8 +131,9 @@ export const JOURNEYS: Journey[] = [
     ],
     engagement: { name: launch.name, length: launch.rows[0], team: launch.rows[1], investment: launch.price, href: '#book', cta: 'Talk about a launch' },
     outcome: {
-      figure: '7% → 70%',
-      result: 'of SNAP applications now online.',
+      figure: '20% → 70%',
+      result: 'of SNAP applications online, 2017 to July 2025.',
+      source: { label: 'state scorecards', href: 'https://www.mass.gov/lists/department-of-transitional-assistance-performance-scorecards' },
       client: 'State of Massachusetts',
       href: '/work/mass-snap',
       link: 'Read the SNAP case study',

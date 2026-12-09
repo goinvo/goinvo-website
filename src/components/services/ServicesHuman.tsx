@@ -109,7 +109,7 @@ function ServicePanel({ journey, ask }: { journey: Journey; ask: (journey: Journ
           {/* One line of evidence, or where to read more: every service has exactly one. */}
           <p data-service-outcome className={cn('mb-0 mt-5 max-w-[46ch] text-gray', type.label)}>
             {journey.outcome
-              ? <><strong className="font-semibold text-black">{journey.outcome.figure}</strong> {journey.outcome.result} <InlineLink href={journey.outcome.href} className="!min-h-0">{journey.outcome.client} case study</InlineLink></>
+              ? <><strong className="font-semibold text-black">{journey.outcome.figure}</strong> {journey.outcome.result} <InlineLink href={journey.outcome.href} className="!min-h-0">{journey.outcome.client} case study</InlineLink>{journey.outcome.source && <> · Source: <InlineLink href={journey.outcome.source.href} className="!min-h-0">{journey.outcome.source.label}</InlineLink></>}</>
               : <InlineLink href={journey.engagement.href} className="!min-h-0">{journey.engagement.cta}</InlineLink>}
           </p>
         </div>

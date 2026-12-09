@@ -14,10 +14,8 @@ const reel = {
   poster: '/images/experiments/home-2026/hero-work/reel.jpg',
   transcript: [
     'Everything is designed.',
-    '91% of our clients come back for more work. Thirty client marks scroll past, among them 3M, Walgreens, NIH, BD, Ipsos and MITRE.',
-    'Only 30% of healthcare AI pilots reach production. Source: Bessemer Venture Partners.',
-    'Building it is the expensive way to find out.',
-    'Why clients come back: you see it work before you invest.',
+    '91% of our clients come back for more work. Thirty client marks scroll past, among them 3M, Walgreens, NIH, BD, Ipsos and MITRE. Here’s why:',
+    'You see it work before you invest.',
     'Ipsos Facto launched as a basic chatbot. Few researchers used it. We made every answer show its source.',
     '90%+ adoption across Ipsos. 10M+ API calls a month.',
     'We build tools your team keeps. A recording of Drawing with Data plays.',
@@ -27,6 +25,8 @@ const reel = {
     'In 2017, about 20% of SNAP applications came in online. 70% of SNAP applications came in online in July 2025. Source: MA DTA Performance Scorecards.',
     'NIH set out to enroll 1 million people in health research. We led design of the participant portal. 700,000+ people have enrolled.',
     'We demand open source healthcare. So we open-source our own work. 65+ open source projects you can check before you hire us.',
+    'Only 30% of healthcare AI pilots reach production. Source: Bessemer Venture Partners.',
+    'Building it is the expensive way to find out.',
     'Three ways to work with us. Design Diagnostic: a fixed-scope read on where your product stands and what to do next. 4 to 8 weeks, two senior designers. Product Launch: design and launch working software, end to end. 2 to 4 months, full design team. Embedded Partnership: we become your long-term product team. 6 to 24 months, dedicated embedded team.',
     'Everything is designed. Book a discovery call. goinvo.com',
   ],
@@ -277,7 +277,16 @@ function ProjectHelix({ progress, scroll, low, opacity }: { progress: number[]; 
   </svg>
 }
 
+// The reel is the whole lead. The slides that used to follow it (three points, the helix of clients, the figures) repeat what the reel says.
 export function SimpleHealthLead({ low }: { low:boolean }) {
+  return <section id="lead" data-simple-health aria-label="Healthcare design at GoInvo" className="-mx-7 pt-[var(--spacing-header-height,50px)] md:mx-0">
+    <div data-studio-work className="relative h-[calc(100svh-var(--spacing-header-height,50px))] min-h-[20rem]">
+      <ReelPlayer low={low} away={false} />
+    </div>
+  </section>
+}
+
+export function SimpleHealthLeadWithSlides({ low }: { low:boolean }) {
   const track=useRef<HTMLElement>(null)
   const stage=useRef<HTMLDivElement>(null)
   // Three slides. points: 0 on the reel, 1 on the three points with their icons.

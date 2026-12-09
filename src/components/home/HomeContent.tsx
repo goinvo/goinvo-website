@@ -299,7 +299,7 @@ export function HomeContent({ teamMembers }: HomeContentProps) {
         </div>
       </section>
 
-      {/* 6. 10x increase - SNAP Impact (LEFT) */}
+      {/* 6. SNAP Impact (LEFT) */}
       <section
         data-experiment-section="case-study-snap"
         data-morph-section="snap"
@@ -312,7 +312,7 @@ export function HomeContent({ teamMembers }: HomeContentProps) {
           <Reveal style="slide-right">
             <div data-morph-card className="bg-white p-6 md:p-8 w-full md:w-[380px]">
               <h2 className="font-serif text-[1.75rem] leading-[2.0625rem] lg:text-[2.25rem] lg:leading-[2.625rem] font-semibold mb-6">
-                10x increase<span className="text-primary font-serif">.</span>
+                1 in 5 to 7 in 10<span className="text-primary font-serif">.</span>
               </h2>
               <div className="text-gray space-y-4">
                 <div>
@@ -320,21 +320,27 @@ export function HomeContent({ teamMembers }: HomeContentProps) {
                   <p>
                     750,000 Massachusetts residents relied on SNAP.
                     <br />
-                    Just 7% applied online.
+                    About 1 in 5 applications came in online.
                   </p>
                 </div>
                 <p>Fax. Mail. Walk-ins.</p>
                 <p>
-                  <strong>Two years after redesign:</strong>
+                  <strong>A year after the redesign:</strong>
                   <br />
-                  Online applications hit ~44%.
+                  More than a third came in online.
                 </p>
                 <p>
-                  <strong>Today:</strong>
+                  <strong>July 2025:</strong>
                   <br />
-                  Nearly <strong>1,000,000</strong> people rely on SNAP.
+                  Nearly <strong>1,000,000</strong> people relied on SNAP.
                   <br />
-                  <strong>70% apply online.</strong>
+                  <strong>70% of applications came in online.</strong>
+                </p>
+                <p className="text-sm">
+                  Source:{' '}
+                  <a href="https://www.mass.gov/lists/department-of-transitional-assistance-performance-scorecards" target="_blank" rel="noopener noreferrer" className="underline">
+                    Massachusetts DTA Performance Scorecards
+                  </a>
                 </p>
                 <p>
                   A million people didn&apos;t change.

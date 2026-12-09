@@ -31,6 +31,8 @@ export interface PeopleScene {
   to: number
   suffix: string
   result: string
+  /** Where the outcome figure can be checked. */
+  source?: { label: string; href: string }
   href: string
   image: string
   alt: string
@@ -41,14 +43,15 @@ export const peopleScenes: PeopleScene[] = [
     id: 'snap',
     client: 'State of Massachusetts',
     context: 'Public benefits',
-    observation: 'In 2017, only 7% of SNAP applicants applied online.',
+    observation: 'In 2017, about 1 in 5 SNAP applications came in online.',
     shortObservation: 'Food support. Ninety questions away.',
     detail: 'Fax, mail, and walk-ins carried the rest of a program ~1M people rely on.',
-    prefix: '7% → ',
-    from: 7,
+    prefix: '20% → ',
+    from: 20,
     to: 70,
     suffix: '%',
-    result: 'of SNAP applications now online, once the form fit the people filling it out.',
+    result: 'of SNAP applications online in July 2025, once the form fit the people filling it out.',
+    source: { label: 'Massachusetts DTA Performance Scorecards', href: 'https://www.mass.gov/lists/department-of-transitional-assistance-performance-scorecards' },
     href: '/work/mass-snap',
     image: `${imageBase}/snapcover.jpg`,
     alt: 'State of Massachusetts SNAP application work',

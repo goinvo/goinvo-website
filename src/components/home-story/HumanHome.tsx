@@ -21,12 +21,13 @@ import { Section } from '@/components/ui/Section'
 import { SectionHeading } from '@/components/ui/SectionHeading'
 import { Reveal } from '@/components/ui/Reveal'
 import { DrawnLine } from '@/components/ui/DrawnLine'
+import { Divider } from '@/components/ui/Divider'
 import { detailInsight, prototypeScenes, sceneView } from './prototypeContent'
 import { ContactFormEmbed } from '@/components/forms/ContactFormEmbed'
 import { projectNoteHref } from '@/lib/contactPrefill'
 import { HomeSearch } from './HomeSearch'
 import { HealthStoryLead } from './HealthStoryLead'
-import { Disappear, Imagine, WorkQuote } from './OutcomesSections'
+import { Disappear, Imagine, Voices, WorkQuote } from './OutcomesSections'
 import { ease } from '@/lib/motion'
 
 const ink = 'var(--color-black)'
@@ -540,6 +541,7 @@ function EvidenceRow({ scene, index, low }: { scene: typeof humanEvidence[number
       <h3 className={cn('mb-0 mt-4 max-w-[22ch]', type.title)}>{scene.observation}</h3>
       <p data-evidence-outcome className="mb-0 mt-8 font-serif text-[clamp(56px,7vw,104px)] leading-[0.9] tracking-[-0.04em]">{outcome}</p>
       <p className={cn('mb-4 max-w-[40ch]', 'mt-3', type.body)}>{scene.result}</p>
+      {scene.source && <p className={cn('mb-4 mt-0', type.caption)}>Source: <InlineLink href={scene.source.href}>{scene.source.label}</InlineLink></p>}
       <TextLink href={`https://www.goinvo.com${scene.href}/`}>Read the case study</TextLink>
     </div>
   </li>
@@ -556,21 +558,19 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
 function Evidence({ low, selected, heading, lead }: { low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
   const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead !== undefined ? { lead } : {}) }
   const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
-  return <Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
+  return <><Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
     <div className="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
     </div>
     <ul aria-label="Work for large organizations" className="m-0 mt-12 list-none p-0 md:mt-16">{scenes.map((scene, index) => <EvidenceRow key={scene.id} scene={scene} index={index} low={low} />)}</ul>
-    <div className="flex flex-col gap-4 pt-10 md:flex-row md:items-end md:justify-between">
-      <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
-      <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>
-    </div>
-    {heading && <div className="mt-8 grid items-start gap-8 md:mt-12 md:grid-cols-2 md:gap-12">
-      <WorkQuote speaker="quina" />
-      <div><WorkQuote speaker="gershfang" /><TextLink href="https://www.goinvo.com/work/hgraph/" className="ml-7 mt-3 md:ml-9">Explore hGraph</TextLink></div>
-    </div>}
-  </Section>
+    {heading
+      ? <div data-evidence-close className="pt-10"><p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p><TextLink href="https://www.goinvo.com/work/" className="mt-5">See all the work</TextLink></div>
+      : <div className="flex flex-col gap-4 pt-10 md:flex-row md:items-end md:justify-between">
+        <p className={cn('m-0 max-w-[48ch]', type.lead)}>{humanEvidenceSummary}</p>
+        <TextLink href="https://www.goinvo.com/work/" className="shrink-0">See all the work</TextLink>
+      </div>}
+  </Section>{heading && <Voices low={low} />}</>
 }
 
 /** The form arrives with the visitor's last search already in it (asked), so nobody types
@@ -670,8 +670,10 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
           ? <div id="human-main" data-structure="outcomes" className={simple ? "[&_[data-evidence-row]:not(:first-child)]:pt-20 [&_[data-evidence-row]:not(:last-child)]:pb-20 md:[&_[data-evidence-row]:not(:first-child)]:pt-28 md:[&_[data-evidence-row]:not(:last-child)]:pb-28" : undefined}>
             <HealthStoryLead low={low} simple={simple} />
             {simple && evidence}
+            {simple && <Divider className="my-0 px-5 pt-20 md:px-(--page-gutter) md:pt-28" />}
             <section aria-labelledby="human-title">
             <Work title={simple ? 'Untangling complexity and building clarity.' : 'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
+            {simple && <Divider className="my-0 px-5 md:px-(--page-gutter)" />}
             <div className="mx-auto max-w-4xl px-5 py-12 md:px-12 md:py-20"><WorkQuote speaker="moon" /></div>
             </section>
             {!simple && evidence}
@@ -679,6 +681,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
             <Imagine />
           </div>
           : <div id="human-main"><Work low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />{search && <HomeSearch onAsked={setAsked} />}<Services low={low} /><Trust low={low} /><Evidence low={low} selected={selected} /></div>}
+        {simple && <Divider className="my-0 px-5 md:px-(--page-gutter)" />}
         <Contact selected={selected} asked={asked} outcomes={outcomes} />
         <NextPrompt low={low} search={search} outcomes={outcomes} simple={simple} />
       </div>
