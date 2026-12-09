@@ -5,13 +5,89 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 
 import Image from 'next/image'
 
-// The first screen plays one reel of three pieces, rendered in Rendomat from the pieces'
-// own pages (scripts/render-hero-reel.mjs there). The words are inside the video, so there
-// is one place to look; `reel.words` repeats them for anyone who cannot see it.
+// The first screen plays one silent reel, rendered in Rendomat (scripts/render-hero-deck.mjs
+// there). Its words are inside the picture, so `transcript` repeats them for anyone who cannot
+// see it or wants to read at their own speed. Keep it in step with the deck's words in
+// Rendomat's data/hero-short/build.mjs.
 const reel = {
   video: '/images/experiments/home-2026/hero-work/reel.mp4',
   poster: '/images/experiments/home-2026/hero-work/reel.jpg',
-  words: 'Everything is designed. 30% of healthcare AI pilots reach production (Bessemer Venture Partners). What if you could try yours first? We start with what a person needs to understand: Blood Atlas shows what one result can point to. Then you see it work, before you fund the build: 10M+ API calls a month on Ipsos Facto today. 7% to 70% of Massachusetts SNAP applications now online. 200% increase in coding efficiency at 3M CodeRyte. We don’t design it once and walk away: we make the tools, so your team keeps making. 92% of clients return for more work. Serban Georgescu, MD, of InfoBionic: With Invo, design wasn’t just design. It impacted our IP portfolio. It changed our business. Hire us for product strategy and research, interaction and experience design, prototyping and development. Let’s talk about yours.',
+  transcript: [
+    'Everything is designed.',
+    '91% of our clients come back for more work. Thirty client marks scroll past, among them 3M, Walgreens, NIH, BD, Ipsos and MITRE.',
+    'Only 30% of healthcare AI pilots reach production. Source: Bessemer Venture Partners.',
+    'Building it is the expensive way to find out.',
+    'Why clients come back: you see it work before you invest.',
+    'Ipsos Facto launched as a basic chatbot. Few researchers used it. We made every answer show its source.',
+    '90%+ adoption across Ipsos. 10M+ API calls a month.',
+    'We build tools your team keeps. A recording of Drawing with Data plays.',
+    'Massachusetts SNAP. We shadowed case workers, then put a working prototype in stakeholders’ hands.',
+    'For every language, age, skill and stress level. The design is shown on a laptop, a tablet and a phone.',
+    'Before: 90 questions on the SNAP application. Fifty are struck out, leaving 40.',
+    'In 2017, about 20% of SNAP applications came in online. 70% of SNAP applications came in online in July 2025. Source: MA DTA Performance Scorecards.',
+    'NIH set out to enroll 1 million people in health research. We led design of the participant portal. 700,000+ people have enrolled.',
+    'We demand open source healthcare. So we open-source our own work. 65+ open source projects you can check before you hire us.',
+    'Three ways to work with us. Design Diagnostic: a fixed-scope read on where your product stands and what to do next. 4 to 8 weeks, two senior designers. Product Launch: design and launch working software, end to end. 2 to 4 months, full design team. Embedded Partnership: we become your long-term product team. 6 to 24 months, dedicated embedded team.',
+    'Everything is designed. Book a discovery call. goinvo.com',
+  ],
+}
+
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
+
+/** The reel with its own controls. It plays by itself unless the visitor asked for less motion,
+ * stops when the page scrolls past it, and stays stopped once the visitor has paused it. */
+function ReelPlayer({ low, away }: { low: boolean; away: boolean }) {
+  const video = useRef<HTMLVideoElement>(null)
+  const words = useRef<HTMLDivElement>(null)
+  const stopped = useRef(false)
+  const [playing, setPlaying] = useState(false)
+  const [time, setTime] = useState(0)
+  const [length, setLength] = useState(0)
+  const [reading, setReading] = useState(false)
+  useEffect(() => {
+    const film = video.current
+    if (!film) return
+    if (away || reading) film.pause()
+    else if (!low && !stopped.current) void film.play().catch(() => {})
+  }, [away, low, reading])
+  useEffect(() => { if (reading) words.current?.focus() }, [reading])
+  function toggle() {
+    const film = video.current
+    if (!film) return
+    if (film.paused) { stopped.current = false; void film.play().catch(() => {}) }
+    else { stopped.current = true; film.pause() }
+  }
+  const button = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-white/35 bg-transparent px-3 text-sm text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffbb83]'
+  return <div data-reel-player className="group relative h-full w-full bg-[#0c0f11]">
+    <div className="absolute inset-0 overflow-hidden">
+      <video ref={video} src={reel.video} poster={reel.poster} muted loop playsInline autoPlay={!low} preload="metadata"
+        aria-label="GoInvo work reel. Silent. Its words are in the transcript." className="h-full w-full cursor-pointer object-contain"
+        onClick={toggle} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
+        onLoadedMetadata={event => setLength(event.currentTarget.duration)} onDurationChange={event => setLength(event.currentTarget.duration)}
+        onTimeUpdate={event => { setTime(event.currentTarget.currentTime); if (Number.isFinite(event.currentTarget.duration)) setLength(event.currentTarget.duration) }} />
+      {reading && <div ref={words} id="reel-transcript" role="region" aria-label="What the video says" tabIndex={-1}
+        onKeyDown={event => { if (event.key === 'Escape') setReading(false) }}
+        className="absolute inset-0 overflow-auto bg-[#16181a] p-5 pb-44 text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ffbb83] md:p-10">
+        <h2 className="m-0 font-serif text-2xl font-normal text-[#ffdec3] md:text-3xl">What the video says</h2>
+        <ol className="m-0 mt-4 grid list-none gap-3 p-0 font-serif text-lg leading-snug md:text-2xl">
+          {reel.transcript.map(line => <li key={line}>{line}</li>)}
+        </ol>
+      </div>}
+    </div>
+    <div role="group" aria-label="Video controls" className={`absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center gap-2 bg-gradient-to-t from-black/85 to-black/0 px-3 pb-[4.5rem] pt-8 transition-opacity duration-200 md:gap-3 md:pb-3 md:pl-[4vw] md:pr-[25rem] ${playing && !reading ? 'opacity-0 focus-within:opacity-100 group-hover:opacity-100' : 'opacity-100'}`}>
+      <button type="button" className={button} onClick={toggle} aria-label={playing ? 'Pause the video' : 'Play the video'}>
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">{playing ? <path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z" /> : <path d="M2.5 1l10 6-10 6z" />}</svg>
+        <span>{playing ? 'Pause' : 'Play'}</span>
+      </button>
+      <button type="button" className={button} onClick={() => { const film = video.current; if (film) { film.currentTime = 0; stopped.current = false; setReading(false); void film.play().catch(() => {}) } }}>Restart</button>
+      <input type="range" min={0} max={length || 1} step={0.1} value={Math.min(time, length || 1)} aria-label="Video position" aria-valuetext={`${clock(time)} of ${clock(length)}`}
+        onChange={event => { const film = video.current; if (film) { film.currentTime = Number(event.currentTarget.value); setTime(film.currentTime) } }}
+        className="h-11 min-w-24 flex-1 cursor-pointer accent-[#ffbb83] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffbb83]" />
+      <span aria-hidden="true" className="min-w-[5.5em] text-sm tabular-nums text-[#c2dfe1]">{clock(time)} / {clock(length)}</span>
+      <button type="button" className={button} aria-expanded={reading} aria-controls="reel-transcript" onClick={() => setReading(open => !open)}>{reading ? 'Back to video' : 'Transcript'}</button>
+      <a href="/work/" className={`${button} no-underline`}>See the work</a>
+    </div>
+  </div>
 }
 
 // The source wordmarks share a 326 by 112 artboard with different amounts of whitespace.
@@ -236,11 +312,8 @@ export function SimpleHealthLead({ low }: { low:boolean }) {
     className="-mx-7 bg-tertiary text-white md:mx-0">
     {/* After the video slide nothing runs off the right edge, so the whole composition moves right until the side margins match. */}
     <div ref={stage} style={{['--shift' as string]:points}} className="sticky top-[var(--spacing-header-height,50px)] flex min-h-[calc(100svh-var(--spacing-header-height,50px))] flex-col justify-center overflow-hidden px-4 py-4 md:grid md:grid-cols-[minmax(0,.5fr)_minmax(0,1.6fr)] md:items-center md:content-center md:gap-x-[3.5vw] md:py-6 md:pl-[calc(4vw+var(--shift)*5vw)] md:pr-0">
-      <div data-studio-work inert={points>=.5} style={{opacity:reelOpacity}} className="absolute inset-0 z-10 flex items-center justify-center px-4 py-4 md:px-[4vw] md:py-6">
-        <a href="/work/" aria-label="See our work" className="relative block aspect-[3/2] w-[min(100%,calc((100svh-var(--spacing-header-height,50px)-3rem)*1.5))] overflow-hidden">
-          <Image src={reel.poster} alt={reel.words} fill priority sizes="(min-width: 768px) 92vw, 100vw" className="object-cover"/>
-          {!low && <video src={reel.video} poster={reel.poster} autoPlay muted loop playsInline aria-hidden="true" className="absolute inset-0 h-full w-full object-cover"/>}
-        </a>
+      <div data-studio-work inert={points>=.5} style={{opacity:reelOpacity}} className="absolute inset-0 z-10">
+        <ReelPlayer low={low} away={points>=.5} />
       </div>
       <div className="grid md:self-center">
       <div data-studio-opening style={{opacity:pointsOpacity*introOpacity}} className="col-start-1 row-start-1 self-center">
