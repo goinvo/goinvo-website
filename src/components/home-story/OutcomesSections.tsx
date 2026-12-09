@@ -81,8 +81,8 @@ export function WorkQuote({ speaker, column }: { speaker: keyof typeof outcomesQ
 // link to the work page. As the page scrolls the columns slide against each other.
 const wall: [string, number, number][][] = [
   [['snapcover.jpg', 1434, 956], ['determinantsofhealth.jpg', 2000, 2381], ['facto2.jpg', 2000, 1037]],
-  [['all-of-us-dashboard.jpg', 1400, 919], ['ipsos-flow-workspace-tall.jpg', 580, 908], ['coderyte1.jpg', 1000, 840], ['hero-work/drawing.jpg', 1200, 800]],
-  [['precisionautismhero.jpg', 2000, 987], ['dhc-component-viewer.webp', 1201, 791], ['all-of-us-illustrations.jpg', 1400, 788], ['ipsosherodark.jpg', 2000, 1037], ['hgraph-hands.jpg', 1240, 764]],
+  [['all-of-us-dashboard.jpg', 1400, 919], ['hero-work/blood.jpg', 1200, 800], ['ipsos-flow-workspace-tall.jpg', 580, 908], ['hero-work/drawing.jpg', 1200, 800]],
+  [['precisionautismhero.jpg', 2000, 987], ['dhc-component-viewer.webp', 1201, 791], ['all-of-us-illustrations.jpg', 1400, 788], ['ipsosherodark.jpg', 2000, 1037], ['ipsos-flow-workspace.jpg', 1900, 968]],
 ]
 
 /** What clients say, as its own band. The wall of work leads: it takes most of the width
