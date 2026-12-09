@@ -1,3 +1,4 @@
+import { studioGridFillerSpan, studioGridMembers } from '@/lib/studioGrid'
 import type { CSSProperties } from 'react'
 import type { HomeHeroVariant } from '@/flags'
 import { HomeHeroRunway } from '@/components/home/HomeHeroRunway'
@@ -360,18 +361,11 @@ interface HomeConceptContentProps {
 
 export function HomeConceptContent({ teamMembers = [], heroVariant = 'control' }: HomeConceptContentProps = {}) {
   // A headshot grid stands in for the outdated group photo until a new one is
-  // taken: ten photographed members (Jonathan Follett shown in place of Tala
-  // Habbab, plus Alexandra Coston) followed by a 2-wide studio placeholder tile.
-  // Falls back to the group photo if there aren't enough headshots.
-  const photographed = teamMembers.filter((member) => member.image)
-  const jon = photographed.find((member) => member.name === 'Jonathan Follett')
-  const alexandra = photographed.find((member) => member.name === 'Alexandra Coston')
-  const studioPhotos = photographed
-    .slice(0, 9)
-    .map((member) => (member.name === 'Tala Habbab' && jon ? jon : member))
-  if (alexandra && !studioPhotos.some((member) => member.name === 'Alexandra Coston')) {
-    studioPhotos.push(alexandra)
-  }
+  // taken. Each person appears once (studioGridMembers); the placeholder tile
+  // fills the rest of the last row. Falls back to the group photo if there
+  // aren't enough headshots.
+  const studioPhotos = studioGridMembers(teamMembers)
+  const fillerSpan = studioGridFillerSpan(studioPhotos.length)
   return (
     <div className="bg-[#fbfaf7] text-[#1d1b1a]">
       <HomeConceptInteractions />
@@ -685,7 +679,7 @@ export function HomeConceptContent({ teamMembers = [], heroVariant = 'control' }
               </Button>
             </div>
           </div>
-          {studioPhotos.length >= 9 ? (
+          {studioPhotos.length >= 6 ? (
             <div className="grid grid-cols-3 gap-2">
               {studioPhotos.map((member, index) => (
                 <div key={`${member.name}-${index}`} className="relative aspect-square overflow-hidden bg-[#ece7dc]">
@@ -698,8 +692,12 @@ export function HomeConceptContent({ teamMembers = [], heroVariant = 'control' }
                   />
                 </div>
               ))}
-              {/* 2-wide studio placeholder — swap in an interior studio photo when available */}
-              <div className="relative col-span-2 flex aspect-[2/1] items-center justify-center overflow-hidden bg-[#ece7dc]">
+              {/* Studio placeholder — swap in an interior studio photo when available */}
+              <div
+                className={`relative flex items-center justify-center overflow-hidden bg-[#ece7dc] ${
+                  fillerSpan === 3 ? 'col-span-3 aspect-[3/1]' : fillerSpan === 2 ? 'col-span-2 aspect-[2/1]' : 'aspect-square'
+                }`}
+              >
                 <Image
                   src={`${imageBase}/goinvologodark.png`}
                   alt="Inside the GoInvo studio"

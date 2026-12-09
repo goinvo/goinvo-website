@@ -354,5 +354,6 @@
   "/features/ebola": "/vision/understanding-ebola/",
   "/features/ebola/": "/vision/understanding-ebola/",
   "/features/ebola-care-guideline": "/vision/ebola-care-guideline/",
-  "/features/ebola-care-guideline/": "/vision/ebola-care-guideline/"
+  "/features/ebola-care-guideline/": "/vision/ebola-care-guideline/",
+  "nyu-socialwork": "https://nyu-socialwork-rfp.vercel.app/"
 }
