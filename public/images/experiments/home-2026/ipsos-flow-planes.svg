@@ -1,0 +1,272 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="1000" viewBox="0 0 1760 1000" fill="none"><defs><clipPath id="clip1_4018_9514">
+<rect width="109" height="60" transform="matrix(0.866019 -0.500011 0 1 877.803 171.501)" fill="white" />
+</clipPath>
+</defs><g id="tools"><path id="Surface_3" d="M924.55 386L1377.1 648.95L924.55 911.89L472 648.95L924.55 386Z" fill="#a2b9bc" fill-opacity="0.2" stroke="#a2b9bc" stroke-opacity="0.8" />
+<path id="Grid_3" d="M981.12 418.87L528.57 681.82M867.98 418.87L1320.53 681.82M1037.69 451.74L585.14 714.68M811.41 451.74L1263.96 714.68M1094.26 484.6L641.71 747.55M754.84 484.6L1207.39 747.55M1150.83 517.47L698.27 780.42M698.27 517.47L1150.83 780.42M1207.39 550.34L754.84 813.29M641.71 550.34L1094.26 813.29M1263.96 583.21L811.41 846.16M585.14 583.21L1037.69 846.16M1320.53 616.08L867.98 879.03M528.57 616.08L981.12 879.03" stroke="#a2b9bc" stroke-opacity="0.35" />
+<g id="Plane / 15 tools (bottom)">
+<g id="Intersection dots">
+<circle id="dot" cx="925" cy="386.179" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_2" cx="868.431" cy="419.048" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_3" cx="811.862" cy="451.916" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_4" cx="755.293" cy="484.785" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_5" cx="698.725" cy="517.653" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_6" cx="642.156" cy="550.522" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_7" cx="585.587" cy="583.39" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_8" cx="529.019" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_9" cx="472.45" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_10" cx="981.569" cy="419.048" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_11" cx="925" cy="451.916" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_12" cx="868.431" cy="484.785" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_13" cx="811.862" cy="517.653" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_14" cx="755.293" cy="550.522" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_15" cx="698.725" cy="583.39" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_16" cx="642.156" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_17" cx="585.587" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_18" cx="529.019" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_19" cx="1038.14" cy="451.916" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_20" cx="981.569" cy="484.785" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_21" cx="925" cy="517.653" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_22" cx="868.431" cy="550.522" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_23" cx="811.862" cy="583.39" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_24" cx="755.293" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_25" cx="698.725" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_26" cx="642.156" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_27" cx="585.587" cy="714.864" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_28" cx="1094.71" cy="484.785" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_29" cx="1038.14" cy="517.653" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_30" cx="981.569" cy="550.522" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_31" cx="925" cy="583.39" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_32" cx="868.431" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_33" cx="811.862" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_34" cx="755.293" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_35" cx="698.725" cy="714.864" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_36" cx="642.156" cy="747.732" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_37" cx="1151.28" cy="517.653" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_38" cx="1094.71" cy="550.522" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_39" cx="1038.14" cy="583.39" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_40" cx="981.569" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_41" cx="925" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_42" cx="868.431" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_43" cx="811.862" cy="714.864" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_44" cx="755.293" cy="747.732" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_45" cx="698.725" cy="780.601" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_46" cx="1207.84" cy="550.522" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_47" cx="1151.28" cy="583.39" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_48" cx="1094.71" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_49" cx="1038.14" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_50" cx="981.569" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_51" cx="925" cy="714.864" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_52" cx="868.431" cy="747.732" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_53" cx="811.862" cy="780.601" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_54" cx="755.293" cy="813.469" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_55" cx="1264.41" cy="583.39" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_56" cx="1207.84" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_57" cx="1151.28" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_58" cx="1094.71" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_59" cx="1038.14" cy="714.864" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_60" cx="981.569" cy="747.732" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_61" cx="925" cy="780.601" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_62" cx="868.431" cy="813.469" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_63" cx="811.862" cy="846.338" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_64" cx="1320.98" cy="616.259" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_65" cx="1264.41" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_66" cx="1207.84" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_67" cx="1151.28" cy="714.864" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_68" cx="1094.71" cy="747.732" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_69" cx="1038.14" cy="780.601" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_70" cx="981.569" cy="813.469" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_71" cx="925" cy="846.338" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_72" cx="868.431" cy="879.206" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_73" cx="1377.55" cy="649.127" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_74" cx="1320.98" cy="681.995" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_75" cx="1264.41" cy="714.864" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_76" cx="1207.84" cy="747.732" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_77" cx="1151.28" cy="780.601" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_78" cx="1094.71" cy="813.469" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_79" cx="1038.14" cy="846.338" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_80" cx="981.569" cy="879.206" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+<circle id="dot_81" cx="925" cy="912.075" r="1.5" fill="#a2b9bc" fill-opacity="0.55" />
+</g>
+</g>
+</g><g id="objects"><g id="Plane / 4 shared objects (middle)">
+<path id="Surface" d="M925 237.05L1264.41 434.26L925 631.47L585.59 434.26L925 237.05Z" fill="#76cace" fill-opacity="0.3" stroke="#76cace" stroke-opacity="0.8" />
+<path id="Grid" d="M967.43 261.7L628.01 458.91M882.57 261.7L1221.99 458.91M1009.85 286.35L670.44 483.57M840.15 286.35L1179.56 483.57M1052.28 311.01L712.87 508.22M797.72 311.01L1137.13 508.22M1094.71 335.66L755.29 532.87M755.29 335.66L1094.71 532.87M1137.13 360.31L797.72 557.52M712.87 360.31L1052.28 557.52M1179.56 384.96L840.15 582.17M670.44 384.96L1009.85 582.17M1221.99 409.61L882.57 606.82M628.01 409.61L967.43 606.82" stroke="#76cace" stroke-opacity="0.35" />
+<g id="Intersection dots_2">
+<circle id="dot_82" cx="925" cy="237.052" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_83" cx="882.573" cy="261.704" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_84" cx="840.147" cy="286.355" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_85" cx="797.72" cy="311.006" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_86" cx="755.293" cy="335.658" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_87" cx="712.867" cy="360.309" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_88" cx="670.44" cy="384.96" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_89" cx="628.014" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_90" cx="585.587" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_91" cx="967.427" cy="261.704" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_92" cx="925" cy="286.355" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_93" cx="882.573" cy="311.006" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_94" cx="840.147" cy="335.658" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_95" cx="797.72" cy="360.309" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_96" cx="755.293" cy="384.96" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_97" cx="712.867" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_98" cx="670.44" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_99" cx="628.014" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_100" cx="1009.85" cy="286.355" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_101" cx="967.427" cy="311.006" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_102" cx="925" cy="335.658" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_103" cx="882.573" cy="360.309" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_104" cx="840.147" cy="384.96" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_105" cx="797.72" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_106" cx="755.293" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_107" cx="712.867" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_108" cx="670.44" cy="483.566" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_109" cx="1052.28" cy="311.006" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_110" cx="1009.85" cy="335.658" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_111" cx="967.427" cy="360.309" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_112" cx="925" cy="384.96" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_113" cx="882.573" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_114" cx="840.147" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_115" cx="797.72" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_116" cx="755.293" cy="483.566" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_117" cx="712.867" cy="508.217" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_118" cx="1094.71" cy="335.658" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_119" cx="1052.28" cy="360.309" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_120" cx="1009.85" cy="384.96" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_121" cx="967.427" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_122" cx="925" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_123" cx="882.573" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_124" cx="840.147" cy="483.566" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_125" cx="797.72" cy="508.217" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_126" cx="755.293" cy="532.868" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_127" cx="1137.13" cy="360.309" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_128" cx="1094.71" cy="384.96" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_129" cx="1052.28" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_130" cx="1009.85" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_131" cx="967.427" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_132" cx="925" cy="483.566" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_133" cx="882.573" cy="508.217" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_134" cx="840.147" cy="532.868" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_135" cx="797.72" cy="557.52" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_136" cx="1179.56" cy="384.96" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_137" cx="1137.13" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_138" cx="1094.71" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_139" cx="1052.28" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_140" cx="1009.85" cy="483.566" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_141" cx="967.427" cy="508.217" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_142" cx="925" cy="532.868" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_143" cx="882.573" cy="557.52" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_144" cx="840.147" cy="582.171" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_145" cx="1221.99" cy="409.612" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_146" cx="1179.56" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_147" cx="1137.13" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_148" cx="1094.71" cy="483.566" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_149" cx="1052.28" cy="508.217" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_150" cx="1009.85" cy="532.868" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_151" cx="967.427" cy="557.52" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_152" cx="925" cy="582.171" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_153" cx="882.573" cy="606.823" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_154" cx="1264.41" cy="434.263" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_155" cx="1221.99" cy="458.914" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_156" cx="1179.56" cy="483.566" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_157" cx="1137.13" cy="508.217" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_158" cx="1094.71" cy="532.868" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_159" cx="1052.28" cy="557.52" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_160" cx="1009.85" cy="582.171" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_161" cx="967.427" cy="606.823" r="1.5" fill="#76cace" fill-opacity="0.55" />
+<circle id="dot_162" cx="925" cy="631.474" r="1.5" fill="#76cace" fill-opacity="0.55" />
+</g>
+</g>
+</g><g id="platform"><g id="Plane / 1 platform (top)">
+<path id="Surface_2" d="M925 87.93L1151.28 219.4L925 350.87L698.72 219.4L925 87.93Z" fill="#ff9c56" fill-opacity="0.3" stroke="#ff9c56" stroke-opacity="0.8" />
+<path id="Grid_2" d="M953.28 104.36L727.01 235.83M896.72 104.36L1122.99 235.83M981.57 120.79L755.29 252.27M868.43 120.79L1094.71 252.27M1009.85 137.23L783.58 268.7M840.15 137.23L1066.42 268.7M1038.14 153.66L811.86 285.14M811.86 153.66L1038.14 285.14M1066.42 170.1L840.15 301.57M783.58 170.1L1009.85 301.57M1094.71 186.53L868.43 318M755.29 186.53L981.57 318M1122.99 202.96L896.72 334.44M727.01 202.96L953.28 334.44" stroke="#ff9c56" stroke-opacity="0.35" />
+<g id="Intersection dots_3">
+<circle id="dot_163" cx="925" cy="87.9253" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_164" cx="896.716" cy="104.36" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_165" cx="868.431" cy="120.794" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_166" cx="840.147" cy="137.228" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_167" cx="811.862" cy="153.662" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_168" cx="783.578" cy="170.096" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_169" cx="755.293" cy="186.531" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_170" cx="727.009" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_171" cx="698.725" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_172" cx="953.284" cy="104.36" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_173" cx="925" cy="120.794" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_174" cx="896.716" cy="137.228" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_175" cx="868.431" cy="153.662" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_176" cx="840.147" cy="170.096" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_177" cx="811.862" cy="186.531" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_178" cx="783.578" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_179" cx="755.293" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_180" cx="727.009" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_181" cx="981.569" cy="120.794" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_182" cx="953.284" cy="137.228" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_183" cx="925" cy="153.662" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_184" cx="896.716" cy="170.096" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_185" cx="868.431" cy="186.531" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_186" cx="840.147" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_187" cx="811.862" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_188" cx="783.578" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_189" cx="755.293" cy="252.268" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_190" cx="1009.85" cy="137.228" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_191" cx="981.569" cy="153.662" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_192" cx="953.284" cy="170.096" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_193" cx="925" cy="186.531" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_194" cx="896.716" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_195" cx="868.431" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_196" cx="840.147" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_197" cx="811.862" cy="252.268" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_198" cx="783.578" cy="268.702" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_199" cx="1038.14" cy="153.662" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_200" cx="1009.85" cy="170.096" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_201" cx="981.569" cy="186.531" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_202" cx="953.284" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_203" cx="925" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_204" cx="896.716" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_205" cx="868.431" cy="252.268" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_206" cx="840.147" cy="268.702" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_207" cx="811.862" cy="285.136" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_208" cx="1066.42" cy="170.096" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_209" cx="1038.14" cy="186.531" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_210" cx="1009.85" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_211" cx="981.569" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_212" cx="953.284" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_213" cx="925" cy="252.268" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_214" cx="896.716" cy="268.702" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_215" cx="868.431" cy="285.136" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_216" cx="840.147" cy="301.57" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_217" cx="1094.71" cy="186.531" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_218" cx="1066.42" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_219" cx="1038.14" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_220" cx="1009.85" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_221" cx="981.569" cy="252.268" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_222" cx="953.284" cy="268.702" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_223" cx="925" cy="285.136" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_224" cx="896.716" cy="301.57" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_225" cx="868.431" cy="318.005" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_226" cx="1122.99" cy="202.965" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_227" cx="1094.71" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_228" cx="1066.42" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_229" cx="1038.14" cy="252.268" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_230" cx="1009.85" cy="268.702" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_231" cx="981.569" cy="285.136" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_232" cx="953.284" cy="301.57" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_233" cx="925" cy="318.005" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_234" cx="896.716" cy="334.439" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_235" cx="1151.28" cy="219.399" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_236" cx="1122.99" cy="235.833" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_237" cx="1094.71" cy="252.268" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_238" cx="1066.42" cy="268.702" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_239" cx="1038.14" cy="285.136" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_240" cx="1009.85" cy="301.57" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_241" cx="981.569" cy="318.005" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_242" cx="953.284" cy="334.439" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+<circle id="dot_243" cx="925" cy="350.873" r="1.5" fill="#ff9c56" fill-opacity="0.55" />
+</g>
+</g>
+</g><g id="tag"><g id="Flow tag">
+<g clip-path="url(#clip1_4018_9514)">
+<rect width="109" height="60" transform="matrix(0.866019 -0.500011 0 1 877.803 171.501)" fill="white" />
+<path id="Flow" d="M906.394 187.912L898.58 192.423V201.505L895.51 203.278V181.95L907.51 175.021V177.936L898.58 183.092V189.523L906.394 185.011V187.912ZM911.545 171.52L918.94 167.25V186.849L923.101 184.447V187.347L911.545 194.02V191.119L915.883 188.615V171.93L911.545 174.435V171.52ZM926.006 177.599C926.006 176.446 926.15 175.299 926.438 174.156C926.725 173.004 927.144 171.908 927.694 170.868C928.235 169.833 928.899 168.883 929.685 168.019C930.472 167.154 931.368 166.432 932.375 165.851C933.381 165.27 934.278 164.957 935.064 164.913C935.859 164.864 936.531 165.042 937.081 165.448C937.622 165.858 938.037 166.473 938.324 167.293C938.612 168.104 938.756 169.085 938.756 170.238V170.545C938.756 171.707 938.612 172.86 938.324 174.002C938.037 175.145 937.622 176.234 937.081 177.269C936.54 178.304 935.872 179.256 935.077 180.126C934.29 180.99 933.398 181.71 932.4 182.286C931.394 182.867 930.493 183.182 929.698 183.231C928.903 183.28 928.235 183.099 927.694 182.689C927.144 182.284 926.725 181.676 926.438 180.865C926.15 180.055 926.006 179.068 926.006 177.906V177.599ZM929.038 176.156C929.038 176.869 929.102 177.506 929.229 178.067C929.364 178.624 929.571 179.061 929.85 179.379C930.121 179.701 930.468 179.881 930.89 179.92C931.313 179.95 931.816 179.796 932.4 179.459C932.967 179.132 933.461 178.71 933.884 178.192C934.307 177.665 934.654 177.084 934.925 176.449C935.195 175.814 935.394 175.143 935.521 174.435C935.656 173.722 935.724 173.009 935.724 172.296V171.988C935.724 171.295 935.656 170.67 935.521 170.113C935.385 169.557 935.187 169.115 934.925 168.788C934.645 168.47 934.294 168.292 933.872 168.253C933.457 168.209 932.958 168.356 932.375 168.692C931.8 169.024 931.301 169.454 930.878 169.982C930.463 170.504 930.121 171.083 929.85 171.717C929.571 172.357 929.364 173.033 929.229 173.746C929.102 174.454 929.038 175.155 929.038 175.848V176.156ZM943.31 175.68L940.659 161.361L943.399 159.779L944.667 168.758L944.883 170.465L945.162 168.473L946.951 157.728L948.942 156.578L950.731 165.228L951.023 166.978L951.264 164.906L952.494 154.527L955.247 152.938L952.596 170.318L950.021 171.805L948.245 163.836L947.927 162.056L947.623 164.195L945.885 174.193L943.31 175.68Z" fill="#ff9c56" />
+</g>
+<rect x="0.866019" y="0.499989" width="107" height="58" transform="matrix(0.866019 -0.500011 0 1 877.919 171.934)" stroke="#ff9c56" stroke-width="2" />
+</g>
+</g></svg>

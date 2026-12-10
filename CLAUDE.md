@@ -760,11 +760,158 @@ Protocol** to recover the rest.
   real visitors. Scroll reveals go through `src/lib/useScrollReveal.ts`, which keeps
   first-screen content visible from the server; don't hand-roll a new `initial` opacity 0.
 
+- `node scripts/verify-card-transitions.mjs` (dev server on :3111, or `BASE=`) — chaos suite for the
+  card → case-study transition (double click, Back/links mid-morph, Forward, rapid history, modifier
+  clicks, keyboard, reduced motion, the live work grid, plain header navigation). Run it after ANY
+  change to `PageTransitionContext`, `CardTransitionOverlay` or `TransitionLayout`.
+
+### The card transition is a state machine (built 2026-11-06)
+`src/context/PageTransitionContext.tsx` — pure `transitionReducer` (unit tests:
+`tests/page-transition-machine.test.ts`): `idle → collapsing → navigating → open → idle`, and
+`idle → closing → idle` for the reverse morph on Back. Every timed step carries its run's token; stale
+steps are no-ops. Same-page Back and any link clicked mid-morph CANCEL (the newer request wins). The run
+remembers `scrollY`; Back restores it before the hero shrinks into its card (it used to drop you at the
+top of /work). Focus goes to the case study's h1 on arrival and back to the opening link on return.
+Reduced motion: the machine runs with no delays and draws nothing. `data-transition-phase` exposes the
+phase for tests. Gotchas: a timer must never outlive its phase (the scrim's did, leaving a white sheet
+over the case study); during a standard page swap there is a moment with NO `<main>`, so any "page
+settled" check must hold for a few hundred ms on the expected path, not pass on the first true.
+
+**Prototype headers (2026-11-06).** `src/lib/prototypeHeaders.ts` maps a case-study slug to a
+prototype (Clinical, Prior Auth, Ipsos Facto). That case study's header is then a full-width band in
+the design's canvas colour with the design fitted inside it (`KeptCaseHeader`, pure CSS). A card
+opening it morphs two layers (band + design) into exactly the boxes `caseHeaderFrame` computes.
+Keep the CSS and the function in step: the chaos suite measures the hand-off gap (must be ≤1px). The
+registry is OFF in production. The stills and prototype frames are static files in
+`public/design-lab/human/assets/` (rebuilt by `scripts/build-human-prototype-frames.mjs`).
+`HeroContext` `SET_CURRENT_HERO` ignores a write whose `forPath` is not the current route: an
+exiting page (still mounted by `FrozenRouter`) once wrote its hero onto the page that replaced it.
+Plan and decisions: `docs/plans/persistent-card-layer.md`.
+
+**Prototype views (2026-11-07).** A homepage-study scene may list `views` (`prototypeContent.ts`,
+`sceneView()`); the first is its full screen, the others bring their own prototype + annotations
+and are picked under the chosen challenge (`?view=`). They sit on the audience line on purpose:
+the opening is sized to the screen and cannot grow. Ipsos Facto's second view is **Key moments**
+(`FactoBento`): real parts cut from several Figma screens at full size, so they stay readable.
+Every client, workspace and file name in it is an obvious placeholder (Brand X, sample files);
+`verify-human-home-story.mjs` fails on a real one. Building the frames needs `.audit/human-preview/image.tsx`
+and `.audit/figma-flow-variables.json` (copy them from another checkout); the rebuilt
+`figma-frames.css` was pixel-diffed identical for the existing frames. Stills (`<id>-assembled.png`)
+are screenshots of the built page with a transparent background.
+
+**AI search on the homepage study (2026-11-07).** "Not on the list? Describe yours." (`HomeSearch`, section
+`#ask`, right after the challenge story) is the old homepage band's AI search, restyled: `src/lib/search/*`
++ `POST /api/search` came over from branch `ai-search-home` unchanged (grounding guard, honest
+no-match/keyword states, two-phase render, KV rate limit + cache, 21 tests in `tests/ai-search.test.ts`).
+The route answers only where the review switch is on (previews) or with `HOME_AI_SEARCH=1`: a model call
+per query must not be open in production by accident. Needs `ANTHROPIC_API_KEY`; model
+`claude-haiku-4-5` unless `AI_SEARCH_MODEL` is set (re-run the persona checks before changing it).
+The examples beside the box and the suggestions on the "No results" and "Search failed" screens (the old
+search's frowny `404-ai.png`, cropped to her, ~70% of the width, off the right edge) have STORED answers in
+`src/lib/search/suggested.json`: instant, no model call, so they answer even during an outage. Rebuild with
+`BASE=<preview> node scripts/build-search-suggestions.mjs` (refuses an answer that is keyword-only or
+empty); `tests/search-suggestions.test.ts` fails on a suggestion without one.
+Out of credit / any Claude API error → keyword matches with a plain note (`reason: 'ai-unavailable'`), never
+an error wall. To SEE the failure states on a preview: `?search-state=ai-unavailable|rate-limited|error`
+on the page (honoured only where the design switch is on; skips stored + cached answers). Layout: the best
+match is a feature (picture off the left edge, the label + AI's read beside its top, whole match on the
+first screen), the rest are picture cards. The verifier checks all of it at 1440.
+
+### Styling architecture (rebuilt 2026-11-06)
+- **Cascade:** `@layer theme, base, components, utilities, content` (declared once in globals.css).
+  - Component classes (`header-xl`, `max-width`, buttons) go in `components`, so a utility on the
+    element wins.
+  - Rules that style content rendered INSIDE something (`.case-study-content p`, legacy feature
+    scopes, the `body:has()` hero reservation) go in `content`, after utilities, on purpose.
+  - Before this they all sat in `utilities` and won or lost by file order.
+- **Tokens** live in `@theme static`:
+  - type: `text-heading` / `page-title` / `title` / `quote` / `subhead` / `lead` / `choice` /
+    `body` / `label` / `caption` / `nav`;
+  - motion: `--ease-out-expo` / `emphasized` / `standard` / `gentle`.
+
+  Framer Motion takes the same curves from `ease.*` in `src/lib/motion.ts`, along with the one
+  `useReducedMotion`. `tests/motion-policy.test.ts` fails on a hand-typed curve or a Framer +
+  CSS-transition fight.
+- **Vocabulary:** `src/components/ui` (`Section`, `SectionHeading`, `TextLink`, `Label`, `Arrow`,
+  `Reveal`, `ReadAlong`, `type`). Use them; don't hand-roll headings, labels or links.
+- **One review panel** (`src/components/review/ReviewSwitches.tsx`, off in production): page links,
+  design options and, on `/design-lab/human`, the headline candidates. A page hands it controls
+  through `headlineBridge.ts`; don't add a second floating picker. Add a newly designed page to
+  `REVIEW_PAGES`. `?picker=off` hides it. Check: `node scripts/check-tagline-picker.mjs <base>`.
+- **Review switch:** `?design=human` (cookie; `?design=classic` turns it off; off in production)
+  sets `html[data-design="human"]` before first paint. The human mode is
+  `src/app/design-human.css`. Stylesheets imported by the root layout are site-wide by design;
+  `tests/page-css-scoping.test.ts` exempts exactly those. All switches live in
+  `src/lib/designSwitch.ts`; the server never reads their cookies (pages stay static).
+  - **Hand-drawn option:** `?hand=accents|full|off`, `?hand-font=caveat|patrick|kalam`
+    (`src/app/design-hand.css`, fonts self-hosted in `fonts-hand.css`). Fonts are matched to the
+    x-height of what they replace with `font-size-adjust` (Open Sans 0.54, Jenson 0.40). Marks
+    attach to `data-link-label`, `data-drawn-line`, `data-rule`, `data-hand-note`, `data-hand-circle`.
+  - **Compare panel** (`ReviewSwitches`, bottom-left) appears once any option is in use or with
+    `?review=1`; it flips the same cookies live.
+  - **A page whose new design is a different structure** renders both versions while the switch
+    is enabled (`data-design-only="classic|human"`, hidden by CSS); production renders only
+    classic. Services does this (`ServicesHuman`, content shared in `services/content.ts`); its
+    Calendly mounts via `WhenShown` so the hidden copy never loads. Classic Services was checked
+    pixel-identical to the previous build.
+  - **GOTCHA:** dev serves Services in EB Garamond, production in Jenson: services.css's
+    `@import` of the Google font is dropped by the production CSS bundle. Block that font before
+    pixel-diffing dev against a deployment.
+- **`node scripts/visual-snapshot.mjs capture|compare`** (`DESIGN=human` to capture with the switch
+  on): a pixel diff of 10 pages at 2 widths. Use it before and after any change meant to be
+  invisible, and capture the baseline twice to learn the noise floor. Known noise: the A/B
+  homepage, the About Google Slides embed, text anti-aliasing inside scroll reveals.
+- Plan and decisions: `docs/plans/design-system.md`.
+
+### Accessibility settings, site-wide (built 2026-11-30)
+A button above the chat widget opens a dialog of five switches: low motion, larger text, higher
+contrast, underlined links, wider text spacing, plus Reset. They apply on every page.
+- **One record, five attributes.** `localStorage['goinvo-access']` → `data-access-motion|text|
+  contrast|links|spacing` on `<html>`, written before first paint by `ACCESS_SCRIPT` (inline in the
+  root layout, so nothing flashes and pages stay static). Every visual difference is CSS keyed on
+  the attributes: `src/app/access.css` (unlayered, so it beats page stylesheets).
+- **Files:** `src/lib/accessPrefs.ts` (pure; the server root layout imports it, so it must never
+  import a React hook), `src/lib/useAccessPrefs.ts` (client store + hook),
+  `src/components/layout/AccessibilitySettings.tsx` (dialog + `AccessMotion`, which hands the
+  motion choice to Framer Motion).
+- **One hook decides reduced motion:** `useReducedMotion` from `@/lib/motion` (the visitor's choice,
+  else the system). Never import it from `framer-motion`; `tests/access-prefs.test.ts` fails if a
+  file does, if the inline script and the store disagree, or if an attribute has no CSS.
+- **Adding a setting:** a key in `AccessPrefs`, `ACCESS_ATTRIBUTES`, the inline script, a block in
+  `access.css`, a row in the dialog. Higher contrast only overrides colour TOKENS, so a hard-coded
+  hex does not follow it. A dark `Section` sets its own tokens INLINE, so `access.css` overrides
+  them with `!important` under `[data-tone='dark']` (the one place that stayed under 7:1).
+- **Short windows:** under 480px of prototype height, the homepage's key-moment labels move beside
+  the prototype when there is room (`home-story/annotationLayout.ts`,
+  `tests/annotation-layout.test.ts`). Ipsos Facto at 1100×700 has no room and keeps the old layout.
+- **Heading levels:** CMS articles pick heading tags for their look (h3 under the h1, h4 under an
+  h2). `HeadingOutline` sets `aria-level` where a tag skips a level (pure rule + tests:
+  `src/lib/headingOutline.ts`, `tests/heading-outline.test.ts`). Tags and styles are untouched.
+- **Gotcha:** low motion gives every transition 0.01ms, so a style change lands ONE FRAME later. A
+  browser check that reads a computed style in the same tick sees the old value (it failed 12
+  homepage checks); wait for the value instead.
+
 **When fixing a rendering/layout bug, run the detector against PRODUCTION first.** A checker
 that doesn't fail on the broken site isn't evidence of anything. Both checkers above earned
 their keep that way — and both produced large batches of FALSE positives first (a DOM
 ancestor-walk for contrast; counting deliberate `overflow: hidden` crops), so confirm a
 failure visually before treating it as real.
+
+## Homepage concept "the story" — /home-story (built 2026-11-03, not shipped)
+
+Direction D ("AI knows how software works. We know how people do.") told with FELINES'
+(plig-framework) scroll grammar: pinned stages, scroll-scrubbed beats, a cream fill that inverts
+the hero, words that brighten as you read, detail on demand. Unlisted + noindex; new files only
+(`src/components/home-story/*`, `src/app/(main)/home-story/page.tsx`) — the live A/B homepage is
+untouched. Copy is all already-published claims (`storyContent.ts`). Three silent failures it hit:
+- **Never hand `useScroll` progress straight to `useTransform` → opacity.** framer offloads that to
+  native scroll timelines, which got the range wrong (layers stuck at opacity 1 at 83% through,
+  while JS-driven clip-paths moved). `StickyStage` passes `useTransform(p, v => v)` instead.
+- **A negative IntersectionObserver margin shrinks the SIDES too.** `'-80px'` excluded x<80 on a
+  390px phone, so left-gutter content never revealed. Use `'-80px 0px'`. (`useScrollReveal`'s
+  default `'-60px'` has the same latent bug for narrow elements near a phone's edge.)
+- **Reduced motion may change values, never markup** — branching DOM on `useReducedMotion()`
+  causes a hydration mismatch (the server can't know the preference).
 
 ## Ported CSS: globals.css vs the 22 per-page stylesheets
 
@@ -1263,3 +1410,24 @@ and stores them on the channel so they can default a calendar item's `publishAt`
   `src/lib/marketing/postingTimeSchedule.ts` so the Studio client doesn't bundle the Anthropic SDK.
 - **Verified** live: all 7 channels researched + stored (Instagram → Wed 12:00 ET carousel), Channels
   panel render screenshot-verified, calendar button shows the next recommended day.
+
+## The human design is the site default (2026-11-30)
+
+`humanIsDefault` in `src/lib/designSwitch.ts` (on unless `NEXT_PUBLIC_DESIGN_DEFAULT=classic`):
+the server renders `data-design="human"`; `/` is the human homepage (`HomeStory variant="human"`),
+and in production `/services` and `/contact` render only their human versions. Rollback: set
+`NEXT_PUBLIC_DESIGN_DEFAULT=classic` and redeploy (env is baked at build), or a Vercel rollback.
+
+- `src/proxy.ts` skips `/` while human is the default: the classic homepage experiments
+  (`/__exp/<code>`) do not run on the new homepage. Without that skip, production would keep
+  serving the classic homepage through the rewrite.
+- The review panel, headline picker and `?design=` switch stay off in production. Off production,
+  `?design=classic` stores `goinvo-design=classic` and removes the attribute.
+- Homepage search section renders only where `homeSearchEnabled()` is true (previews, or
+  `HOME_AI_SEARCH=1` in production, which also needs `ANTHROPIC_API_KEY`). Without it the section and
+  its "Describe yours" prompt are left out, so nobody meets a search that 404s.
+- The opening must fit one short-laptop screen (1265×714): a subline over ~105 characters adds a
+  line and fails `scripts/verify-human-home-story.mjs`. Run that script against
+  `/design-lab/human` (it asserts noindex); `/` is the same component, indexed.
+- The evidence section follows the situation picked in the opening (`evidenceLens` in
+  `HumanHome.tsx`): heading, lead, and which published result comes first.

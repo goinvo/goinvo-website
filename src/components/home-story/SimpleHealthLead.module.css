@@ -1,0 +1,10 @@
+.print {
+  animation: drift 4.8s ease-in-out both;
+}
+@keyframes drift {
+  from { transform: translate(-10px, 5px); }
+  to { transform: translate(5px, -3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .print { animation: none; }
+}

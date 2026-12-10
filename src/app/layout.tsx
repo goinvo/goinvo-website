@@ -5,8 +5,19 @@ import { JsonLd } from '@/components/seo/JsonLd'
 // @font-face rules Google serves, from our origin, so no page waits on two extra origins.
 import './fonts.css'
 import './globals.css'
+import './design-human.css'
+import './fonts-hand.css'
+import './design-hand.css'
+import './access.css'
+import { ACCESS_SCRIPT } from '@/lib/accessPrefs'
+import { designSwitchEnabled, humanIsDefault, DESIGN_SWITCH_SCRIPT, HOME_ARM_SCRIPT } from '@/lib/designSwitch'
+import { ReviewSwitches, HandFilters } from '@/components/review/ReviewSwitches'
 
 const FONT_STYLESHEETS = [`https://use.typekit.net/${siteConfig.typekitId}.css`]
+
+// Review switches (the "human" design, the hand-drawn option): see src/lib/designSwitch.ts.
+// They set attributes on <html> before first paint, so the server never reads a cookie
+// (pages stay static) and nothing flashes. Off in production.
 
 export const metadata: Metadata = {
   title: {
@@ -62,8 +73,12 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" data-design={humanIsDefault ? 'human' : undefined} suppressHydrationWarning>
       <head>
+        {/* The visitor's accessibility settings, applied before first paint. */}
+        <script dangerouslySetInnerHTML={{ __html: ACCESS_SCRIPT }} />
+        {!humanIsDefault && <script dangerouslySetInnerHTML={{ __html: HOME_ARM_SCRIPT }} />}
+        {designSwitchEnabled && <script dangerouslySetInnerHTML={{ __html: DESIGN_SWITCH_SCRIPT }} />}
         {/* Preconnect to the font + image origins on the critical render path so
             the browser opens those TLS connections during HTML parse instead of
             discovering them late — recovers ~300ms of FCP/LCP. */}
@@ -166,6 +181,7 @@ export default function RootLayout({
           (e.g. ColorZilla's cz-shortcut-listen). */}
       <body className="font-sans text-black antialiased" suppressHydrationWarning>
         {children}
+        {designSwitchEnabled && <><HandFilters /><ReviewSwitches /></>}
       </body>
     </html>
   )

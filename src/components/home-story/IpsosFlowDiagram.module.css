@@ -1,0 +1,190 @@
+.track { position:relative; margin:0; height:390svh; }
+@media (pointer:coarse) {
+ .track[data-still=false] { --fixed-space:calc(100svh - var(--spacing-header-height,72px) + 16vh);height:calc(var(--fixed-space) + (390svh - var(--fixed-space)) / var(--story-speed,1)); }
+}
+.stage { --cue-inset:max(1.5rem,env(safe-area-inset-bottom)); position:sticky; top:var(--spacing-header-height,72px); height:calc(100svh - var(--spacing-header-height,72px)); display:grid; grid-template-areas:"art" "caption" "cue";grid-template-rows:minmax(0,1fr) auto calc(44px + var(--cue-inset)); grid-template-columns:minmax(0,1fr); align-items:center; }
+.art { grid-area:art; display:block; width:100%; height:100%; touch-action:pan-y; cursor:auto; }
+.scene {grid-area:art;position:relative;width:100%;height:100%;min-height:0;}
+.narration {grid-area:caption;display:grid;justify-items:center;padding:.5rem 0 1rem;}
+.narration p {grid-area:1/1;margin:0;max-width:56ch;text-align:center;text-wrap:balance;color:#f3f6f5;font:400 clamp(1.16rem,1.8vw,1.8rem)/1.18 var(--font-serif,serif);opacity:0;}
+.intro {position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90%,28ch);margin:0;text-align:center;text-wrap:balance;pointer-events:none;color:white;font:400 clamp(1.55rem,3.3vw,3.8rem)/1.12 var(--font-serif,serif);text-shadow:0 1px 5px #24434d,0 0 16px #24434d;}
+@supports (filter:blur(1px)) {
+ @media (update:fast) and (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .intro {filter:blur(var(--intro-blur));}
+ }
+}
+.track[data-still=true] .stage {height:auto;}
+.track[data-still=true] .scene {height:min(75svh,960px);}
+.track[data-still=true] .narration {gap:.65rem;}
+.track[data-still=true] .narration p {grid-area:auto;opacity:1;}
+.art[data-rotatable=true] {cursor:grab;}
+.art[data-rotatable=true]:active { cursor:grabbing; }
+.controls {grid-area:art;position:relative;width:100%;height:100%;pointer-events:none;}
+.rotate { pointer-events:auto;position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:clamp(44px,4vw,68px); height:clamp(44px,4vw,60px); color:#a9edef; cursor:pointer; }
+.rotate[data-side=left] {left:0;}
+.rotate[data-side=right] {right:0;}
+.rotate[data-side=left] svg {transform:scale(-1,-1);}
+.rotate[data-side=right] svg {transform:scaleY(-1);}
+.rotate svg {width:80%;height:auto;}
+.rotate:hover,.rotate:focus-visible {color:white;background:#315864;}
+.rotate:focus-visible {outline:2px solid currentColor;outline-offset:2px;}
+.cue button {min-height:44px;min-width:44px;color:#e1efef;cursor:pointer;font-size:.85rem;}
+.cue {grid-area:cue;justify-self:center;align-self:start;text-align:center;}
+.cue button {border-bottom:1px solid #95b5ba;}
+.track[data-still=true] {height:auto;}
+.track[data-still=true] .stage {position:relative;top:auto;}
+
+@media(max-width:700px) {
+ .track {margin-inline:-1rem;}
+ /* The drawing and its caption sit centred in the screen. The rotate arrows and the scroll
+    cue used to hold two empty rows (164px) under them, which pushed everything to the top. */
+ .stage {--cue-inset:calc(1rem + env(safe-area-inset-bottom));align-content:center;padding-bottom:4rem;grid-template-areas:"art" "caption";grid-template-rows:minmax(0,min(130vw,calc(100svh - var(--spacing-header-height,72px) - 14rem))) auto;}
+ .scene {transform:translateY(var(--intro-shift,0px));}
+ .controls .rotate {top:auto;bottom:0;transform:none;height:44px;width:52px;}
+ .cue {position:absolute;inset:auto 0 var(--cue-inset) 0;}
+ .controls .rotate svg {width:38px;}
+ .controls .rotate path {stroke-width:1.5px;}
+ .track[data-still=true] .stage {grid-template-rows:auto auto;padding-bottom:0;}
+ .track[data-still=true] .scene {height:min(84vw,55svh);}
+ .narration {padding-inline:1rem;}
+ /* The accessibility button is fixed 8px from the right edge and 48px wide. The caption stays centred and narrow enough
+    to pass it, and the pause button takes the matching spot on the left instead of a row of its own above the caption. */
+ .track[data-still=false] .narration {position:relative;}
+ .track[data-still=false] .narration p {max-width:calc(100% - 5.5rem);}
+ .track[data-still=false] .handoffTools {position:absolute;left:.25rem;top:.25rem;margin:0;}
+ .track[data-still=false] .narration .handoffTools ~ p {grid-area:1/1;}
+
+ .cue button {background:#24434d;padding:0 .4rem;}
+}
+
+.quoteKey {
+  grid-area:1/1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+  width:min(100%,25rem); gap:.35rem; margin:0 0 .75rem; padding:0; list-style:none;
+}
+.quoteKey button {
+  display:flex; width:100%; height:100%; min-height:44px; align-items:center; justify-content:center;
+  gap:.3rem; padding:.35rem .2rem; border:1px solid #a1b7ba; border-radius:.5rem;
+  background:#2c4e58; color:#fff; cursor:pointer; text-align:start;
+  font:550 .8125rem/1.2 var(--font-sans,sans-serif);
+}
+.quoteKey span {
+  flex:none; display:grid; place-items:center; width:1.05rem; height:1.05rem; border-radius:50%;
+  background:#ffdec3; color:#18353d; font:650 .6875rem/1 system-ui,sans-serif;
+}
+.quoteKey button[aria-pressed=true] {
+  background:#ffdec3; border-color:#ffdec3; color:#18353d; font-weight:700;
+  box-shadow:inset 0 -3px #b87549;
+}
+.quoteKey button[aria-pressed=true] span {background:#24434d;color:white;}
+.quoteKey button:focus-visible {outline:2px solid #a9edef;outline-offset:2px;}
+.narration .quoteKey ~ p {grid-area:2/1;}
+
+.formArrival {animation:handoffForm 5.5s ease-out infinite;}
+.fieldImpact {animation:handoffImpact 5.5s linear infinite;}
+.typed {animation:handoffType 5.5s steps(1,end) infinite;opacity:0;}
+@keyframes handoffForm {0%,12% {opacity:0;transform:translateY(5px);} 24%,100% {opacity:1;transform:translateY(0);}}
+@keyframes handoffImpact {0%,38%,49%,100% {transform:translateX(0);} 40%,47% {transform:translateX(3px);}}
+@keyframes handoffType {0%,61%,95%,100% {opacity:0;} 62%,94% {opacity:1;}}
+
+.gridHandoff text {fill:#203e48;font:500 11px ui-monospace,monospace;}
+.gridHandoff .value {font:600 12px ui-monospace,monospace;}
+.flyingValue {animation:gridFlight 5.5s ease-in-out infinite;}
+@keyframes gridFlight {
+  0%,8%,100% {opacity:0;transform:translate(0,0);}
+  15% {opacity:1;transform:translate(0,0);}
+  39%,46% {opacity:1;transform:translate(var(--flight-x),var(--flight-y));}
+  43%,56%,99% {transform:translate(var(--recoil-x),var(--recoil-y));}
+  56%,99% {opacity:0;}
+}
+.gridHandoff[data-paused=true] * {animation-play-state:paused;}
+.gridHandoff[data-still-example=true] * {animation:none;}
+.gridHandoff[data-still-example=true] .typed {opacity:1;}
+.gridHandoff[data-still-example=true] .flyingValue {display:none;}
+.handoffTools {grid-area:1/1;display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem;margin:0 0 .3rem;}
+.handoffTools button,.stillHandoff {min-height:36px;cursor:pointer;font:550 .8rem var(--font-sans,sans-serif);color:#ffcdc5;}
+.handoffTools button[aria-pressed=true] {text-decoration:underline;text-underline-offset:.3em;}
+.narration .handoffTools ~ p {grid-area:2/1;}
+.track[data-still=true] .narration p {grid-area:auto;}
+.stillHandoff {display:block;margin:.5rem auto;}
+
+@media(min-width:701px) {
+  .stage {--rotation-gutter:clamp(52px,5vw,84px);}
+  .scene {width:calc(100% - 2 * var(--rotation-gutter));justify-self:center;}
+}
+
+.frictionChoices {display:flex;align-items:stretch;justify-content:center;gap:4px;}
+.frictionChoices button {min-height:44px;border:1px solid #799497;border-radius:4px;padding:.25rem .65rem;color:#eef4f4;}
+.frictionChoices button[aria-pressed=true] {background:#ffcdc5;border-color:#ffcdc5;color:#203e48;text-decoration:none;}
+.exampleControls {position:absolute;inset:auto 0 0 auto;display:flex;align-items:center;gap:.4rem;}
+.exampleControls button {display:grid;place-items:center;min-height:44px;min-width:44px;color:#dceaea;font:550 .8rem var(--font-sans,sans-serif);cursor:pointer;}
+.exampleControls button:first-child {text-decoration:underline;text-underline-offset:.2em;}
+.gridHandoff .oldValue {font:600 12px ui-monospace,monospace;animation:oldValue 5.5s steps(1,end) infinite;}
+@keyframes oldValue {0%,100% {opacity:1;} 60%,99% {opacity:0;}}
+.gridHandoff[data-still-example=true] .oldValue {opacity:0;animation:none;}
+.gridHandoff[data-paused=true] .oldValue {animation-play-state:paused;}
+
+.frictionChoices {flex-wrap:wrap;column-gap:clamp(.6rem,2vw,1.5rem);row-gap:0;}
+.frictionChoices button,.quoteKey button {border:0;border-radius:0;background:transparent;color:#e1efef;padding:.25rem .15rem;text-decoration:underline;text-underline-offset:.4em;text-decoration-color:#819a9e;}
+.frictionChoices button[aria-pressed=true],.quoteKey button[aria-pressed=true] {background:transparent;color:white;box-shadow:none;text-decoration:underline;text-decoration-color:currentColor;text-decoration-thickness:3px;}
+.quoteKey button[aria-pressed=true] span {background:#ffdec3;color:#18353d;}
+.frictionChoices button:focus-visible {outline:2px solid currentColor;}
+@media(max-width:700px){.frictionChoices {display:grid;grid-template-columns:repeat(2,auto);}}
+.gridHandoff[data-friction=stale] .flyingValue {animation:revisionPulse 5.5s ease infinite;}
+@keyframes revisionPulse {0%,100% {opacity:.4;} 25%,80% {opacity:1;} 35% {transform:translateY(-5px);}}
+.gridHandoff[data-friction=approval] .flyingValue {animation:approvalWait 5.5s ease-in-out infinite;}
+@keyframes approvalWait {0%,12% {opacity:0;transform:translate(var(--flight-x),var(--flight-y));} 20% {opacity:1;transform:translate(var(--flight-x),var(--flight-y));} 45%,62% {transform:translate(0,0);} 80%,100% {opacity:0;transform:translate(var(--flight-x),var(--flight-y));}}
+@keyframes findField {0%,12% {transform:translate(0,0);} 38%,52% {transform:translate(var(--flight-x),calc(var(--flight-y) - 42px));} 70%,100% {transform:translate(var(--flight-x),var(--flight-y));} 70% {opacity:1;} 77%,100% {opacity:0;}}
+.wrongSlot {animation:wrongField 5.5s linear infinite;}
+@keyframes wrongField {40%,50% {opacity:.45;} }
+.reconciled {animation:resolveField 5.5s steps(1,end) infinite;}
+@keyframes resolveField {0%,70%,100% {opacity:0;} 71%,99% {opacity:1;}}
+.gridHandoff[data-mode=manual][data-paused=true] * {animation-play-state:paused;}
+.gridHandoff[data-mode=manual][data-still-example=true] * {animation:none;}
+
+.exampleControls {pointer-events:auto;}
+.handoffTools .exampleControls {position:static;}
+
+.art [data-scenario][role=button] {cursor:pointer;}
+.art [data-scenario][data-paused=true] * {animation-play-state:paused;}
+
+.art [data-window] text {font-family:var(--font-sans,sans-serif);}
+.chipBounce {animation:gridFlight 5.5s ease-in-out infinite;}
+.chipHop {animation:chipHop 5.5s ease infinite;}
+@keyframes chipHop {0%,14%,28%,100% {transform:translateY(0);} 21% {transform:translateY(-7px);}}
+.from20 {animation:from20 5.5s steps(1,end) infinite;}
+.until20 {animation:until20 5.5s steps(1,end) infinite;}
+@keyframes until20 {0%,19% {opacity:1;} 20%,100% {opacity:0;}}
+@keyframes from20 {0%,19% {opacity:0;} 20%,100% {opacity:1;}}
+.from40 {animation:from40 5.5s steps(1,end) infinite;}
+.until40 {animation:until40 5.5s steps(1,end) infinite;}
+@keyframes from40 {0%,39% {opacity:0;} 40%,100% {opacity:1;}}
+@keyframes until40 {0%,39% {opacity:1;} 40%,100% {opacity:0;}}
+.from62 {animation:from62 5.5s steps(1,end) infinite;}
+.until62 {animation:until62 5.5s steps(1,end) infinite;}
+@keyframes from62 {0%,61% {opacity:0;} 62%,100% {opacity:1;}}
+@keyframes until62 {0%,61% {opacity:1;} 62%,100% {opacity:0;}}
+.from14 {animation:from14 5.5s steps(1,end) infinite;}
+@keyframes from14 {0%,13% {opacity:0;} 14%,100% {opacity:1;}}
+.from78 {animation:from78 5.5s steps(1,end) infinite;}
+@keyframes from78 {0%,77% {opacity:0;} 78%,100% {opacity:1;}}
+.asking {animation:asking 5.5s steps(1,end) infinite;}
+@keyframes asking {0%,21% {opacity:0;} 22%,77% {opacity:1;} 78%,100% {opacity:0;}}
+.waiting {animation:waiting 5.5s steps(1,end) infinite;}
+@keyframes waiting {0%,29% {opacity:0;} 30%,48% {opacity:1;} 49%,100% {opacity:0;}}
+.spin {transform-box:fill-box;transform-origin:100% 100%;animation:spin 1s linear infinite;}
+@keyframes spin {to {transform:rotate(360deg);}}
+.arrive {animation:arrive 5.5s ease-out infinite;}
+@keyframes arrive {0%,48% {opacity:0;transform:translateX(14px);} 55%,100% {opacity:1;transform:translateX(0);}}
+.scan {animation:scan 5.5s linear infinite;}
+@keyframes scan {0%,56% {opacity:0;transform:translateY(0);} 57% {opacity:.9;transform:translateY(0);} 66% {opacity:.9;transform:translateY(46px);} 75% {opacity:.9;transform:translateY(0);} 76%,100% {opacity:0;transform:translateY(0);}}
+.typist {opacity:0;animation:typist 5.5s steps(1,end) infinite;}
+@keyframes typist {0%,58% {opacity:0;} 59%,96% {opacity:1;} 97%,100% {opacity:0;}}
+.staleBlink {animation:staleBlink 5.5s ease infinite;}
+@keyframes staleBlink {0%,62%,76%,88%,100% {opacity:1;} 70%,82%,94% {opacity:.35;}}
+.waitPulse {animation:waitPulse 5.5s ease infinite;}
+@keyframes waitPulse {0%,28%,44%,60%,72%,100% {opacity:1;} 36%,52%,68% {opacity:.3;}}
+.escalate {animation:escalate 5.5s ease-in-out infinite;}
+@keyframes escalate {0%,10%,88%,100% {transform:translate(0,0);} 28%,72% {transform:translate(var(--flight-x),var(--flight-y));}}
+.mismatch {opacity:0;animation:mismatch 5.5s steps(1,end) infinite;}
+@keyframes mismatch {0%,38% {opacity:0;} 39%,58% {opacity:1;} 59%,100% {opacity:0;}}
+.gridHandoff[data-still-example=true] .mismatch {display:none;}

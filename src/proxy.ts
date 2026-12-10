@@ -9,14 +9,18 @@ import {
 } from '@/lib/experiments/visitor'
 import {
   getExperimentRewritePath,
+  getStoryRewritePath,
   shouldProxyMarketingExperiment,
 } from '@/lib/experiments/proxy'
 import { getForcedExperimentVariant } from '@/lib/experiments/registry'
+import { HOME_ARM_COOKIE, humanIsDefault } from '@/lib/designSwitch'
 
 const visitorCookieMaxAge = 60 * 60 * 24 * 365
 
 export async function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname
+  // With the human design as the default the homepage is one page and no test runs on it.
+  if (humanIsDefault && pathname === '/') return NextResponse.next()
   if (!shouldProxyMarketingExperiment(pathname, request.method)) {
     return NextResponse.next()
   }
@@ -35,7 +39,9 @@ export async function proxy(request: NextRequest) {
   }
   const code = await serialize(marketingExperimentFlags, values, secret)
   const url = request.nextUrl.clone()
-  url.pathname = getExperimentRewritePath(pathname, code)
+  const storyIndex = marketingExperimentFlags.findIndex((flag) => flag.key === 'home-story-variant')
+  const homeArm = pathname === '/' && storyIndex >= 0 ? (values[storyIndex] === 'story' ? 'story' : 'control') : null
+  url.pathname = homeArm === 'story' ? getStoryRewritePath(code) : getExperimentRewritePath(pathname, code)
 
   const requestHeaders = new Headers(request.headers)
   requestHeaders.set(MARKETING_VISITOR_HEADER, visitorId)
@@ -52,6 +58,16 @@ export async function proxy(request: NextRequest) {
     sameSite: 'lax',
     secure: process.env.NODE_ENV === 'production',
   })
+
+  // JS-readable, so the story arm's design is on <html> before first paint (HOME_ARM_SCRIPT).
+  if (homeArm) {
+    response.cookies.set(HOME_ARM_COOKIE, homeArm, {
+      path: '/',
+      maxAge: visitorCookieMaxAge,
+      sameSite: 'lax',
+      secure: process.env.NODE_ENV === 'production',
+    })
+  }
 
   // Persist the assigned home-2026 variant in a JS-readable cookie so the
   // canonical (CDN-cached) homepage can fire experiment_exposure client-side,

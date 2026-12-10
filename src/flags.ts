@@ -131,5 +131,31 @@ export const homeHeroVariant = flag<HomeHeroVariant, MarketingFlagEntities>({
   decide: ({ entities }) => assignHomeHeroVariant(entities?.visitor?.id),
 })
 
-export const marketingExperimentFlags = [home2026Variant, homeShopSectionVariant, homeHeroVariant] as const
+export type HomeStoryVariant = 'control' | 'story'
+
+// A fresh seed keeps this test independent of the hero test's cohorts.
+export function assignHomeStoryVariant(visitorId?: string): HomeStoryVariant {
+  if (!visitorId) return 'control'
+  const input = `home-story-variant:${visitorId}`
+  let hash = 2166136261
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i)
+    hash = Math.imul(hash, 16777619)
+  }
+  return (hash >>> 0) % 100 < 50 ? 'control' : 'story'
+}
+
+export const homeStoryVariant = flag<HomeStoryVariant, MarketingFlagEntities>({
+  key: 'home-story-variant',
+  description: '50/50 homepage test: the current homepage versus the story homepage with the reel.',
+  defaultValue: 'control',
+  options: [
+    { value: 'control', label: 'Current homepage' },
+    { value: 'story', label: 'Story homepage with the reel' },
+  ],
+  identify: identifyMarketingVisitor,
+  decide: ({ entities }) => assignHomeStoryVariant(entities?.visitor?.id),
+})
+
+export const marketingExperimentFlags = [home2026Variant, homeShopSectionVariant, homeHeroVariant, homeStoryVariant] as const
 
