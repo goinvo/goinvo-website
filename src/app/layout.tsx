@@ -10,7 +10,7 @@ import './fonts-hand.css'
 import './design-hand.css'
 import './access.css'
 import { ACCESS_SCRIPT } from '@/lib/accessPrefs'
-import { designSwitchEnabled, humanIsDefault, DESIGN_SWITCH_SCRIPT } from '@/lib/designSwitch'
+import { designSwitchEnabled, humanIsDefault, DESIGN_SWITCH_SCRIPT, HOME_ARM_SCRIPT } from '@/lib/designSwitch'
 import { ReviewSwitches, HandFilters } from '@/components/review/ReviewSwitches'
 
 const FONT_STYLESHEETS = [`https://use.typekit.net/${siteConfig.typekitId}.css`]
@@ -77,6 +77,7 @@ export default function RootLayout({
       <head>
         {/* The visitor's accessibility settings, applied before first paint. */}
         <script dangerouslySetInnerHTML={{ __html: ACCESS_SCRIPT }} />
+        {!humanIsDefault && <script dangerouslySetInnerHTML={{ __html: HOME_ARM_SCRIPT }} />}
         {designSwitchEnabled && <script dangerouslySetInnerHTML={{ __html: DESIGN_SWITCH_SCRIPT }} />}
         {/* Preconnect to the font + image origins on the critical render path so
             the browser opens those TLS connections during HTML parse instead of

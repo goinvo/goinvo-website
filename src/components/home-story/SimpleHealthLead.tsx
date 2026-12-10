@@ -277,7 +277,7 @@ function ProjectHelix({ progress, scroll, low, opacity }: { progress: number[]; 
 
 // The reel is the whole lead. The slides that used to follow it (three points, the helix of clients, the figures) repeat what the reel says.
 export function SimpleHealthLead({ low }: { low:boolean }) {
-  return <section id="lead" data-simple-health aria-label="Healthcare design at GoInvo" className="-mx-7 pt-[var(--spacing-header-height,50px)] md:mx-0">
+  return <section id="lead" data-experiment-section="hero" data-simple-health aria-label="Healthcare design at GoInvo" className="-mx-7 pt-[var(--spacing-header-height,50px)] md:mx-0">
     <div data-studio-work className="relative h-[calc(100svh-var(--spacing-header-height,50px))] min-h-[20rem]">
       <ReelPlayer low={low} away={false} />
     </div>
@@ -315,7 +315,7 @@ export function SimpleHealthLeadWithSlides({ low }: { low:boolean }) {
   const introOpacity=Math.max(0,1-scroll/.5)
   const reelOpacity=Math.max(0,1-points*2)
   const pointsOpacity=Math.max(0,points*2-1)
-  return <section ref={track} id="lead"  data-simple-health
+  return <section ref={track} id="lead" data-experiment-section="hero" data-simple-health
     className="-mx-7 bg-tertiary text-white md:mx-0">
     {/* After the video slide nothing runs off the right edge, so the whole composition moves right until the side margins match. */}
     <div ref={stage} style={{['--shift' as string]:points}} className="sticky top-[var(--spacing-header-height,50px)] flex min-h-[calc(100svh-var(--spacing-header-height,50px))] flex-col justify-center overflow-hidden px-4 py-4 md:grid md:grid-cols-[minmax(0,.5fr)_minmax(0,1.6fr)] md:items-center md:content-center md:gap-x-[3.5vw] md:py-6 md:pl-[calc(4vw+var(--shift)*5vw)] md:pr-0">

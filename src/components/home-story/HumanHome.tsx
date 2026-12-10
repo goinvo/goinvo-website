@@ -557,8 +557,9 @@ const evidenceLens: Partial<Record<PrototypeId, { heading: string; lead: string;
 
 function Evidence({ low, selected, heading, lead }: { low: boolean; selected: PrototypeId; heading?: string; lead?: string }) {
   const lens = { ...(evidenceLens[selected] ?? evidenceLens.clinical!), ...(heading ? { heading } : {}), ...(lead !== undefined ? { lead } : {}) }
-  const scenes = [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
-  return <><Section id="evidence" data-lens={selected} aria-labelledby="evidence-title">
+  // With its own heading the list keeps its written order; the lens only leads with the closest result under a lens heading.
+  const scenes = heading ? humanEvidence : [...humanEvidence].sort((a, b) => Number(b.id === lens.first) - Number(a.id === lens.first))
+  return <><Section id="evidence" data-experiment-section="evidence" data-lens={selected} aria-labelledby="evidence-title">
     <div className="grid gap-8 md:grid-cols-2 md:items-end md:gap-16">
       <SectionHeading key={selected} id="evidence-title" sweep reduced={low} text={lens.heading} className="max-w-[14ch]" />
       {lens.lead && <p className={cn('m-0 max-w-[44ch]', type.lead)}>{lens.lead}</p>}
@@ -579,7 +580,7 @@ function Contact({ selected, asked, outcomes }: { selected: PrototypeId; asked: 
   const challenge = prototypeScenes.find(item => item.id === selected)?.challenge || 'A new project'
   const note = projectNoteHref('info@goinvo.com', challenge, asked)
   return (
-    <Section spacing="none" aria-label="Contact" id="contact" className="scroll-mt-24 pb-7 pt-24 md:pt-36">
+    <Section spacing="none" aria-label="Contact" id="contact" data-experiment-section="contact" className="scroll-mt-24 pb-7 pt-24 md:pt-36">
       <div className="grid items-start gap-10 md:grid-cols-2 md:gap-16">
         {outcomes ? <Reveal style="settle" duration={0.7}><SectionHeading text="Talk to us" className="max-w-[13ch]" /></Reveal> : <Reveal style="settle" duration={0.7}><SectionHeading text="What are you working on?" className="max-w-[13ch]" /><p className={cn('mb-0 mt-7 max-w-[34ch]', type.body)}>A question or a rough idea is enough. No meeting required.</p><p className={cn('mb-0 mt-7', type.label)}>Prefer to talk? <InlineLink href="https://calendly.com/goinvo/open-office-hours">Book a conversation.</InlineLink></p></Reveal>}
         <div data-inquiry-form><ContactFormEmbed showHeader={false} variant="inline" message={asked || undefined} /><p className={cn('mb-0 mt-4', type.label)}>Or <InlineLink href={note}>send a project note by email</InlineLink>.</p></div>
@@ -588,7 +589,7 @@ function Contact({ selected, asked, outcomes }: { selected: PrototypeId; asked: 
   )
 }
 
-export function HumanHome({ work, search = true }: { work?: string; search?: boolean }) {
+export function HumanHome({ work, search = true, hero }: { work?: string; search?: boolean; /** The lead when the address names none. */ hero?: string }) {
   // SSR and no-script output are the complete, still composition. Motion is an
   // enhancement after checking OS preference, the review URL, and saved choice.
   // The choice itself is the site's accessibility setting (src/lib/accessPrefs.ts).
@@ -614,7 +615,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
   // Review branch: the five-section outcomes structure is the default here;
   // `?structure=classic` shows the page as it is on the main preview.
   const outcomes = params.get('structure') !== 'classic'
-  const simple = outcomes && params.get('hero') === 'simple'
+  const simple = outcomes && (params.get('hero') ?? hero) === 'simple'
   const evidence = <Evidence low={low} selected={selected} heading="Actual work. Actual outcomes." lead="" />
   const showPicker = ready && !outcomes && taglinePickerEnabled && params.get('picker') !== 'off'
   const subline = sublineFor(sublineKey, headline)
@@ -671,7 +672,7 @@ export function HumanHome({ work, search = true }: { work?: string; search?: boo
             <HealthStoryLead low={low} simple={simple} />
             {simple && evidence}
             {simple && <Divider className="my-0 px-5 pt-20 md:px-(--page-gutter) md:pt-28" />}
-            <section aria-labelledby="human-title">
+            <section aria-labelledby="human-title" data-experiment-section="selected-work">
             <Work title={simple ? 'Untangling complexity and building clarity.' : 'Decades of experience.\nA new speed of design.'} low={low || largerText} ready={ready} selected={selected} choose={choose} view={view} chooseView={chooseView} headline={headline} subline={subline} />
             {simple && <Divider className="my-0 px-5 md:px-(--page-gutter)" />}
             <div className="mx-auto max-w-4xl px-5 py-12 md:px-12 md:py-20"><WorkQuote speaker="moon" /></div>

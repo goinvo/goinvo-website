@@ -1,12 +1,13 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { navItems } from '@/lib/config'
 import { cn } from '@/lib/utils'
 import { humanIsDefault } from '@/lib/designSwitch'
+import { readHomeArm, subscribeHomeArm } from '@/components/home/HomeArm'
 import { trackNavClick } from '@/lib/analytics'
 
 export function Header() {
@@ -74,7 +75,8 @@ export function Header() {
 
   // The homepage study keeps its own contact section: there the button says
   // "Let's talk" and goes to it. Everywhere else it is the usual Contact page.
-  const onHumanHome = pathname === '/design-lab/human' || (humanIsDefault && pathname === '/')
+  const storyArm = useSyncExternalStore(subscribeHomeArm, readHomeArm, () => false)
+  const onHumanHome = pathname === '/design-lab/human' || ((humanIsDefault || storyArm) && pathname === '/')
   const contact = onHumanHome ? { href: `${pathname}#contact`, label: 'Let’s talk' } : { href: '/contact', label: 'Contact' }
 
   const isActive = (href: string) =>

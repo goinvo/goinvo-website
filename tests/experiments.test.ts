@@ -16,6 +16,7 @@ import {
   home2026Experiment,
   homeShopSectionExperiment,
   homeHeroExperiment,
+  homeStoryExperiment,
   normalizeExperimentPath,
   validatePageExperimentRegistry,
   type PageExperiment,
@@ -114,7 +115,8 @@ describe('page experiment registry', () => {
       'present',
     ])
     // One running experiment on '/', each with a control variant -> valid.
-    expect(homeHeroExperiment.status).toBe('running')
+    expect(homeHeroExperiment.status).toBe('retired')
+    expect(homeStoryExperiment.status).toBe('running')
     expect(validatePageExperimentRegistry()).toEqual([])
   })
 
@@ -150,23 +152,25 @@ describe('page experiment registry', () => {
   })
 
   it('validates forced preview variant query params for the current experiment path', () => {
-    expect(getForcedExperimentVariant('/', new URLSearchParams(`${EXPERIMENT_FORCE_VARIANT_PARAM}=runway`))).toMatchObject({
-      experiment: homeHeroExperiment,
-      variant: 'runway',
+    expect(getForcedExperimentVariant('/', new URLSearchParams(`${EXPERIMENT_FORCE_VARIANT_PARAM}=story`))).toMatchObject({
+      experiment: homeStoryExperiment,
+      variant: 'story',
       source: 'variant-param',
     })
-    expect(getForcedExperimentVariant('/', new URLSearchParams('home-hero-runway-variant=control'))).toMatchObject({
-      experiment: homeHeroExperiment,
+    expect(getForcedExperimentVariant('/', new URLSearchParams('home-story-variant=control'))).toMatchObject({
+      experiment: homeStoryExperiment,
       variant: 'control',
       source: 'flag-key-param',
     })
-    expect(getForcedExperimentVariant('/', new URLSearchParams(`${EXPERIMENT_FORCE_ASSIGNMENT_PARAM}=home-hero-runway:runway`))).toMatchObject({
-      experiment: homeHeroExperiment,
-      variant: 'runway',
+    expect(getForcedExperimentVariant('/', new URLSearchParams(`${EXPERIMENT_FORCE_ASSIGNMENT_PARAM}=home-story-reel:story`))).toMatchObject({
+      experiment: homeStoryExperiment,
+      variant: 'story',
       source: 'assignment-param',
     })
     expect(getForcedExperimentVariant('/', new URLSearchParams(`${EXPERIMENT_FORCE_VARIANT_PARAM}=missing`))).toBeNull()
-    expect(getForcedExperimentVariant('/studio', new URLSearchParams(`${EXPERIMENT_FORCE_VARIANT_PARAM}=runway`))).toBeNull()
+    // The retired hero test can no longer be forced.
+    expect(getForcedExperimentVariant('/', new URLSearchParams(`${EXPERIMENT_FORCE_VARIANT_PARAM}=runway`))).toBeNull()
+    expect(getForcedExperimentVariant('/studio', new URLSearchParams(`${EXPERIMENT_FORCE_VARIANT_PARAM}=story`))).toBeNull()
   })
 
   it('builds shareable forced preview URLs while preserving custom query params', () => {

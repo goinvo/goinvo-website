@@ -4,9 +4,9 @@
  * The server never reads the cookies, so pages stay static, and every difference is
  * CSS keyed on the attributes. The switches are off in production.
  *
- * The human design is the site's default (`humanIsDefault`): the server renders
- * data-design="human" and each page renders its human version. To go back to the classic
- * site, set NEXT_PUBLIC_DESIGN_DEFAULT=classic and redeploy.
+ * The classic design is the site's default. With NEXT_PUBLIC_DESIGN_DEFAULT=human
+ * (`humanIsDefault`) the server renders data-design="human" and each page renders its
+ * human version. Without it, only the homepage test's story arm is human (HomeArm).
  *
  *   ?design=human|classic                 data-design="human"         design-human.css
  *   ?hand=accents|full|off                data-hand="accents|full"    design-hand.css
@@ -20,7 +20,12 @@
 export const designSwitchEnabled = process.env.VERCEL_ENV !== 'production'
 
 /** Which design a visitor gets with no review cookie. */
-export const humanIsDefault = process.env.NEXT_PUBLIC_DESIGN_DEFAULT !== 'classic'
+export const humanIsDefault = process.env.NEXT_PUBLIC_DESIGN_DEFAULT === 'human'
+
+/** The homepage test: the proxy writes the visitor's arm here, and the script below
+ * applies the story arm's design to the homepage before first paint. */
+export const HOME_ARM_COOKIE = 'goinvo-home-arm'
+export const HOME_ARM_SCRIPT = `(function(){try{var d=document.documentElement;if(location.pathname==='/'&&/(?:^|; )${HOME_ARM_COOKIE}=story/.test(document.cookie)){d.setAttribute('data-design','human');d.setAttribute('data-home-arm','story')}}catch(e){}})();`
 
 /** The homepage search costs a model call per query: previews have it, production only
  * once HOME_AI_SEARCH=1. Without it the homepage leaves the search section out. */

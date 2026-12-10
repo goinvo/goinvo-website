@@ -5,7 +5,7 @@
  * here to give it a prototype header.
  *
  * The stills live in public/design-lab/human/assets. The registry follows the site's
- * default design: off when the classic site is restored.
+ * default design: on only when the human design is the default (src/lib/designSwitch.ts).
  */
 export type PrototypeHeaderId = 'clinical' | 'prior' | 'facto'
 
@@ -28,7 +28,7 @@ const registry: Record<string, PrototypeHeader> = {
   'ipsos-facto': header('facto', 1920, 1273, '#03162d'),
 }
 
-const enabled = process.env.NEXT_PUBLIC_DESIGN_DEFAULT !== 'classic'
+const enabled = process.env.NEXT_PUBLIC_DESIGN_DEFAULT === 'human'
 
 export function prototypeHeaderFor(slug: string): PrototypeHeader | null {
   return enabled ? registry[slug] ?? null : null

@@ -4,10 +4,12 @@ import {
   home2026Variant,
   homeShopSectionVariant,
   homeHeroVariant,
+  homeStoryVariant,
   marketingExperimentFlags,
   type Home2026Variant,
   type HomeShopSectionVariant,
   type HomeHeroVariant,
+  type HomeStoryVariant,
 } from '@/flags'
 
 export type ExperimentPageKind = 'homepage' | 'vision'
@@ -83,7 +85,8 @@ export const homeHeroExperiment: PageExperiment<HomeHeroVariant> = {
   code: 'home-hero-runway',
   kind: 'homepage',
   targetPath: '/',
-  status: 'running',
+  // Ended 2026-12-09 when the story homepage test began. One test runs on a path.
+  status: 'retired',
   flagKey: homeHeroVariant.key,
   measurementKey: '2026-09-08-initial-v1',
   flag: homeHeroVariant,
@@ -93,7 +96,25 @@ export const homeHeroExperiment: PageExperiment<HomeHeroVariant> = {
   ],
 }
 
-export const pageExperiments = [home2026Experiment, homeShopSectionExperiment, homeHeroExperiment] as const
+/** The hero the current homepage shows while the story test runs. */
+export const HOME_STORY_CONTROL_HERO: HomeHeroVariant = 'runway'
+
+export const homeStoryExperiment: PageExperiment<HomeStoryVariant> = {
+  id: 'home-story-reel',
+  code: 'home-story-reel',
+  kind: 'homepage',
+  targetPath: '/',
+  status: 'running',
+  flagKey: homeStoryVariant.key,
+  measurementKey: '2026-12-09-initial-v1',
+  flag: homeStoryVariant,
+  variants: [
+    { key: 'control', label: 'Current homepage' },
+    { key: 'story', label: 'Story homepage with the reel' },
+  ],
+}
+
+export const pageExperiments = [home2026Experiment, homeShopSectionExperiment, homeHeroExperiment, homeStoryExperiment] as const
 
 export function normalizeExperimentPath(pathname: string) {
   if (!pathname || pathname === '/') return '/'

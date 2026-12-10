@@ -1,7 +1,8 @@
 import { generatePermutations } from 'flags/next'
 import { HomePageRenderer } from '@/components/home/HomePageRenderer'
 import { getMarketingFlagsSecret, marketingExperimentFlags } from '@/flags'
-import { getExperimentExposure, getPrecomputedExperimentVariant } from '@/lib/experiments/registry'
+import { HOME_STORY_CONTROL_HERO, getExperimentExposure, getPrecomputedExperimentVariant } from '@/lib/experiments/registry'
+import { HomeArm } from '@/components/home/HomeArm'
 import { ExperimentExposure } from '@/components/analytics/ExperimentExposure'
 import { metadata as homeMetadata } from '@/app/(main)/page'
 
@@ -24,16 +25,15 @@ export async function generateStaticParams() {
   return codes.map((code) => ({ code }))
 }
 
-// Resolve before rendering so the assigned hero is in the first HTML response.
+// The current homepage: the control arm of the story test, with one fixed hero.
 export default async function ExperimentHomePage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params
   const assignment = await getPrecomputedExperimentVariant('/', code)
-  // eslint-disable-next-line no-restricted-syntax -- Flags SDK values are not Sanity stega-encoded fields.
-  const heroVariant = assignment?.variant === 'runway' ? 'runway' : 'control'
   return (
     <>
-      {assignment && <ExperimentExposure experiment={getExperimentExposure(assignment.experiment, heroVariant, '/')} />}
-      <HomePageRenderer heroVariant={heroVariant} />
+      <HomeArm arm="control" />
+      {assignment && <ExperimentExposure experiment={getExperimentExposure(assignment.experiment, 'control', '/')} />}
+      <HomePageRenderer heroVariant={HOME_STORY_CONTROL_HERO} />
     </>
   )
 }

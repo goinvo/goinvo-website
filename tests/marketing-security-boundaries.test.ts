@@ -318,10 +318,10 @@ describe('marketing-plan session signatures', () => {
 
 describe('public experiment beacon validation', () => {
   const valid = {
-    experiment_id: 'home-hero-runway',
-    flag_key: 'home-hero-runway-variant',
-    measurement_key: '2026-09-08-initial-v1',
-    variant: 'runway',
+    experiment_id: 'home-story-reel',
+    flag_key: 'home-story-variant',
+    measurement_key: '2026-12-09-initial-v1',
+    variant: 'story',
     page_path: '/',
   }
 

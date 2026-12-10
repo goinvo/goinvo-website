@@ -17,6 +17,8 @@ import { SafeVisualEditing } from '@/components/sanity/SafeVisualEditing'
 import { DraftMutationRefresh } from '@/components/sanity/DraftMutationRefresh'
 import { HeadingOutline } from '@/components/layout/HeadingOutline'
 import { AccessibilitySettings, AccessMotion } from '@/components/layout/AccessibilitySettings'
+import { WhenStoryArm } from '@/components/home/HomeArm'
+import { designSwitchEnabled, humanIsDefault } from '@/lib/designSwitch'
 import './vision/determinants-of-health/determinants.css'
 
 export default async function MainLayout({
@@ -41,7 +43,8 @@ export default async function MainLayout({
           {children}
         </TransitionLayout>
       </AccessMotion>
-      <AccessibilitySettings />
+      {/* New with the human design: on the classic site only the story homepage has it. */}
+      {humanIsDefault || designSwitchEnabled ? <AccessibilitySettings /> : <WhenStoryArm><AccessibilitySettings /></WhenStoryArm>}
       <HeadingOutline />
       <GoogleAnalytics />
       <ChatWidgetLazy />

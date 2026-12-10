@@ -101,7 +101,7 @@ export function Voices({ low = false }: { low?: boolean }) {
   const { scrollYProgress } = useScroll({ target: wallRef, offset: ['start end', 'end start'] })
   const long = outcomesQuotes.quina, short = outcomesQuotes.gershfang
   const by = (q: { name: string; role: string }) => <figcaption className="mt-4 text-sm leading-snug"><strong className="block font-semibold">{q.name}</strong><span className="block text-gray">{q.role}</span></figcaption>
-  return <section data-voices aria-label="What clients say" className="-mx-7 grid items-center bg-tertiary-lightest md:mx-0 md:grid-cols-[1.7fr_1fr]">
+  return <section data-voices data-experiment-section="client-voices" aria-label="What clients say" className="-mx-7 grid items-center bg-tertiary-lightest md:mx-0 md:grid-cols-[1.7fr_1fr]">
     <a ref={wallRef} data-work-wall href="https://www.goinvo.com/work/" aria-label="See all the work" className="group relative block aspect-[4/3] overflow-hidden bg-tertiary focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-primary md:aspect-auto md:h-full md:min-h-[min(82svh,46rem)]">
       <div className="absolute left-1/2 top-1/2 flex w-[128%] -translate-x-1/2 -translate-y-1/2 -rotate-[9deg] items-center gap-[1.4%] transition-transform duration-700 ease-standard group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none">
         {wall.map((column, i) => <WallColumn key={i} column={column} progress={scrollYProgress} travel={[-26, 30, -16][i]} low={low} />)}
