@@ -447,8 +447,10 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
     const to = destination.current + direction * rotationStep
     destination.current = to
     if (low) { showAngle(to); return }
-    const start = performance.now()
+    // The first frame sets the clock, so the turn starts from zero.
+    let start = -1
     function tick(now: number) {
+      if (start < 0) start = now
       const t = Math.min(1,(now-start)/400)
       showAngle(mix(from,to,phase(t,0,1)))
       if (t < 1) turnFrame.current = requestAnimationFrame(tick)
