@@ -242,7 +242,7 @@ const FAILURE_TAXONOMY = [
   { id: 'F1', pattern: "Workflows don't survive reality", tell: 'Map the design against a real clinician day — does the happy path survive the first interruption, override, or edge case?', goinvo: 'GoInvo OSS / shipped workflow work' },
   { id: 'F2', pattern: 'Clinicians route around it', tell: 'Watch for the shadow workflow — the sticky note, the second screen, the export-to-Excel that means the tool lost.', goinvo: 'Workflow-native clinical UX' },
   { id: 'F3', pattern: 'Black box / no inspectable evidence', tell: 'Can a skeptical clinician see why the system said what it said before they trust it?', goinvo: '"Verify before you sign" — published, auditable work' },
-  { id: 'F4', pattern: 'Patient burden underestimated', tell: 'Count the taps, trips, and reading-level demands the design quietly pushes onto the patient.', goinvo: 'MA SNAP ~20%→70%, patient-facing redesigns' },
+  { id: 'F4', pattern: 'Patient burden underestimated', tell: 'Count the taps, trips, and reading-level demands the design quietly pushes onto the patient.', goinvo: 'MA SNAP 7%→70%, patient-facing redesigns' },
   { id: 'F5', pattern: 'Operational complexity', tell: 'Trace what has to go right operationally for the demo to become the deployed reality.', goinvo: 'Regulated-environment delivery' },
   { id: 'F6', pattern: 'Org-chart, not care', tell: 'Ask whose convenience the design optimizes — the care, or the reporting line that funded it.', goinvo: 'Senior, care-centered design judgment' },
   { id: 'F7', pattern: 'No path to shippable', tell: 'Is there a working prototype, or just PoC theater that never crosses into production?', goinvo: 'The literal Red Team promise — working prototype + risk map' },
