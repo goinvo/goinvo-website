@@ -312,7 +312,7 @@ export function HomeContent({ teamMembers }: HomeContentProps) {
           <Reveal style="slide-right">
             <div data-morph-card className="bg-white p-6 md:p-8 w-full md:w-[380px]">
               <h2 className="font-serif text-[1.75rem] leading-[2.0625rem] lg:text-[2.25rem] lg:leading-[2.625rem] font-semibold mb-6">
-                1 in 5 to 7 in 10<span className="text-primary font-serif">.</span>
+                7% to 70%<span className="text-primary font-serif">.</span>
               </h2>
               <div className="text-gray space-y-4">
                 <div>
@@ -320,7 +320,7 @@ export function HomeContent({ teamMembers }: HomeContentProps) {
                   <p>
                     750,000 Massachusetts residents relied on SNAP.
                     <br />
-                    About 1 in 5 applications came in online.
+                    Just 7% applied online.
                   </p>
                 </div>
                 <p>Fax. Mail. Walk-ins.</p>
@@ -330,17 +330,11 @@ export function HomeContent({ teamMembers }: HomeContentProps) {
                   More than a third came in online.
                 </p>
                 <p>
-                  <strong>July 2025:</strong>
+                  <strong>Then:</strong>
                   <br />
                   Nearly <strong>1,000,000</strong> people relied on SNAP.
                   <br />
                   <strong>70% of applications came in online.</strong>
-                </p>
-                <p className="text-sm">
-                  Source:{' '}
-                  <a href="https://www.mass.gov/lists/department-of-transitional-assistance-performance-scorecards" target="_blank" rel="noopener noreferrer" className="underline">
-                    Massachusetts DTA Performance Scorecards
-                  </a>
                 </p>
                 <p>
                   A million people didn&apos;t change.

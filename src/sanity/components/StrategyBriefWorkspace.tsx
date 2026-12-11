@@ -73,7 +73,7 @@ const PILLARS: Array<{ lead?: boolean; claim: string; proof: ReactNode }> = [
   },
   {
     claim: 'We ship in regulated environments, with the numbers public.',
-    proof: 'MA SNAP ~20%→70%, NIH All of Us, 160M+ people impacted, CodeRyte $146M exit, Ipsos Facto.',
+    proof: 'MA SNAP 7%→70%, NIH All of Us, 160M+ people impacted, CodeRyte $146M exit, Ipsos Facto.',
   },
   {
     claim: 'Healthcare-only for 20 years.',

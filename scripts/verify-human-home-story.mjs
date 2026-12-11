@@ -350,7 +350,7 @@ try {
     check(await page.$$eval('#proof ul img', els => els.length === 12 && els.every(el => el.complete && el.naturalWidth > 0 && el.alt)), `${width}: twelve real client logos`)
     await page.evaluate(() => document.querySelector('#evidence').scrollIntoView()); await pause(800)
     const people = await page.$$eval('[data-evidence-row]', els => ({ rows: els.length, outcomes: els.map(el => el.querySelector('[data-evidence-outcome]').textContent), links: els.map(el => el.querySelector('a').href), images: els.map(el => el.querySelector('img').alt) }))
-    check(people.rows === 3 && [...people.outcomes].sort().join('|') === '200%|20% → 70%|90+%' && people.links.every(href => href.startsWith('https://www.goinvo.com/work/')) && people.images.every(Boolean), `${width}: three large-organization cases with published outcomes ${JSON.stringify(people)}`)
+    check(people.rows === 3 && [...people.outcomes].sort().join('|') === '200%|7% → 70%|90+%' && people.links.every(href => href.startsWith('https://www.goinvo.com/work/')) && people.images.every(Boolean), `${width}: three large-organization cases with published outcomes ${JSON.stringify(people)}`)
     check(await page.$('#studio') === null, `${width}: "Small by design" is gone`)
     await page.screenshot({ path: path.join(out, `evidence-${width}.png`) })
     check(await page.$eval('#contact a[href^="https://calendly.com/"]', el => el.textContent.includes('Book a conversation')), `${width}: booking remains a secondary option`)

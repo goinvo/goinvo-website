@@ -131,9 +131,8 @@ export const JOURNEYS: Journey[] = [
     ],
     engagement: { name: launch.name, length: launch.rows[0], team: launch.rows[1], investment: launch.price, href: '#book', cta: 'Talk about a launch' },
     outcome: {
-      figure: '20% → 70%',
-      result: 'of SNAP applications online, 2017 to July 2025.',
-      source: { label: 'state scorecards', href: 'https://www.mass.gov/lists/department-of-transitional-assistance-performance-scorecards' },
+      figure: '7% → 70%',
+      result: 'of SNAP applications online.',
       client: 'State of Massachusetts',
       href: '/work/mass-snap',
       link: 'Read the SNAP case study',

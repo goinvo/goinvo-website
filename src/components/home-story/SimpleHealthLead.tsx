@@ -22,7 +22,7 @@ const reel = {
     'Massachusetts SNAP. We shadowed case workers, then put a working prototype in stakeholders’ hands.',
     'For every language, age, skill and stress level. The design is shown on a laptop, a tablet and a phone.',
     'Before: 90 questions on the SNAP application. Fifty are struck out, leaving 40.',
-    'About 20% of SNAP applications came in online. 70% of SNAP applications came in online in July 2025. Source: MA DTA Performance Scorecards.',
+    'Only 7% of SNAP applications came in online. Then 70% of SNAP applications came in online.',
     'NIH set out to enroll 1 million people in health research. We led design of the participant portal. 700,000+ people have enrolled.',
     'We demand open source healthcare. So we open-source our own work. 65+ open source projects you can check before you hire us.',
     'Three ways to work with us. Design Diagnostic: a fixed-scope read on where your product stands and what to do next. 4 to 8 weeks, two senior designers. Product Launch: design and launch working software, end to end. 2 to 4 months, full design team. Embedded Partnership: we become your long-term product team. 6 to 24 months, dedicated embedded team.',
