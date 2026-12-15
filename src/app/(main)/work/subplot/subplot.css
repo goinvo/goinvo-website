@@ -1,0 +1,59 @@
+/* Subplot product page: its own type and motion, scoped to [data-subplot]. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/subplot/JetBrainsMono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+[data-subplot] .sp-mono {
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  letter-spacing: -0.01em;
+}
+
+/* Hero: the visual rises and sharpens in, once. */
+@keyframes sp-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.985); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sp-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+[data-subplot] .sp-rise { animation: sp-rise 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+[data-subplot] .sp-fade { animation: sp-fade 0.8s ease-out 0.7s both; }
+[data-subplot] .sp-nudge { animation: sp-nudge 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-subplot] .sp-rise,
+  [data-subplot] .sp-fade,
+  [data-subplot] .sp-nudge { animation: none; }
+}
+
+/* Dark hero. The giant wordmark spans the screen; the hearts overlap its lower half. */
+[data-subplot] .sp-word { font-size: clamp(96px, 24vw, 420px); letter-spacing: -0.05em; }
+/* The hearts band: a silhouette layer that hides the wordmark behind each heart, under the line layer. */
+[data-subplot] .sp-hearts { aspect-ratio: 2000 / 600; position: relative; }
+
+/* The whole page is dark: black through the hero, easing to a dark grey by the foot, on a dot grid. */
+[data-subplot].sp-page {
+  /* A faint dot grid (the tool draws in dots) over the black-to-grey fade. */
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.2px),
+    linear-gradient(to bottom, #0b0c0d 0, #0b0c0d 100svh, #2a2c30 100%);
+  background-size: 28px 28px, 100% 100%;
+  color: #f2f2ef;
+}
+/* Tool exports are black on transparent: flip them to white for the dark page. */
+[data-subplot] .sp-invert { filter: invert(1); }
+
+/* Buttons in GoInvo's manner: the site's accent, sans, uppercase and spaced. */
+[data-subplot] .sp-btn {
+  display: inline-block; padding: 0.85rem 1.6rem;
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  background: var(--color-primary); color: #fff; border: 1px solid var(--color-primary);
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+[data-subplot] .sp-btn:hover { background: transparent; color: #fff; }
+[data-subplot] .sp-btn--ghost { background: transparent; border-color: rgba(255,255,255,.35); }
+[data-subplot] .sp-btn--ghost:hover { border-color: #fff; }
