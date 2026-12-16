@@ -7,7 +7,8 @@ import { useHero, type HeroConfig, type HeroEditTarget } from '@/context/HeroCon
 import { EditInStudioLink } from '@/components/sanity/EditInStudioLink'
 import { cloudfrontImage } from '@/lib/utils'
 import { cn } from '@/lib/utils'
-import { ease } from '@/lib/motion'
+import { ease, useReducedMotion } from '@/lib/motion'
+import { ServicesHeroCopy } from '@/components/services/ServicesHeroCopy'
 
 /* ------------------------------------------------------------------ */
 /*  Slide variants — matching the work-page category switching         */
@@ -115,6 +116,9 @@ function MultiImageContent({
 
 export function PersistentHero() {
   const { state, slideDone } = useHero()
+  const reduced = useReducedMotion()
+  const services = state.pathname === '/services'
+  const waiting = !reduced && state.phase === 'sliding'
   const { config, displayImage, bgPosition, direction, imageKey, pathname } = state
   // When the hero config ships intrinsic image dimensions, reserve the
   // final hero size at SSR via CSS aspect-ratio. Eliminates two bugs:
@@ -181,6 +185,7 @@ export function PersistentHero() {
       {config && displayImage ? (
         <motion.section
           ref={heroOuterRef}
+          data-design-only={services ? 'classic' : undefined}
           aria-label="Page hero"
           key="persistent-hero"
           variants={containerVariants}
@@ -230,9 +235,10 @@ export function PersistentHero() {
             ref={containerRef}
             className={cn(
               'overflow-hidden relative',
-              !intrinsicAspect &&
+              services && 'min-h-[220px] lg:min-h-[450px]',
+              !services && !intrinsicAspect &&
                 'transition-[height] duration-600 ease-[cubic-bezier(0.4,0,0.2,1)]',
-              !intrinsicAspect &&
+              !services && !intrinsicAspect &&
                 (config?.mobileImages
                   ? 'hidden sm:block sm:h-[220px] lg:h-[450px]'
                   : 'h-[220px] lg:h-[450px]'),
@@ -258,7 +264,7 @@ export function PersistentHero() {
                 initial="enter"
                 animate="center"
                 exit="exit"
-                transition={{ duration: 0.45, ease: ease.standard }}
+                transition={{ duration: reduced ? 0 : 0.45, ease: ease.standard }}
                 onAnimationComplete={handleSlideComplete}
                 className="absolute inset-0"
               >
@@ -288,6 +294,28 @@ export function PersistentHero() {
                 )}
               </motion.div>
             </AnimatePresence>
+            {services && (
+              <div data-services-hero className="gi-root relative grid" style={{
+                background: 'transparent',
+                gridTemplateRows: waiting ? '0fr' : '1fr',
+                transition: reduced ? 'none' : 'grid-template-rows 520ms cubic-bezier(.4,0,.2,1)',
+              }}>
+                <div className="min-h-0 overflow-hidden">
+                  <div aria-hidden="true" className="absolute inset-0" style={{
+                    background: 'linear-gradient(95deg, rgba(20,18,17,.96), rgba(20,18,17,.81) 48%, rgba(20,18,17,.54))',
+                    opacity: waiting ? 0 : 1,
+                    transition: reduced ? 'none' : 'opacity 360ms ease',
+                  }} />
+                  <div inert={waiting} style={{
+                    position: 'relative',
+                    opacity: waiting ? 0 : 1,
+                    transition: reduced ? 'none' : 'opacity 300ms ease 520ms',
+                  }}>
+                    <ServicesHeroCopy />
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Text box — hidden for image-only heroes */}

@@ -74,9 +74,12 @@ export const heroConfigs: Record<string, HeroConfig> = {
       </>
     ),
   },
-  // NOTE: /services intentionally has no persistent-hero config — the redesigned
-  // Services page (src/app/(main)/services/page.tsx) ships its own dark hero, so
-  // the site-chrome hero must stay hidden to avoid a duplicate hero stack.
+  '/services': {
+    image: '/images/services/mitre-dashboard.jpg',
+    bgPosition: 'center',
+    title: null,
+    hideTextBox: true,
+  },
   '/about': {
     image: '/images/about/care-cards-hand.jpg',
     bgPosition: 'center',

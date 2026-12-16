@@ -62,37 +62,6 @@ export default function ServicesPage() {
 function ServicesClassic() {
   return (
     <div className="gi-root">
-      {/* ─── Hero ───────────────────────────────────────────── */}
-      <section style={{ position: 'relative', background: 'var(--ink)', color: 'var(--paper)', overflow: 'hidden' }}>
-        <div className="gi-ken-burns" style={{ position: 'absolute', inset: 0, opacity: 0.55 }}>
-          {/* LCP image: served through next/image (AVIF/WebP, responsive, and
-              preloaded via priority) instead of an unoptimized CSS background. */}
-          <Image
-            src="/images/services/mitre-dashboard.jpg"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            style={{ objectFit: 'cover', objectPosition: 'center' }}
-          />
-        </div>
-        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(95deg, rgba(20,18,17,0.94) 0%, rgba(20,18,17,0.66) 48%, rgba(20,18,17,0.2) 100%)' }} />
-        <div className="gi-hero-inner gi-sec" style={{ position: 'relative', maxWidth: 1280, margin: '0 auto', padding: '112px 56px 96px', minHeight: 640 }}>
-          <h1 className="gi-display-2 gi-reveal" style={{ color: 'var(--paper)', marginTop: 0, maxWidth: '16ch', '--d': 0 } as React.CSSProperties}>
-            Disrupt from within. Reinvent the product. Change the market.
-          </h1>
-          <p className="gi-body-lg gi-reveal" style={{ color: 'rgba(255,255,255,0.78)', marginTop: 28, maxWidth: '58ch', '--d': 2 } as React.CSSProperties}>
-            We help you move fast, reduce risk, and deliver better systems across healthcare, government, enterprise, and AI. Tell us about your project and where GoInvo can help.
-          </p>
-          <div className="gi-reveal" style={{ display: 'flex', gap: 18, alignItems: 'center', marginTop: 44, flexWrap: 'wrap', '--d': 3 } as React.CSSProperties}>
-            <SmoothScrollLink href="#book" className="gi-btn gi-btn-primary">Schedule a chat <span>→</span></SmoothScrollLink>
-            <a href="mailto:info@goinvo.com" style={{ color: 'rgba(255,255,255,0.85)', fontWeight: 600, fontSize: 15, textDecoration: 'none', borderBottom: '1px solid rgba(255,255,255,0.4)', paddingBottom: 2 }}>
-              Or email info@goinvo.com
-            </a>
-          </div>
-        </div>
-      </section>
-
       {/* ─── Proof strip ────────────────────────────────────── */}
       {/* Uses the .gi-section box (max-width 1280 with 56px padding → 1168 content)
           so the stats align with the What-we-do / Sectors content, not the wider
