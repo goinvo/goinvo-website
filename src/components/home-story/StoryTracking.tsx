@@ -12,8 +12,9 @@ import { trackDiscoveryFormStart, trackEvent } from '@/lib/analytics'
 export function StoryTracking() {
   useEffect(() => {
     const onClick = (event: MouseEvent) => {
-      const link = (event.target as Element | null)?.closest?.('#human-main a[href^="/work"]')
-      if (!link) return
+      const link = (event.target as Element | null)?.closest?.<HTMLAnchorElement>('#human-main a[href]')
+      if (!link || !/^\/work(?:\/|$)/.test(link.pathname)) return
+      if (link.origin !== window.location.origin && link.origin !== 'https://www.goinvo.com') return
       const section = link.closest('[data-experiment-section]')?.getAttribute('data-experiment-section') ?? 'story'
       trackEvent('view_work_click', { link_text: (link.textContent ?? '').trim().slice(0, 80), click_location: `story-${section}`, destination: link.getAttribute('href') ?? '' })
     }

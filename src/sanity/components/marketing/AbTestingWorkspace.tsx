@@ -1,3 +1,4 @@
+import { experimentReport } from './experimentReport'
 import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { LaunchIcon } from '@sanity/icons'
 
@@ -1236,10 +1237,45 @@ function AbTestingVariantEventTable({ experiment }: { experiment: MarketingExper
   const sectionLabel = (sectionKey: string) =>
     sectionKey.replace(/-/g, ' ').replace(/\b\w/g, (letter) => letter.toUpperCase())
 
+  function downloadReport() {
+    const date = new Date().toISOString().slice(0, 10)
+    const period = experiment.measurementStart ? 'Measurement began ' + formatDateOnly(experiment.measurementStart) + ' · ' : ''
+    const report = experimentReport(experiment.title || 'Experiment results', period + 'Exported ' + date + ' UTC',
+      variants.map(variant => variant.label), [
+        ...rows.map(row => ({
+          label: row.label,
+          values: row.cells.map(cell => formatAbTestingEventCount(cell.value, cell.unit || (row.isExposure ? 'visitors' : 'events'))),
+        })),
+        ...engagementRows.map(row => ({
+          label: row.label,
+          values: engagementByVariant.map(({ engagement }) => row.format(engagement)),
+        })),
+        ...sectionKeys.map(key => ({
+          label: sectionLabel(key) + ' reach',
+          values: engagementByVariant.map(({ variant, engagement }) => {
+            const entry = sectionEngagement.find(item => item.sectionKey === key && item.variantKey === variant.key)
+            return entry && engagement.sessions ? `${entry.views} (${(100 * entry.views / engagement.sessions).toFixed(1)}%)` : '—'
+          }),
+        })),
+      ], [
+        experiment.primaryMetric ? 'Primary measure · ' + experiment.primaryMetric : 'Experiment results',
+        'Visitors are counted per browser. Section reach is the share of measured sessions that reached each section. A dash indicates unavailable data.',
+        ...(experiment.flagKey === 'home-story-variant' ? ['Earlier story tracking missed full GoInvo work URLs. Treat work clicks as incomplete. The two pages use different contact flows.'] : []),
+      ])
+    const link = document.createElement('a')
+    link.href = URL.createObjectURL(new Blob([report], { type: 'text/html;charset=utf-8' }))
+    link.download = 'GoInvo-' + experiment._id + '-' + date + '.html'
+    link.click()
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000)
+  }
+
   return (
     <div style={{ borderTop: '1px solid var(--card-border-color)', paddingTop: 12, display: 'grid', gap: 10 }}>
       <div>
-        <h3 style={{ margin: 0, fontSize: 16 }}>Unique visitors and events</h3>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8 }}>
+          <h3 style={{ margin: 0, fontSize: 16 }}>Unique visitors and events</h3>
+          <button type="button" style={styles.button} onClick={downloadReport}>Download report</button>
+        </div>
         <p style={{ ...styles.small, ...styles.muted, margin: '5px 0 0', lineHeight: 1.45 }}>
           Shows deduplicated visitors exposed to each version, then how many unique visitors triggered each tracked event, plus session-based bounce rate and avg time on page.
         </p>
