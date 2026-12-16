@@ -10,6 +10,7 @@ import Image from 'next/image'
 // see it or wants to read at their own speed. Keep it in step with the deck's words in
 // Rendomat's data/hero-short/build.mjs.
 const reel = {
+  hd: '/images/experiments/home-2026/hero-work/reel-hd.mp4',
   video: '/images/experiments/home-2026/hero-work/reel.mp4',
   poster: '/images/experiments/home-2026/hero-work/reel.jpg',
   transcript: [
@@ -58,11 +59,14 @@ function ReelPlayer({ low, away }: { low: boolean; away: boolean }) {
   const button = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-white/35 bg-transparent px-3 text-sm text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffbb83]'
   return <div data-reel-player className="group relative h-full w-full bg-[#0c0f11]">
     <div className="absolute inset-0 overflow-hidden">
-      <video ref={video} src={reel.video} poster={reel.poster} muted loop playsInline autoPlay={!low} preload="metadata"
+      <video ref={video} poster={reel.poster} muted loop playsInline autoPlay={!low} preload="metadata"
         aria-label="GoInvo work reel. Silent. Its words are in the transcript." className="h-full w-full cursor-pointer object-contain"
         onClick={toggle} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
         onLoadedMetadata={event => setLength(event.currentTarget.duration)} onDurationChange={event => setLength(event.currentTarget.duration)}
-        onTimeUpdate={event => { setTime(event.currentTarget.currentTime); if (Number.isFinite(event.currentTarget.duration)) setLength(event.currentTarget.duration) }} />
+        onTimeUpdate={event => { setTime(event.currentTarget.currentTime); if (Number.isFinite(event.currentTarget.duration)) setLength(event.currentTarget.duration) }}>
+        <source src={reel.hd} media="(min-width: 1281px), (min-width: 768px) and (min-resolution: 1.5dppx)" type="video/mp4" />
+        <source src={reel.video} type="video/mp4" />
+      </video>
       {reading && <div ref={words} id="reel-transcript" role="region" aria-label="What the video says" tabIndex={-1}
         onKeyDown={event => { if (event.key === 'Escape') setReading(false) }}
         className="absolute inset-0 overflow-auto bg-[#16181a] p-5 pb-44 text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ffbb83] md:p-10">
