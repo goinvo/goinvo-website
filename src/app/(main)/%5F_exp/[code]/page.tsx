@@ -2,6 +2,7 @@ import { generatePermutations } from 'flags/next'
 import { HomePageRenderer } from '@/components/home/HomePageRenderer'
 import { getMarketingFlagsSecret, marketingExperimentFlags } from '@/flags'
 import { HOME_STORY_CONTROL_HERO, getExperimentExposure, getPrecomputedExperimentVariant } from '@/lib/experiments/registry'
+import { StoryTracking } from '@/components/home-story/StoryTracking'
 import { HomeArm } from '@/components/home/HomeArm'
 import { ExperimentExposure } from '@/components/analytics/ExperimentExposure'
 import { metadata as homeMetadata } from '@/app/(main)/page'
@@ -33,6 +34,7 @@ export default async function ExperimentHomePage({ params }: { params: Promise<{
     <>
       <HomeArm arm="control" />
       {assignment && <ExperimentExposure experiment={getExperimentExposure(assignment.experiment, 'control', '/')} />}
+      {assignment && <StoryTracking variant="control" />}
       <HomePageRenderer heroVariant={HOME_STORY_CONTROL_HERO} />
     </>
   )

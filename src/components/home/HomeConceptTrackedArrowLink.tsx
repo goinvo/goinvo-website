@@ -22,6 +22,7 @@ export function HomeConceptTrackedArrowLink({
   return (
     <Link
       href={href}
+      data-work-click-tracked=""
       className={`home-concept-link-text group/arrowlink relative inline-flex items-center gap-2 pb-[3px] font-semibold leading-[18px] no-underline transition-opacity after:absolute after:bottom-0 after:left-0 after:h-px after:w-full after:bg-current ${className}`}
       style={{ color: 'inherit' }}
       onClick={() => trackEvent('view_work_click', { link_text: label, click_location: location, destination: href })}
