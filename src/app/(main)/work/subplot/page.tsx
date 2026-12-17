@@ -76,15 +76,15 @@ export default function SubplotCaseStudy() {
             />
           </div>
         </div>
-        <div className="sp-fade max-w-[1700px] w-full mx-auto px-6 md:px-12 pb-12 pt-8 flex flex-col md:flex-row md:items-end gap-8">
-          <div className="mr-auto max-w-[680px]">
+        <div className={`sp-fade ${TEXT} w-full pb-12 pt-8`}>
+          <div>
             <p className="header-xl m-0 text-white">Draw with data.</p>
             <p className="m-0 mt-3 text-[18px] md:text-[20px] leading-[1.6] text-[#c9cbcd]">
               Every image, shape and 3D model holds information: its edges, tones, depth and contours.
               Subplot reads and redraws artifacts using these data points.
             </p>
           </div>
-          <a href="#try" className="sp-btn no-underline self-start md:self-auto">
+          <a href="#try" className="sp-btn no-underline mt-8">
             Try Subplot
           </a>
         </div>
