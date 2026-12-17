@@ -57,3 +57,7 @@
 [data-subplot] .sp-btn:hover { background: transparent; color: #fff; }
 [data-subplot] .sp-btn--ghost { background: transparent; border-color: rgba(255,255,255,.35); }
 [data-subplot] .sp-btn--ghost:hover { border-color: #fff; }
+
+/* No orphans: body copy wraps so the last line is never a lone word; statements balance their lines. */
+[data-subplot] p { text-wrap: pretty; }
+[data-subplot] .header-lg, [data-subplot] .header-xl { text-wrap: balance; }

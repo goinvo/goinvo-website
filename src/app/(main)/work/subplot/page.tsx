@@ -29,7 +29,7 @@ const IMG = '/images/work/subplot'
 const STEPS = [
   ['Upload', 'Start with an image, a shape or a 3D model.'],
   ['Read', 'Subplot measures its tone, edges, depth and distance from the outline.'],
-  ['Redraw', 'Experiment different the different ways to represent the data.'],
+  ['Redraw', 'Experiment with different ways to represent the data.'],
   ['Export', 'Pick the level of detail, from dense to sparse, and take the SVG.'],
 ] as const
 
@@ -44,7 +44,6 @@ function Eyebrow({ children }: { children: string }) {
   return <Label as="h2" className="text-[#9a9da1] m-0 mb-6">{children}</Label>
 }
 
-const WRAP = 'max-width content-padding mx-auto'
 const TEXT = 'max-width max-width-md content-padding mx-auto'
 
 export default function SubplotCaseStudy() {
@@ -92,30 +91,32 @@ export default function SubplotCaseStudy() {
 
 
       {/* Where it started: plain body text. */}
-      <section className={`${TEXT} pt-24 pb-20`}>
+      <section className={`${TEXT} pt-16 pb-14`}>
         <Eyebrow>Where it started</Eyebrow>
         <p className="m-0 text-[17px] leading-[1.7] text-[#c9cbcd]">
           A cardiovascular research company asked us to redesign their logo. It needed to speak to the company’s
-          clinical expertise as well their data science and AI work. Initial explorations to turn a heart into pixels
+          clinical expertise as well as their data science and AI work. Initial explorations to turn a heart into pixels
           and code felt arbitrary and merely decorative, at odds with clinical rigor we were after. What if, instead,
           we could use the heart’s own data to generate the new mark?
         </p>
       </section>
 
       {/* How it works: four steps, then a detail image (to come). */}
-      <section id="how" className={`${WRAP} pb-24 scroll-mt-16`}>
-        <div className="max-width-md content-padding mx-auto mb-10">
-          <Eyebrow>How it works</Eyebrow>
-          <p className="m-0 text-[17px] leading-[1.7] text-[#c9cbcd]">
-            Subplot grew out of that exploration. No tool could exactly execute what we had in mind, so we built our own.
-          </p>
-        </div>
-        <ol className="list-none p-0 m-0 grid border-l border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4">
+      <section id="how" className={`${TEXT} pb-16 scroll-mt-16`}>
+        <Eyebrow>How it works</Eyebrow>
+        <p className="m-0 mb-8 text-[17px] leading-[1.7] text-[#c9cbcd]">
+          Subplot grew out of that exploration. No tool could exactly execute what we had in mind, so we built our own.
+        </p>
+        {/* The steps as rows: numeral, name, then what happens. */}
+        <ol className="list-none p-0 m-0 border-b border-white/10">
           {STEPS.map(([title, body], i) => (
-            <li key={title} className="m-0 p-6 md:p-8 border-r border-b border-white/10">
-              <span aria-hidden className="font-serif text-4xl font-light text-primary leading-none">{i + 1}</span>
-              <p className="m-0 mt-6 text-[17px] font-semibold text-white">{title}</p>
-              <p className="m-0 mt-1 text-[15px] leading-relaxed text-[#9a9da1]">{body}</p>
+            <li
+              key={title}
+              className="m-0 py-4 border-t border-white/10 grid grid-cols-[2.5rem_1fr] md:grid-cols-[3rem_7rem_1fr] gap-x-4 items-baseline"
+            >
+              <span aria-hidden className="font-serif text-3xl font-light text-white leading-none">{i + 1}</span>
+              <p className="m-0 text-[17px] font-semibold text-white">{title}</p>
+              <p className="m-0 col-start-2 md:col-start-auto mt-1 md:mt-0 text-[16px] leading-relaxed text-[#9a9da1]">{body}</p>
             </li>
           ))}
         </ol>
@@ -124,24 +125,27 @@ export default function SubplotCaseStudy() {
       </section>
 
       {/* Try it: a cover that loads the tool on request. */}
-      <section id="try" className={`${WRAP} pb-24 scroll-mt-16`}>
-        <div className="max-width-md content-padding mx-auto flex items-baseline justify-between gap-4">
+      <section id="try" className="pb-16 scroll-mt-16">
+        <div className={`${TEXT} flex items-baseline justify-between gap-4`}>
           <Eyebrow>Try it</Eyebrow>
           <a href={TOOL_URL} target="_blank" rel="noopener noreferrer" className="text-[15px] text-[#c9cbcd] hover:text-white mb-6">
             Open full screen ↗
           </a>
         </div>
-        <SubplotEmbed url={TOOL_URL} poster={`${IMG}/heart-tiles.svg`} />
+        {/* The demo runs wider than the text: 80% of the screen. */}
+        <div className="w-[80vw] max-md:w-full max-md:px-5 mx-auto">
+          <SubplotEmbed url={TOOL_URL} poster={`${IMG}/heart-tiles.svg`} />
+        </div>
       </section>
 
       {/* Closing */}
-      <section className={`${TEXT} pt-8 pb-32`}>
+      <section className={`${TEXT} pb-24`}>
         <Eyebrow>Build your own tools</Eyebrow>
         <p className="header-lg m-0 text-white">
           Mastering a tool isn&rsquo;t design. Tools change fast, and faster still with AI. What lasts is the vision,
           and the hunger never to settle for good enough.
         </p>
-        <p className="m-0 mt-6 text-[17px] leading-[1.7] text-[#c9cbcd]">
+        <p className="m-0 mt-5 text-[17px] leading-[1.7] text-[#c9cbcd]">
           AI lets almost anyone make something that looks designed, and some say that makes designers obsolete. That
           mistakes the look of design for the thing itself. Good design often goes unnoticed: it feels natural because
           someone understood how people experience the world and shaped the thing around them. That understanding,
@@ -151,7 +155,7 @@ export default function SubplotCaseStudy() {
           So is knowing what&rsquo;s missing. Speed matters, but so does what we make with it. When the tools
           can&rsquo;t do what we imagine, we build the one that can. That kind of disobedience is a design skill.
         </p>
-        <div className="mt-10 flex flex-wrap gap-4">
+        <div className="mt-8 flex flex-wrap gap-4">
           <a href={TOOL_URL} target="_blank" rel="noopener noreferrer" className="sp-btn no-underline">Open Subplot ↗</a>
           <a href={MANIFESTO_URL} className="sp-btn sp-btn--ghost no-underline">Read the GoInvo design manifesto</a>
         </div>
