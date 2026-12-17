@@ -19,7 +19,7 @@ const MANIFESTO_URL = 'https://www.goinvo.com/' // TODO: the GoInvo design manif
 export const metadata: Metadata = {
   title: 'Subplot: Draw with Data',
   description:
-    'Every image, shape and 3D model holds data: its edges, tones, depth and contours. Subplot reads it and redraws the artifact from its own data.',
+    'Every image, shape and 3D model holds information: its edges, tones, depth and contours. Subplot reads and redraws artifacts using these data points.',
   alternates: { canonical: '/work/subplot' },
   robots: { index: false, follow: false },
 }
@@ -29,7 +29,7 @@ const IMG = '/images/work/subplot'
 const STEPS = [
   ['Upload', 'Start with an image, a shape or a 3D model.'],
   ['Read', 'Subplot measures its tone, edges, depth and distance from the outline.'],
-  ['Redraw', 'Turn that data into tiles, lines, anchors, heat, slices or frames.'],
+  ['Redraw', 'Experiment different the different ways to represent the data.'],
   ['Export', 'Pick the level of detail, from dense to sparse, and take the SVG.'],
 ] as const
 
@@ -80,8 +80,8 @@ export default function SubplotCaseStudy() {
           <div className="mr-auto max-w-[680px]">
             <p className="header-xl m-0 text-white">Draw with data.</p>
             <p className="m-0 mt-3 text-[18px] md:text-[20px] leading-[1.6] text-[#c9cbcd]">
-              Every image, shape and 3D model holds data: its edges, tones, depth and contours.
-              Subplot reads it and redraws the artifact from its own data.
+              Every image, shape and 3D model holds information: its edges, tones, depth and contours.
+              Subplot reads and redraws artifacts using these data points.
             </p>
           </div>
           <a href="#try" className="sp-btn no-underline self-start md:self-auto">
@@ -95,15 +95,21 @@ export default function SubplotCaseStudy() {
       <section className={`${TEXT} pt-24 pb-20`}>
         <Eyebrow>Where it started</Eyebrow>
         <p className="m-0 text-[17px] leading-[1.7] text-[#c9cbcd]">
-          A cardiovascular research company asked us for a logo that showed its work with data. A heart made of
-          pixels would only have dressed the symbol up as data. We wanted a heart drawn from its own data: its
-          outline, its depth, its density. No tool could do that, so we built one.
+          A cardiovascular research company asked us to redesign their logo. It needed to speak to the company’s
+          clinical expertise as well their data science and AI work. Initial explorations to turn a heart into pixels
+          and code felt arbitrary and merely decorative, at odds with clinical rigor we were after. What if, instead,
+          we could use the heart’s own data to generate the new mark?
         </p>
       </section>
 
       {/* How it works: four steps, then a detail image (to come). */}
       <section id="how" className={`${WRAP} pb-24 scroll-mt-16`}>
-        <div className="max-width-md content-padding mx-auto"><Eyebrow>How it works</Eyebrow></div>
+        <div className="max-width-md content-padding mx-auto mb-10">
+          <Eyebrow>How it works</Eyebrow>
+          <p className="m-0 text-[17px] leading-[1.7] text-[#c9cbcd]">
+            Subplot grew out of that exploration. No tool could exactly execute what we had in mind, so we built our own.
+          </p>
+        </div>
         <ol className="list-none p-0 m-0 grid border-l border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4">
           {STEPS.map(([title, body], i) => (
             <li key={title} className="m-0 p-6 md:p-8 border-r border-b border-white/10">
