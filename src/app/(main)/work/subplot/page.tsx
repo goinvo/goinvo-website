@@ -19,7 +19,7 @@ const MANIFESTO_URL = 'https://www.goinvo.com/' // TODO: the GoInvo design manif
 export const metadata: Metadata = {
   title: 'Subplot: Draw with Data',
   description:
-    'Every image, shape and 3D model holds information: its edges, tones, depth and contours. Subplot reads and redraws artifacts using these data points.',
+    'Every image, shape and 3D model holds information: its tones, edges, depth, and contours. Subplot reads these data points and uses them to redraw the original.',
   alternates: { canonical: '/work/subplot' },
   robots: { index: false, follow: false },
 }
@@ -28,9 +28,9 @@ const IMG = '/images/work/subplot'
 
 const STEPS = [
   ['Upload', 'Start with an image, a shape or a 3D model.'],
-  ['Read', 'Subplot measures its tone, edges, depth and distance from the outline.'],
-  ['Redraw', 'Experiment with different ways to represent the data.'],
-  ['Export', 'Pick the level of detail, from dense to sparse, and take the SVG.'],
+  ['Read', 'Subplot measures its tones, edges, depth, and contours.'],
+  ['Redraw', 'Try different ways to represent the data.'],
+  ['Export', 'Set the level of detail, from dense to sparse, and download the SVG.'],
 ] as const
 
 function Art({ src, alt, className, eager }: { src: string; alt: string; className?: string; eager?: boolean }) {
@@ -79,8 +79,8 @@ export default function SubplotCaseStudy() {
           <div>
             <p className="header-xl m-0 text-white">Draw with data.</p>
             <p className="m-0 mt-3 text-[18px] md:text-[20px] leading-[1.6] text-[#c9cbcd]">
-              Every image, shape and 3D model holds information: its edges, tones, depth and contours.
-              Subplot reads and redraws artifacts using these data points.
+              Every image, shape and 3D model holds information: its tones, edges, depth, and contours.
+              Subplot reads these data points and uses them to redraw the original.
             </p>
           </div>
           <a href="#try" className="sp-btn no-underline mt-8">
@@ -94,10 +94,13 @@ export default function SubplotCaseStudy() {
       <section className={`${TEXT} pt-16 pb-14`}>
         <Eyebrow>Where it started</Eyebrow>
         <p className="m-0 text-[17px] leading-[1.7] text-[#c9cbcd]">
-          A cardiovascular research company asked us to redesign their logo. It needed to speak to the company’s
-          clinical expertise as well as their data science and AI work. Initial explorations to turn a heart into pixels
-          and code felt arbitrary and merely decorative, at odds with clinical rigor we were after. What if, instead,
-          we could use the heart’s own data to generate the new mark?
+          As a product and software design company, we sometimes tumble into other design-related work. Recently, a
+          cardiovascular research company asked us to redesign their logo. The new mark had to speak to the company’s
+          clinical expertise as well as their data science and AI work. Our initial iterations pixelated and digitized
+          a heart. Each attempt felt arbitrary and merely decorative, unsuitable for a company built on clinical rigor.
+        </p>
+        <p className="m-0 mt-5 text-[17px] leading-[1.7] text-[#c9cbcd]">
+          So we flipped the approach. What if the heart’s own form supplied the data that could generate the new mark?
         </p>
       </section>
 
@@ -105,7 +108,7 @@ export default function SubplotCaseStudy() {
       <section id="how" className={`${TEXT} pb-16 scroll-mt-16`}>
         <Eyebrow>How it works</Eyebrow>
         <p className="m-0 mb-8 text-[17px] leading-[1.7] text-[#c9cbcd]">
-          Subplot grew out of that exploration. No tool could exactly execute what we had in mind, so we built our own.
+          Subplot grew out of this exploration. Nothing we could immediately find fit the bill, so we built a tool that could work for us.
         </p>
         {/* The steps as rows: numeral, name, then what happens. */}
         <ol className="list-none p-0 m-0 border-b border-white/10">
@@ -140,20 +143,21 @@ export default function SubplotCaseStudy() {
 
       {/* Closing */}
       <section className={`${TEXT} pb-24`}>
-        <Eyebrow>Build your own tools</Eyebrow>
-        <p className="header-lg m-0 text-white">
-          Mastering a tool isn&rsquo;t design. Tools change fast, and faster still with AI. What lasts is the vision,
-          and the hunger never to settle for good enough.
+        <Eyebrow>“Good enough” isn’t enough</Eyebrow>
+        <p className="m-0 text-[17px] leading-[1.7] text-[#c9cbcd]">
+          AI has made design faster and more accessible than ever. It’s tempting to conclude that designers, and the
+          tools they spent years mastering, are now obsolete. I think that misunderstands what design is.
         </p>
         <p className="m-0 mt-5 text-[17px] leading-[1.7] text-[#c9cbcd]">
-          AI lets almost anyone make something that looks designed, and some say that makes designers obsolete. That
-          mistakes the look of design for the thing itself. Good design often goes unnoticed: it feels natural because
-          someone understood how people experience the world and shaped the thing around them. That understanding,
-          and the taste that comes with it, is still human.
+          Design was never about mastering a tool or how polished the final outcome looks. Artists, designers, and
+          engineers have always hacked, bent, and reinvented their instruments in pursuit of something better. Lasting
+          design comes from the strength of the idea that drove the work and the hunger never to settle for good
+          enough. This is what designers are great at: recognizing what isn’t enough, what is still needed, and when
+          to build the tool that’ll get them closer to their vision.
         </p>
         <p className="m-0 mt-5 text-[17px] leading-[1.7] text-[#c9cbcd]">
-          So is knowing what&rsquo;s missing. Speed matters, but so does what we make with it. When the tools
-          can&rsquo;t do what we imagine, we build the one that can. That kind of disobedience is a design skill.
+          Subplot exists because our vision for the project outgrew the tools we had. We enlisted AI to help build it.
+          Looking at a pixelated heart and deciding it wasn’t good enough? That’s still us.
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <a href={TOOL_URL} target="_blank" rel="noopener noreferrer" className="sp-btn no-underline">Open Subplot ↗</a>
