@@ -31,17 +31,27 @@
 }
 
 /* Dark hero. The giant wordmark spans the screen; the hearts overlap its lower half. */
-[data-subplot] .sp-word { font-size: clamp(96px, 24vw, 420px); letter-spacing: -0.05em; }
-/* The hearts band: a silhouette layer that hides the wordmark behind each heart, under the line layer. */
-[data-subplot] .sp-hearts { aspect-ratio: 2000 / 600; position: relative; }
+/* --sp-u sizes the wordmark and hearts together: 1vw, but capped by the screen's height so on short
+   laptop screens the headline, intro and button still fit in the first view. */
+[data-subplot] { --sp-u: 1vw; --sp-band: 100%; }
+@media (min-width: 640px) {
+  [data-subplot] { --sp-u: min(1vw, 1.35svh); --sp-band: calc(var(--sp-u) * 100); }
+}
+[data-subplot] .sp-word { font-size: clamp(96px, calc(var(--sp-u) * 24), 420px); letter-spacing: -0.05em; }
+/* The hearts band: a silhouette layer that hides the wordmark behind each heart, under the line layer.
+   Its ends fade out, so a band narrower than the screen never shows a hard cut through a heart. */
+[data-subplot] .sp-hearts {
+  aspect-ratio: 2000 / 600;
+  position: relative;
+  mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+}
 
-/* The whole page is dark: black through the hero, easing to a dark grey by the foot, on a dot grid. */
+/* The whole page is solid black, on a dot grid. */
 [data-subplot].sp-page {
-  /* A faint dot grid (the tool draws in dots) over the black-to-grey fade. */
-  background-image:
-    radial-gradient(circle, rgba(255, 255, 255, 0.07) 1px, transparent 1.2px),
-    linear-gradient(to bottom, #0b0c0d 0, #0b0c0d 100svh, #2a2c30 100%);
-  background-size: 28px 28px, 100% 100%;
+  /* A faint dot grid (the tool draws in dots) over solid black. */
+  background-color: #0b0c0d;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1.2px);
+  background-size: 28px 28px;
   color: #f2f2ef;
 }
 /* Tool exports are black on transparent: flip them to white for the dark page. */
