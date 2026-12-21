@@ -72,18 +72,16 @@
    Fills: a fill stays on until the next frame that has one is fully in (--fa picks the keyframes for 1,
    2 or 3 steps), then fades, so frames without a fill never let the dot grid pop back in. Fills are the
    page colour, so their overlap is invisible. --d is a cell's delay, set so -90 starts.
-   Beside the steps, the slot is inset by how far the widest drawings (the slices boxes, 44 of 426 px
-   left, 41 right) spill past the frame, so the animation's left edge meets the column's edge. */
+   Under the label, the slot is inset by how far the widest drawings (the slices boxes, 44 of 426 px)
+   spill past the frame on the left, so the animation's left edge meets the column's edge. */
 [data-subplot] .sp-spin {
   --sp-slot: 200px;
   width: var(--sp-slot);
   height: calc(var(--sp-slot) * 628 / 426);
   isolation: isolate;
 }
-@media (min-width: 768px) {
-  [data-subplot] .sp-spin {
-    margin: 0 calc(var(--sp-slot) * 41 / 426) 0 calc(var(--sp-slot) * 44 / 426);
-  }
+@media (min-width: 1024px) {
+  [data-subplot] .sp-spin { margin-left: calc(var(--sp-slot) * 44 / 426); }
 }
 [data-subplot] .sp-turn-cell { position: absolute; inset: 0; }
 [data-subplot] .sp-turn-cell .sp-turn-frame {
@@ -100,7 +98,8 @@
   height: auto;
   max-width: none;
 }
-[data-subplot] .sp-turn-cell .sp-turn-fill { z-index: 1; opacity: 0; animation: var(--fa) 21.6s linear var(--d) infinite; }
+[data-subplot] .sp-turn-cell .sp-turn-fill,
+[data-subplot] .sp-turn-cell .sp-turn-fill--mask { z-index: 1; opacity: 0; animation: var(--fa) 21.6s linear var(--d) infinite; }
 /* One 21.6s cycle; each keyframe segment eases in and out. */
 @keyframes sp-draw {
   0% { opacity: 0; }
@@ -145,6 +144,8 @@
 [data-subplot] .sp-btn:hover { background: transparent; color: #fff; }
 [data-subplot] .sp-btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
 [data-subplot] .sp-btn--ghost:hover { border-color: #fff; }
+/* A clear keyboard focus ring on the dark ground, for the buttons and links alike. */
+[data-subplot] a:focus-visible { outline: 2px solid #f6f6f6; outline-offset: 4px; }
 
 /* No orphans: body copy wraps so the last line is never a lone word; statements balance their lines. */
 [data-subplot] p { text-wrap: pretty; }
