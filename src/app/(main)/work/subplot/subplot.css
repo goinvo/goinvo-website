@@ -47,7 +47,8 @@
    628/426. The frames are white on transparent (their black was turned into transparency), so no
    blending is needed. A frame image is sized from --w (its width in 2x px) and shifted by --l/--t
    (where the frame sits inside a larger image), all scaled by --sp-slot / 426. --k is a still heart's
-   place in the row (0-6); the row starts half a slot off the left edge. */
+   place in the row (0-6), counted out from the centre slot (3), so the row stays centred on the page
+   even when the slot is capped by the screen's height (wide, short screens). */
 [data-subplot] .sp-turn {
   position: relative;
   width: 100vw;
@@ -57,7 +58,7 @@
 [data-subplot] .sp-turn-frame {
   position: absolute;
   top: calc(var(--sp-slot) * var(--t) / -426);
-  left: calc(var(--sp-slot) * (var(--k, 0) - 0.5) - var(--sp-slot) * var(--l) / 426);
+  left: calc(50% + var(--sp-slot) * (var(--k, 3) - 3.5) - var(--sp-slot) * var(--l) / 426);
   width: calc(var(--sp-slot) * var(--w) / 426);
   height: auto;
   max-width: none;
@@ -93,7 +94,7 @@
 }
 [data-subplot] .sp-turn-fill {
   position: absolute;
-  left: calc(var(--sp-slot) * (var(--k, 0.5) - 0.5) + var(--sp-slot) * var(--fx) / 213);
+  left: calc(50% + var(--sp-slot) * (var(--k, 3) - 3.5) + var(--sp-slot) * var(--fx) / 213);
   top: calc(var(--sp-slot) * var(--fy) / 213);
   width: calc(var(--sp-slot) * var(--fw) / 213);
   height: auto;
