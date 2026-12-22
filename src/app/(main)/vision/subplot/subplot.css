@@ -149,3 +149,12 @@
 /* No orphans: body copy wraps so the last line is never a lone word; statements balance their lines. */
 [data-subplot] p { text-wrap: pretty; }
 [data-subplot] .header-lg, [data-subplot] .header-xl { text-wrap: balance; }
+
+/* The Vision card's art: the turning heart on the page's black dot grid, sized to the card's 260px. */
+[data-subplot].sp-card-art {
+  background-color: #0b0c0d;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  background-position: center;
+}
+[data-subplot].sp-card-art .sp-spin { --sp-slot: 150px; margin: 0; }
