@@ -136,8 +136,12 @@ export function Disappear({ low }: { low: boolean }) {
       </div>
     </div>
 
-    <div data-flow-visual className="mt-14 md:mt-20"><IpsosFlowDiagram low={low} /></div>
-    <div className="px-7 pb-16 pt-8 text-center md:px-0 md:pb-24"><TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink></div>
+    <div data-flow-visual className="mt-14 pb-12 md:mt-20 md:pb-16">
+      <IpsosFlowDiagram
+        low={low}
+        caseStudyLink={<TextLink href="https://www.goinvo.com/work/from-15-disconnected-tools-to-one/">Read the case study</TextLink>}
+      />
+    </div>
   </Section>
 }
 

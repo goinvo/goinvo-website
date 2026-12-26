@@ -385,7 +385,7 @@ function GridHandoff({kind, example, from, to, also, scale, offset, still, trans
   </g>
 }
 
-export function IpsosFlowDiagram({ low }: { low: boolean }) {
+export function IpsosFlowDiagram({ low, caseStudyLink }: { low: boolean; caseStudyLink?: React.ReactNode }) {
   const [pinned, pin] = useState<number | null>(null)
   const [inspected, inspect] = useState<number | null>(null)
   const [paused, pause] = useState(false)
@@ -410,7 +410,8 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   }, [])
   const compact = viewport.mobile
   const fullWidth = compact ? 1254 : 1500
-  const scale = Math.min(viewport.width / fullWidth, viewport.height / 900)
+  const openingHeight = 932
+  const scale = Math.min(viewport.width / fullWidth, viewport.height / openingHeight)
   // The close-up. A wide window frames the whole plane. A phone is 412px across, so it
   // frames the tiles and lets the plane's empty corners run off the edge: 0.61px per unit, not 0.43.
   const closeWidth = compact ? 680 : 960
@@ -517,13 +518,12 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
   const problemColor = (base: string) => `color-mix(in srgb, ${base}, #ff9389 ${problem * 100}%)`
   const focus = phase(p,.09,.37) * (1 - phase(p,.65,.70))
   const canRotate = p >= .67 && focus === 0
-  const strokeScale = Math.min(viewport.width / mix(fullWidth,closeWidth,focus), viewport.height / mix(900,closeHeight,focus))
+  const strokeScale = Math.min(viewport.width / mix(fullWidth,closeWidth,focus), viewport.height / mix(openingHeight,closeHeight,focus))
   const gridNames = phase(p,.24,.31) * (1 - phase(p,.55,.62))
   // Keep the original signs at their dots while the form opens and the camera pulls back.
   const endpointNames = low ? Number(staticHandoff) : phase(p,.31,.40)*(1-phase(p,.69,.72))
   const openingLeft = viewport.mobile ? 298 : -35
-  const openingTop = 50
-  const openingHeight = 900
+  const openingTop = 18
   const viewBox = [mix(openingLeft,closeLeft,focus), mix(openingTop,closeTop,focus), mix(fullWidth,closeWidth,focus), mix(openingHeight,closeHeight,focus)].join(" ")
   // What the screen shows, in the drawing's units: the viewBox is fitted inside the element, so one side has spare room.
   const seenLeft = mix(openingLeft,closeLeft,focus) + mix(fullWidth,closeWidth,focus) / 2 - viewport.width / strokeScale / 2
@@ -854,7 +854,13 @@ export function IpsosFlowDiagram({ low }: { low: boolean }) {
         </button>
       ))}
       </div>
-      <div className={styles.cue}>{!low && idle && !pastOpening.current && p < narration[1].start && <button type="button" onClick={advance}>Scroll to continue ↓</button>}</div>
+      <div className={styles.cue}>
+        {caseStudyLink && (low || p >= narration[3].start)
+          ? caseStudyLink
+          : !low && idle && !pastOpening.current && p < narration[1].start && (
+            <button type="button" onClick={advance}>Scroll to continue ↓</button>
+          )}
+      </div>
       <span className="sr-only" aria-live="polite">{selected && `${selected} → ${tools.find(tool=>tool.name===selected)?.shared} → Ipsos Flow`}</span>
     </div>
       {low && <button type="button" className={styles.stillHandoff} aria-pressed={staticHandoff} onClick={()=>setStaticHandoff(!staticHandoff)}>Explore a manual handoff</button>}

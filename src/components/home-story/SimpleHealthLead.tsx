@@ -56,8 +56,8 @@ function ReelPlayer({ low, away }: { low: boolean; away: boolean }) {
     else { stopped.current = true; film.pause() }
   }
   const button = 'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 border border-white/35 bg-transparent px-3 text-sm text-white hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#ffbb83]'
-  return <div data-reel-player className="group relative h-full w-full bg-[#0c0f11]">
-    <div className="absolute inset-0 overflow-hidden">
+  return <div data-reel-player className="group relative flex h-full w-full flex-col bg-[#0c0f11] md:block">
+    <div className="relative aspect-video w-full overflow-hidden md:absolute md:inset-0 md:aspect-auto">
       <video ref={video} src={reel.video} poster={reel.poster} muted loop playsInline autoPlay={!low} preload="metadata"
         aria-label="GoInvo work reel. Silent. Its words are in the transcript." className="h-full w-full cursor-pointer object-contain"
         onClick={toggle} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}
@@ -65,14 +65,17 @@ function ReelPlayer({ low, away }: { low: boolean; away: boolean }) {
         onTimeUpdate={event => { setTime(event.currentTarget.currentTime); if (Number.isFinite(event.currentTarget.duration)) setLength(event.currentTarget.duration) }} />
       {reading && <div ref={words} id="reel-transcript" role="region" aria-label="What the video says" tabIndex={-1}
         onKeyDown={event => { if (event.key === 'Escape') setReading(false) }}
-        className="absolute inset-0 overflow-auto bg-[#16181a] p-5 pb-44 text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ffbb83] md:p-10">
-        <h2 className="m-0 font-serif text-2xl font-normal text-[#ffdec3] md:text-3xl">What the video says</h2>
+        className="fixed inset-0 z-50 overflow-auto bg-[#16181a] p-5 pb-44 pt-16 text-white focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-[#ffbb83] md:absolute md:inset-0 md:z-auto md:p-10 md:pb-44">
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="m-0 font-serif text-2xl font-normal text-[#ffdec3] md:text-3xl">What the video says</h2>
+          <button type="button" className={`${button} md:hidden`} onClick={() => setReading(false)}>Close</button>
+        </div>
         <ol className="m-0 mt-4 grid list-none gap-3 p-0 font-serif text-lg leading-snug md:text-2xl">
           {reel.transcript.map(line => <li key={line}>{line}</li>)}
         </ol>
       </div>}
     </div>
-    <div role="group" aria-label="Video controls" className={`absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center gap-2 bg-gradient-to-t from-black/85 to-black/0 px-3 pb-[4.5rem] pt-8 transition-opacity duration-200 md:gap-3 md:pb-3 md:pl-[4vw] md:pr-[25rem] ${playing && !reading ? 'opacity-0 focus-within:opacity-100 group-hover:opacity-100' : 'opacity-100'}`}>
+    <div role="group" aria-label="Video controls" className={`relative z-10 flex flex-wrap items-center gap-2 bg-[#0c0f11] px-4 pb-6 pt-4 transition-opacity duration-200 md:absolute md:inset-x-0 md:bottom-0 md:gap-3 md:bg-transparent md:bg-gradient-to-t md:from-black/85 md:to-black/0 md:pb-3 md:pl-[4vw] md:pr-[25rem] md:pt-8 ${playing && !reading ? 'opacity-100 md:opacity-0 md:focus-within:opacity-100 md:group-hover:opacity-100' : 'opacity-100'}`}>
       <button type="button" className={button} onClick={toggle} aria-label={playing ? 'Pause the video' : 'Play the video'}>
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="currentColor">{playing ? <path d="M2 1h3.5v12H2zM8.5 1H12v12H8.5z" /> : <path d="M2.5 1l10 6-10 6z" />}</svg>
         <span>{playing ? 'Pause' : 'Play'}</span>
@@ -277,8 +280,12 @@ function ProjectHelix({ progress, scroll, low, opacity }: { progress: number[]; 
 
 // The reel is the whole lead. The slides that used to follow it (three points, the helix of clients, the figures) repeat what the reel says.
 export function SimpleHealthLead({ low }: { low:boolean }) {
-  return <section id="lead" data-experiment-section="hero" data-simple-health aria-label="Healthcare design at GoInvo" className="-mx-7 pt-[var(--spacing-header-height,50px)] md:mx-0">
-    <div data-studio-work className="relative h-[calc(100svh-var(--spacing-header-height,50px))] min-h-[20rem]">
+  return <section id="lead" data-experiment-section="hero" data-simple-health aria-label="Healthcare design at GoInvo" className="-mx-7 bg-[#0c0f11] pt-[var(--spacing-header-height,50px)] text-white md:mx-0">
+    <div className="px-6 pb-4 pt-6 md:sr-only">
+      <h1 className="m-0 font-serif text-4xl font-normal leading-[1.02] text-white">Everything is designed.</h1>
+      <p className="mb-0 mt-2 text-base leading-snug text-[#c2dfe1]">Healthcare and enterprise software designed from research through shipped code.</p>
+    </div>
+    <div data-studio-work className="relative md:h-[calc(100svh-var(--spacing-header-height,50px))] md:min-h-[20rem]">
       <ReelPlayer low={low} away={false} />
     </div>
   </section>
