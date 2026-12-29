@@ -16,7 +16,6 @@ import './subplot.css'
  */
 
 const TOOL_URL = 'https://drawing-with-data.vercel.app'
-const MANIFESTO_URL = 'https://www.goinvo.com/' // TODO: the GoInvo design manifesto
 
 export const metadata: Metadata = {
   title: 'Subplot: Draw with Data',
@@ -174,7 +173,6 @@ export default function SubplotCaseStudy() {
         </p>
         <div className="mt-8 flex flex-wrap gap-4">
           <a href={TOOL_URL} target="_blank" rel="noopener noreferrer" className="sp-btn no-underline">Open Subplot ↗</a>
-          <a href={MANIFESTO_URL} className="sp-btn sp-btn--ghost no-underline">Read the GoInvo design manifesto</a>
         </div>
       </section>
     </div>
