@@ -1,0 +1,160 @@
+/* Subplot product page: its own type and motion, scoped to [data-subplot]. */
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/subplot/JetBrainsMono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+[data-subplot] .sp-mono {
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  letter-spacing: -0.01em;
+}
+
+/* Hero: the visual rises and sharpens in, once. */
+@keyframes sp-rise {
+  from { opacity: 0; transform: translateY(24px) scale(0.985); filter: blur(6px); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+@keyframes sp-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sp-nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+[data-subplot] .sp-rise { animation: sp-rise 1.2s cubic-bezier(.2, .7, .2, 1) both; }
+[data-subplot] .sp-fade { animation: sp-fade 0.8s ease-out 0.7s both; }
+[data-subplot] .sp-nudge { animation: sp-nudge 1.8s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  [data-subplot] .sp-rise,
+  [data-subplot] .sp-fade,
+  [data-subplot] .sp-nudge { animation: none; }
+}
+
+/* Dark hero. The giant wordmark spans the screen; the hearts overlap its lower half. */
+/* The accent: the style guide's background grey (#F6F6F6). It fills the buttons, with the guide's
+   near-black text (#1D1B1A) on it. */
+/* --sp-u sizes the wordmark: 1vw, capped by the screen's height on wider screens so on short laptop
+   screens the headline, intro and button still fit in the first view.
+   --sp-slot is one heart's width in the carousel: a sixth of the screen, so seven hearts show, the two
+   end ones half off. It's capped by height too, and on phones it's wider so the hearts stay legible. */
+[data-subplot] { --sp-accent: #f6f6f6; --sp-u: 1vw; --sp-slot: calc(100vw / 3.5); }
+@media (min-width: 640px) {
+  [data-subplot] { --sp-u: min(1vw, 1.35svh); --sp-slot: min(calc(100vw / 6), calc(42svh * 213 / 314)); }
+}
+[data-subplot] .sp-word { font-size: clamp(96px, calc(var(--sp-u) * 24), 420px); letter-spacing: -0.05em; }
+
+/* The turning heart. Each frame is a 426 x 628 (2x) image, so a heart's height is its slot's width x
+   628/426. The frames are white on transparent (their black was turned into transparency), so no
+   blending is needed. A frame image is sized from --w (its width in 2x px) and shifted by --l/--t
+   (where the frame sits inside a larger image), all scaled by --sp-slot / 426. --k is a still heart's
+   place in the row (0-6), counted out from the centre slot (3), so the row stays centred on the page
+   even when the slot is capped by the screen's height (wide, short screens). */
+[data-subplot] .sp-turn {
+  position: relative;
+  width: 100vw;
+  height: calc(var(--sp-slot) * 628 / 426);
+}
+[data-subplot] .sp-turn-row { position: absolute; inset: 0; }
+[data-subplot] .sp-turn-frame {
+  position: absolute;
+  top: calc(var(--sp-slot) * var(--t) / -426);
+  left: calc(50% + var(--sp-slot) * (var(--k, 3) - 3.5) - var(--sp-slot) * var(--l) / 426);
+  width: calc(var(--sp-slot) * var(--w) / 426);
+  height: auto;
+  max-width: none;
+}
+
+/* The turning heart (in How it works): 18 cells stacked in one slot, each a frame's Fill silhouette (in
+   the page's black, positioned from the 213 x 314 Figma frame) with its drawing on top, so the heart
+   covers whatever is behind it. A new angle arrives every 1.2s (a full turn takes 21.6s).
+   Drawings: the new one eases in over 0.6s on top; the old one holds until the new one is under way, then
+   eases out over 0.5s, so the pair never dims and the change reads as one soft turn.
+   Fills: a fill stays on until the next frame that has one is fully in (--fa picks the keyframes for 1,
+   2 or 3 steps), then fades, so frames without a fill never let the dot grid pop back in. Fills are the
+   page colour, so their overlap is invisible. --d is a cell's delay, set so -90 starts.
+   Beside the steps, the slot is inset by how far the widest drawings (the slices boxes, 44 of 426 px
+   left, 41 right) spill past the frame, so the animation's left edge meets the column's edge. */
+[data-subplot] .sp-spin {
+  --sp-slot: 200px;
+  width: var(--sp-slot);
+  height: calc(var(--sp-slot) * 628 / 426);
+  isolation: isolate;
+}
+@media (min-width: 768px) {
+  [data-subplot] .sp-spin {
+    margin: 0 calc(var(--sp-slot) * 41 / 426) 0 calc(var(--sp-slot) * 44 / 426);
+  }
+}
+[data-subplot] .sp-turn-cell { position: absolute; inset: 0; }
+[data-subplot] .sp-turn-cell .sp-turn-frame {
+  left: calc(var(--sp-slot) * var(--l) / -426);
+  z-index: 2;
+  opacity: 0;
+  animation: sp-draw 21.6s ease-in-out var(--d) infinite;
+}
+[data-subplot] .sp-turn-fill {
+  position: absolute;
+  left: calc(50% + var(--sp-slot) * (var(--k, 3) - 3.5) + var(--sp-slot) * var(--fx) / 213);
+  top: calc(var(--sp-slot) * var(--fy) / 213);
+  width: calc(var(--sp-slot) * var(--fw) / 213);
+  height: auto;
+  max-width: none;
+}
+[data-subplot] .sp-turn-cell .sp-turn-fill { z-index: 1; opacity: 0; animation: var(--fa) 21.6s linear var(--d) infinite; }
+/* One 21.6s cycle; each keyframe segment eases in and out. */
+@keyframes sp-draw {
+  0% { opacity: 0; }
+  2.7778% { opacity: 1; }
+  6.713% { opacity: 1; }   /* the next one is under way */
+  9.0278% { opacity: 0; }
+  100% { opacity: 0; }
+}
+@keyframes sp-fill-1 {
+  0% { opacity: 0; } 2.7778% { opacity: 1; } 8.3333% { opacity: 1; } 11.1111% { opacity: 0; } 100% { opacity: 0; }
+}
+@keyframes sp-fill-2 {
+  0% { opacity: 0; } 2.7778% { opacity: 1; } 13.8889% { opacity: 1; } 16.6667% { opacity: 0; } 100% { opacity: 0; }
+}
+@keyframes sp-fill-3 {
+  0% { opacity: 0; } 2.7778% { opacity: 1; } 19.4444% { opacity: 1; } 22.2222% { opacity: 0; } 100% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-subplot] .sp-turn-cell .sp-turn-frame,
+  [data-subplot] .sp-turn-fill { animation: none; }
+  [data-subplot] .sp-turn-cell:nth-child(9) > * { opacity: 1; }
+}
+
+/* The whole page is solid black, on a dot grid. */
+[data-subplot].sp-page {
+  /* A faint dot grid (the tool draws in dots) over solid black. */
+  background-color: #0b0c0d;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.1) 1px, transparent 1.2px);
+  background-size: 28px 28px;
+  color: #f2f2ef;
+}
+/* Tool exports are black on transparent: flip them to white for the dark page. */
+[data-subplot] .sp-invert { filter: invert(1); }
+
+/* Buttons in GoInvo's manner: the site's accent, sans, uppercase and spaced. */
+[data-subplot] .sp-btn {
+  display: inline-block; padding: 0.85rem 1.6rem;
+  font-family: var(--font-sans); font-size: 14px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+  background: var(--sp-accent); color: #1d1b1a; border: 1px solid var(--sp-accent);
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+[data-subplot] .sp-btn:hover { background: transparent; color: #fff; }
+[data-subplot] .sp-btn--ghost { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
+[data-subplot] .sp-btn--ghost:hover { border-color: #fff; }
+
+/* No orphans: body copy wraps so the last line is never a lone word; statements balance their lines. */
+[data-subplot] p { text-wrap: pretty; }
+[data-subplot] .header-lg, [data-subplot] .header-xl { text-wrap: balance; }
+
+/* The Vision card's art: the turning heart on the page's black dot grid, sized to the card's 260px. */
+[data-subplot].sp-card-art {
+  background-color: #0b0c0d;
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.14) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  background-position: center;
+}
+[data-subplot].sp-card-art .sp-spin { --sp-slot: 150px; margin: 0; }
